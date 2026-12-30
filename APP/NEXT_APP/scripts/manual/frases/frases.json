@@ -1,0 +1,736 @@
+[
+ {
+  "id": "ayuda",
+  "es": "¡Ayuda!",
+  "spa": [
+   "¡Ayuda!",
+   "¡Socorro!",
+   "¡Auxilio!",
+   "¡Ayúdame!",
+   "Ayúdeme.",
+   "¡Ayúdeme!",
+   "Ayúdame."
+  ],
+  "eng": [
+   "Help!",
+   "Help me!",
+   "Help me.",
+   "Please help me."
+  ]
+ },
+ {
+  "id": "necesito-ayuda",
+  "es": "Necesito ayuda.",
+  "spa": [
+   "Necesito ayuda.",
+   "Necesito tu ayuda.",
+   "Necesito su ayuda."
+  ],
+  "eng": [
+   "I need help.",
+   "I need some help.",
+   "I need your help."
+  ]
+ },
+ {
+  "id": "ambulancia",
+  "es": "Llama a una ambulancia.",
+  "spa": [
+   "Llama a una ambulancia.",
+   "Llame a una ambulancia.",
+   "¡Llama a una ambulancia!"
+  ],
+  "eng": [
+   "Call an ambulance.",
+   "Call an ambulance!",
+   "Please call an ambulance."
+  ]
+ },
+ {
+  "id": "policia",
+  "es": "Llama a la policía.",
+  "spa": [
+   "Llama a la policía.",
+   "Llame a la policía."
+  ],
+  "eng": [
+   "Call the police!",
+   "Call the police."
+  ]
+ },
+ {
+  "id": "bomberos",
+  "es": "Llama a los bomberos.",
+  "spa": [
+   "Llama a los bomberos.",
+   "Llame a los bomberos."
+  ],
+  "eng": [
+   "Call the fire department.",
+   "Call the fire brigade!",
+   "Call the firefighters."
+  ]
+ },
+ {
+  "id": "fuego",
+  "es": "¡Fuego!",
+  "spa": [
+   "¡Fuego!",
+   "¡Incendio!"
+  ],
+  "eng": [
+   "Fire!"
+  ]
+ },
+ {
+  "id": "medico",
+  "es": "Necesito un médico.",
+  "spa": [
+   "Necesito un médico.",
+   "Necesito un doctor."
+  ],
+  "eng": [
+   "I need a doctor."
+  ]
+ },
+ {
+  "id": "hospital",
+  "es": "¿Dónde está el hospital?",
+  "spa": [
+   "¿Dónde está el hospital?",
+   "¿Dónde hay un hospital?",
+   "¿Dónde está el hospital más cercano?"
+  ],
+  "eng": [
+   "Where is the hospital?",
+   "Where's the hospital?",
+   "Where's the nearest hospital?",
+   "Is there a hospital near here?"
+  ]
+ },
+ {
+  "id": "farmacia",
+  "es": "¿Dónde hay una farmacia?",
+  "spa": [
+   "¿Dónde está la farmacia?",
+   "¿Dónde hay una farmacia?"
+  ],
+  "eng": [
+   "Where is the pharmacy?",
+   "Where's the pharmacy?",
+   "Where is the nearest pharmacy?"
+  ]
+ },
+ {
+  "id": "enfermo",
+  "es": "Estoy enfermo.",
+  "spa": [
+   "Estoy enfermo.",
+   "Estoy enferma.",
+   "Me siento mal."
+  ],
+  "eng": [
+   "I'm sick.",
+   "I am sick.",
+   "I feel sick.",
+   "I'm ill."
+  ]
+ },
+ {
+  "id": "duele-aqui",
+  "es": "Me duele aquí.",
+  "spa": [
+   "Me duele aquí."
+  ],
+  "eng": [
+   "It hurts here.",
+   "I have a pain here."
+  ]
+ },
+ {
+  "id": "donde-duele",
+  "es": "¿Dónde te duele?",
+  "spa": [
+   "¿Dónde te duele?",
+   "¿Dónde le duele?"
+  ],
+  "eng": [
+   "Where does it hurt?",
+   "Where do you have pain?",
+   "Where is the pain?"
+  ]
+ },
+ {
+  "id": "respirar",
+  "es": "No puedo respirar.",
+  "spa": [
+   "No puedo respirar.",
+   "Me cuesta respirar.",
+   "Tengo dificultad para respirar.",
+   "¡No puedo respirar!"
+  ],
+  "eng": [
+   "I can't breathe.",
+   "I cannot breathe.",
+   "I can't breathe!",
+   "I'm having trouble breathing.",
+   "I have difficulty breathing.",
+   "I have trouble breathing.",
+   "I'm having difficulty breathing.",
+   "I can't catch my breath."
+  ]
+ },
+ {
+  "id": "embarazada",
+  "es": "Estoy embarazada.",
+  "spa": [
+   "Estoy embarazada."
+  ],
+  "eng": [
+   "I'm pregnant.",
+   "I am pregnant."
+  ]
+ },
+ {
+  "id": "alergia",
+  "es": "Soy alérgico a la penicilina.",
+  "spa": [
+   "Soy alérgico a la penicilina.",
+   "Soy alérgica a la penicilina."
+  ],
+  "eng": [
+   "I'm allergic to penicillin.",
+   "I am allergic to penicillin."
+  ]
+ },
+ {
+  "id": "diabetes",
+  "es": "Soy diabético.",
+  "spa": [
+   "Soy diabético.",
+   "Soy diabética.",
+   "Tengo diabetes."
+  ],
+  "eng": [
+   "I'm diabetic.",
+   "I am diabetic.",
+   "I have diabetes.",
+   "I'm a diabetic."
+  ]
+ },
+ {
+  "id": "sangra",
+  "es": "Está sangrando.",
+  "spa": [
+   "Está sangrando.",
+   "Estás sangrando."
+  ],
+  "eng": [
+   "You're bleeding.",
+   "He's bleeding.",
+   "She's bleeding."
+  ]
+ },
+ {
+  "id": "desmayo",
+  "es": "Se desmayó.",
+  "spa": [
+   "Se desmayó.",
+   "Él se desmayó.",
+   "Ella se desmayó."
+  ],
+  "eng": [
+   "She fainted.",
+   "He fainted.",
+   "Tom fainted."
+  ]
+ },
+ {
+  "id": "robo",
+  "es": "Me robaron.",
+  "spa": [
+   "Me robaron.",
+   "Me han robado."
+  ],
+  "eng": [
+   "I was robbed.",
+   "I've been robbed.",
+   "I have been robbed."
+  ]
+ },
+ {
+  "id": "perdido",
+  "es": "Estoy perdido.",
+  "spa": [
+   "Estoy perdido.",
+   "Estoy perdida.",
+   "Me perdí.",
+   "Me he perdido."
+  ],
+  "eng": [
+   "I'm lost.",
+   "I am lost.",
+   "I got lost."
+  ]
+ },
+ {
+  "id": "donde-estoy",
+  "es": "¿Dónde estamos?",
+  "spa": [
+   "¿Dónde estamos?"
+  ],
+  "eng": [
+   "Where are we?",
+   "Where are we now?"
+  ]
+ },
+ {
+  "id": "sed",
+  "es": "Tengo sed.",
+  "spa": [
+   "Tengo sed."
+  ],
+  "eng": [
+   "I'm thirsty.",
+   "I am thirsty."
+  ]
+ },
+ {
+  "id": "hambre",
+  "es": "Tengo hambre.",
+  "spa": [
+   "Tengo hambre."
+  ],
+  "eng": [
+   "I'm hungry.",
+   "I am hungry."
+  ]
+ },
+ {
+  "id": "frio",
+  "es": "Tengo frío.",
+  "spa": [
+   "Tengo frío."
+  ],
+  "eng": [
+   "I'm cold.",
+   "I am cold.",
+   "I'm freezing.",
+   "I feel cold."
+  ]
+ },
+ {
+  "id": "agua",
+  "es": "Necesito agua.",
+  "spa": [
+   "Necesito agua.",
+   "Agua, por favor."
+  ],
+  "eng": [
+   "I need water.",
+   "Water, please.",
+   "I need some water."
+  ]
+ },
+ {
+  "id": "agua-se-toma",
+  "es": "¿Se puede tomar esta agua?",
+  "spa": [
+   "¿Se puede beber esta agua?",
+   "¿Es potable esta agua?",
+   "¿Se puede tomar esta agua?"
+  ],
+  "eng": [
+   "Is this water safe to drink?",
+   "Can I drink this water?",
+   "Is this water drinkable?",
+   "Is this water OK to drink?"
+  ]
+ },
+ {
+  "id": "bano",
+  "es": "¿Dónde está el baño?",
+  "spa": [
+   "¿Dónde está el baño?"
+  ],
+  "eng": [
+   "Where is the toilet?",
+   "Where's the bathroom?",
+   "Where is the bathroom?",
+   "Where is the restroom?"
+  ]
+ },
+ {
+  "id": "telefono",
+  "es": "¿Me prestas tu teléfono?",
+  "spa": [
+   "¿Puedo usar tu teléfono?",
+   "¿Puedo usar su teléfono?",
+   "¿Me prestas tu teléfono?"
+  ],
+  "eng": [
+   "May I use your phone?",
+   "Can I use your phone?",
+   "Could I use your phone?"
+  ]
+ },
+ {
+  "id": "pasaporte",
+  "es": "Perdí mi pasaporte.",
+  "spa": [
+   "He perdido mi pasaporte.",
+   "Perdí mi pasaporte."
+  ],
+  "eng": [
+   "I've lost my passport.",
+   "I lost my passport.",
+   "I have lost my passport."
+  ]
+ },
+ {
+  "id": "no-entiendo",
+  "es": "No entiendo.",
+  "spa": [
+   "No entiendo.",
+   "No te entiendo."
+  ],
+  "eng": [
+   "I don't understand.",
+   "I do not understand.",
+   "I don't understand you."
+  ]
+ },
+ {
+  "id": "hablas-espanol",
+  "es": "¿Hablas español?",
+  "spa": [
+   "¿Hablas español?",
+   "¿Habla español?"
+  ],
+  "eng": [
+   "Do you speak Spanish?"
+  ]
+ },
+ {
+  "id": "lento",
+  "es": "Habla más lento, por favor.",
+  "spa": [
+   "Habla más despacio, por favor.",
+   "Hable más despacio, por favor.",
+   "Por favor, habla más despacio.",
+   "Por favor, hable más despacio."
+  ],
+  "eng": [
+   "Please speak more slowly.",
+   "Speak more slowly, please.",
+   "Please speak slowly.",
+   "Could you speak more slowly?"
+  ]
+ },
+ {
+  "id": "escribelo",
+  "es": "Escríbelo, por favor.",
+  "spa": [
+   "Escríbelo, por favor.",
+   "Escríbalo, por favor.",
+   "Por favor, escríbelo.",
+   "Por favor, escríbalo."
+  ],
+  "eng": [
+   "Please write it down.",
+   "Write it down, please.",
+   "Please write that down."
+  ]
+ },
+ {
+  "id": "interprete",
+  "es": "Necesito un intérprete.",
+  "spa": [
+   "Necesito un intérprete.",
+   "Necesito un traductor."
+  ],
+  "eng": [
+   "I need an interpreter.",
+   "I need a translator."
+  ]
+ },
+ {
+  "id": "si",
+  "es": "Sí.",
+  "spa": [
+   "Sí."
+  ],
+  "eng": [
+   "Yes."
+  ]
+ },
+ {
+  "id": "no",
+  "es": "No.",
+  "spa": [
+   "No."
+  ],
+  "eng": [
+   "No."
+  ]
+ },
+ {
+  "id": "por-favor",
+  "es": "Por favor.",
+  "spa": [
+   "Por favor."
+  ],
+  "eng": [
+   "Please."
+  ]
+ },
+ {
+  "id": "gracias",
+  "es": "Gracias.",
+  "spa": [
+   "Gracias.",
+   "¡Gracias!"
+  ],
+  "eng": [
+   "Thank you.",
+   "Thanks.",
+   "Thank you!"
+  ]
+ },
+ {
+  "id": "peligro",
+  "es": "¡Peligro!",
+  "spa": [
+   "¡Peligro!",
+   "Es peligroso.",
+   "Peligro."
+  ],
+  "eng": [
+   "Danger!",
+   "It's dangerous.",
+   "Danger.",
+   "It's dangerous!"
+  ]
+ },
+ {
+  "id": "cuidado",
+  "es": "¡Cuidado!",
+  "spa": [
+   "¡Cuidado!",
+   "Ten cuidado.",
+   "Cuidado."
+  ],
+  "eng": [
+   "Watch out!",
+   "Be careful.",
+   "Look out!",
+   "Be careful!"
+  ]
+ },
+ {
+  "id": "quedate",
+  "es": "Quédate aquí.",
+  "spa": [
+   "Quédate aquí.",
+   "Quédese aquí."
+  ],
+  "eng": [
+   "Stay here."
+  ]
+ },
+ {
+  "id": "ven",
+  "es": "Ven conmigo.",
+  "spa": [
+   "Ven conmigo.",
+   "Venga conmigo."
+  ],
+  "eng": [
+   "Come with me."
+  ]
+ },
+ {
+  "id": "sal",
+  "es": "Tenemos que salir de aquí.",
+  "spa": [
+   "Sal de aquí.",
+   "Salgan de aquí.",
+   "Tenemos que salir de aquí.",
+   "Tenemos que irnos."
+  ],
+  "eng": [
+   "We have to leave.",
+   "We must leave.",
+   "We need to leave.",
+   "We've got to get out of here.",
+   "We have to get out of here."
+  ]
+ },
+ {
+  "id": "no-toques",
+  "es": "No lo toques.",
+  "spa": [
+   "No lo toques.",
+   "No toques eso.",
+   "¡No lo toques!"
+  ],
+  "eng": [
+   "Don't touch it.",
+   "Don't touch that.",
+   "Don't touch it!"
+  ]
+ },
+ {
+  "id": "espera",
+  "es": "Espera.",
+  "spa": [
+   "Espera.",
+   "Espere.",
+   "¡Espera!"
+  ],
+  "eng": [
+   "Wait.",
+   "Wait!"
+  ]
+ },
+ {
+  "id": "estas-bien",
+  "es": "¿Estás bien?",
+  "spa": [
+   "¿Estás bien?",
+   "¿Está bien?"
+  ],
+  "eng": [
+   "Are you OK?",
+   "Are you okay?",
+   "Are you all right?",
+   "Are you alright?"
+  ]
+ },
+ {
+  "id": "estas-herido",
+  "es": "¿Estás herido?",
+  "spa": [
+   "¿Estás herido?",
+   "¿Estás herida?",
+   "¿Está herido?"
+  ],
+  "eng": [
+   "Are you hurt?",
+   "Are you injured?",
+   "Are you wounded?"
+  ]
+ },
+ {
+  "id": "no-te-muevas",
+  "es": "No te muevas.",
+  "spa": [
+   "No te muevas.",
+   "¡No te muevas!",
+   "No se mueva."
+  ],
+  "eng": [
+   "Don't move.",
+   "Don't move!"
+  ]
+ },
+ {
+  "id": "calma",
+  "es": "Tranquilo.",
+  "spa": [
+   "Cálmate.",
+   "Tranquilo.",
+   "Tranquilízate.",
+   "Mantén la calma."
+  ],
+  "eng": [
+   "Calm down.",
+   "Stay calm.",
+   "Keep calm."
+  ]
+ },
+ {
+  "id": "viene-ayuda",
+  "es": "La ayuda viene en camino.",
+  "spa": [
+   "La ayuda está en camino.",
+   "La ayuda viene en camino."
+  ],
+  "eng": [
+   "Help is on the way.",
+   "Help is coming."
+  ]
+ },
+ {
+  "id": "como-te-llamas",
+  "es": "¿Cómo te llamas?",
+  "spa": [
+   "¿Cómo te llamas?",
+   "¿Cómo se llama usted?",
+   "¿Cuál es tu nombre?"
+  ],
+  "eng": [
+   "What's your name?",
+   "What is your name?"
+  ]
+ },
+ {
+  "id": "cuantos",
+  "es": "¿Cuántos son?",
+  "spa": [
+   "¿Cuántas personas hay?",
+   "¿Cuántos son?",
+   "¿Cuántos sois?"
+  ],
+  "eng": [
+   "How many people are there?",
+   "How many are you?",
+   "How many of you are there?"
+  ]
+ },
+ {
+  "id": "hijo",
+  "es": "¿Dónde está mi hijo?",
+  "spa": [
+   "No encuentro a mi hijo.",
+   "¿Dónde está mi hijo?",
+   "¿Dónde está mi hija?"
+  ],
+  "eng": [
+   "Where's my son?",
+   "Where is my son?",
+   "I can't find my son.",
+   "Where are my children?",
+   "Where are my kids?"
+  ]
+ },
+ {
+  "id": "sin-luz",
+  "es": "Se cortó la luz.",
+  "spa": [
+   "Se cortó la luz.",
+   "Se fue la luz.",
+   "Se ha ido la luz."
+  ],
+  "eng": [
+   "The power went out.",
+   "The power is out.",
+   "The electricity went out.",
+   "The lights went out."
+  ]
+ },
+ {
+  "id": "donde-refugio",
+  "es": "¿A dónde vamos?",
+  "spa": [
+   "¿Adónde vamos?",
+   "¿Dónde vamos?",
+   "¿A dónde vamos?"
+  ],
+  "eng": [
+   "Where are we going?",
+   "Where do we go?",
+   "Where should we go?"
+  ]
+ }
+]

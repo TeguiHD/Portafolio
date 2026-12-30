@@ -679,7 +679,7 @@
   "id": "agua-para-tomar",
   "t": "Agua para tomar",
   "llama": [
-   "Con olor a bencina o a químico no se toma: hervirla no la arregla."
+   "Con olor a bencina o a químico, o si baja de una mina, no se toma: hervirla no la arregla."
   ],
   "partes": [
    {
@@ -731,10 +731,12 @@
   ],
   "choca": [
    "Cuánto cloro por litro cambia: Argentina dice 2 gotas; la OMS, 4; el MINSAL, 5 en 2017.",
+   "La EPA de Estados Unidos pide 2 gotas por litro si la etiqueta dice 6 u 8,25 % de hipoclorito.",
+   "Hervir o echar cloro no saca los metales pesados, dice también la EPA.",
    "Hervir: 1 minuto según el MINSAL y los CDC, 3 según Argentina. Sobre 2.000 metros, 3."
   ],
   "falta": [
-   "De qué concentración es el cloro de esas gotas. «Lavandina» es cloro."
+   "Cuánta agua con metales se puede tomar si no hay otra: pregúntalo al 600 360 7777. «Lavandina» es cloro."
   ],
   "fuentes": [
    {
@@ -1107,6 +1109,2854 @@
     "pagina": "Recomendaciones para la Prevención de la Conducta Suicida en Establecimientos Educacionales.",
     "url": "https://www.minsal.cl/wp-content/uploads/2019/06/2019.05.15_PREVENCION-SUICIDIO-EN-ESTABLECIMIENTOS-EDUCACIONALES-web.pdf",
     "fecha": "2019-03-15",
+    "bajada": "2026-12-30"
+   }
+  ]
+ },
+ {
+  "id": "herida-cortante",
+  "t": "Un corte",
+  "llama": [
+   "Si sangra a chorros o no para, llama al 131."
+  ],
+  "partes": [
+   {
+    "h": "Parar la sangre",
+    "citas": [
+     {
+      "de": 0,
+      "t": [
+       "Enjuague el área con agua limpia",
+       "Aplique presión firme y constante con una gasa para detener el sangrado",
+       "Si la sangre empapa la gasa, coloque más gasa encima en lugar de retirar la primera capa y continúe aplicando presión"
+      ]
+     }
+    ]
+   },
+   {
+    "h": "Limpiarlo y taparlo",
+    "citas": [
+     {
+      "de": 1,
+      "t": [
+       "Lavarse manos con agua y jabón. Si es posible, usar guantes desechables después del lavado de manos para limpiar la herida y evitar tocarla.",
+       "Examinar la herida para comprobar si hay suciedad o cuerpos extraños (en caso de objetos como tierra, madera, metal u otro tipo, buscar atención sanitaria). Mojar con agua embotellada o limpia (o solución salina si está disponible) y limpiar con agua y jabón alrededor de la misma sin introducir suciedad en la herida.",
+       "Secar la herida con palmaditas, sin frotar y con material limpio (gasa, venda o paño limpio) y cubrir con una venda o un pañuelo limpio seco. No cubrir aquellas heridas sucias sin limpiar."
+      ]
+     }
+    ]
+   },
+   {
+    "h": "Cuándo ir a que lo vean",
+    "citas": [
+     {
+      "de": 0,
+      "t": [
+       "Busque atención médica si el sangrado no se detiene después de 10 minutos de aplicar presión firme o si la herida es profunda, tiene los bordes separados o fue causada por un objeto sucio u oxidado"
+      ]
+     },
+     {
+      "de": 1,
+      "t": [
+       "Revisar la herida cada día. Si la herida se pone roja, se inflama o tiene secreciones, o ante la aparición de signos como fiebre, mayor dolor, dificultad para respirar, palpitaciones o confusión o aturdimiento, acudir a un profesional sanitario.",
+       "Acudir siempre a un profesional sanitario ante la presencia de objetos dentro de la herida, en caso de que se haya producido por una mordedura o provocada por un objeto punzante y sucio."
+      ]
+     }
+    ]
+   },
+   {
+    "h": "La vacuna del tétanos",
+    "citas": [
+     {
+      "de": 2,
+      "t": [
+       "Los adultos deben aplicarse una nueva dosis o refuerzo cada 10 años. Si sufre una cortadura o quemadura severa, busque ayuda médica; es posible que necesite un refuerzo."
+      ]
+     },
+     {
+      "de": 3,
+      "t": [
+       "Si tienes una herida punzante o una herida contaminada con materia fecal, tierra o saliva, pídele a un profesional de la salud que determine, con base en tu expediente médico, si necesitas una vacuna de refuerzo contra el tétanos."
+      ]
+     }
+    ]
+   }
+  ],
+  "choca": [
+   "Los 10 minutos son para un corte. Si sale mucha sangre, no esperes.",
+   "El refuerzo cada 10 años es de Estados Unidos. España lo deja a quien te atiende."
+  ],
+  "falta": [
+   "Cuántas horas hay para poner puntos y cada cuánto va el refuerzo del tétanos en Chile: pregúntalo al 600 360 7777."
+  ],
+  "fuentes": [
+   {
+    "quien": "MedlinePlus, Biblioteca Nacional de Medicina de EE. UU.",
+    "lic": "mp",
+    "pagina": "Primeros auxilios",
+    "url": "https://medlineplus.gov/spanish/firstaid.html",
+    "fecha": "2026-07-22",
+    "bajada": "2026-12-30"
+   },
+   {
+    "quien": "Ministerio de Sanidad de España",
+    "lic": "es",
+    "pagina": "Primeros auxilios de heridas después de un desastre natural",
+    "url": "https://www.sanidad.gob.es/areas/alertasEmergenciasSanitarias/alertasActuales/infoDana/riesgoParaLaSalud/docs/Primeros_auxilios_de_heridas_despues_de_un_desastre_natural.pdf",
+    "fecha": "",
+    "bajada": "2026-12-30"
+   },
+   {
+    "quien": "MedlinePlus, Biblioteca Nacional de Medicina de EE. UU.",
+    "lic": "mp",
+    "pagina": "Tétanos",
+    "url": "https://medlineplus.gov/spanish/tetanus.html",
+    "fecha": "2023-01-27",
+    "bajada": "2026-12-30"
+   },
+   {
+    "quien": "CDC, Estados Unidos",
+    "lic": "cdc",
+    "pagina": "Primeros auxilios de heridas después de un desastre natural",
+    "url": "https://www.cdc.gov/disasters/00_images/woundcare/wound-care-spanish-508.pdf",
+    "fecha": "2017-10-28",
+    "bajada": "2026-12-30"
+   }
+  ]
+ },
+ {
+  "id": "fractura",
+  "t": "Un golpe, un hueso roto o una torcedura",
+  "llama": [
+   "Si se golpeó la cabeza o la espalda, se ve el hueso o no puede moverse, llama al 131."
+  ],
+  "partes": [
+   {
+    "h": "Cómo se nota un hueso roto",
+    "citas": [
+     {
+      "de": 0,
+      "t": [
+       "Dolor intenso",
+       "Deformidad, por ejemplo, una extremidad que parezca fuera de lugar",
+       "Hinchazón, moretones o sensibilidad alrededor de la lesión",
+       "Problemas para mover la parte lesionada",
+       "Si piensa que puede tener un hueso roto, busque atención médica de inmediato."
+      ]
+     }
+    ]
+   },
+   {
+    "h": "Mientras llega la ayuda",
+    "citas": [
+     {
+      "de": 1,
+      "t": [
+       "Cuando veamos o sospechemos una fractura, por el dolor o la deformidad, evitaremos movimientos, con el fin de no provocar desplazamientos en la zona de fractura y que no se agraven las lesiones."
+      ]
+     },
+     {
+      "de": 2,
+      "t": [
+       "En el caso de una fractura abierta, aplicar sobre la herida apósitos estériles.",
+       "Tranquilizar al accidentado y explicarle previamente cualquier maniobra que tengamos que realizar.",
+       "Inmovilizar una articulación por encima y otra por debajo del punto de fractura.",
+       "Inmovilizar en posición funcional (si se puede) y con los dedos visibles.",
+       "Nunca reducir una fractura (no poner el hueso en su sitio).",
+       "Evacuar siempre a un centro hospitalario.",
+       "Si hay que mover, respetar siempre el bloque de cabeza-cuello-cuerpo."
+      ]
+     }
+    ]
+   },
+   {
+    "h": "Si parece una torcedura",
+    "citas": [
+     {
+      "de": 3,
+      "t": [
+       "Una torcedura es la torsión o estiramiento de un ligamento.",
+       "Los síntomas incluyen dolor, inflamación, hematomas e incapacidad para mover la articulación. Puede sentir un chasquido o un desgarro cuando la lesión ocurre.",
+       "Al comienzo, el tratamiento de las torceduras y las distensiones suele incluir el reposo del área afectada, hielo, uso de vendas o compresión del área y medicinas."
+      ]
+     }
+    ]
+   },
+   {
+    "h": "Si se salió de su lugar",
+    "citas": [
+     {
+      "de": 4,
+      "t": [
+       "El entumecimiento o la parálisis por debajo de la localización de la luxación debe alertarnos sobre la existencia de sufrimiento vascular o nervioso.",
+       "En este caso, previa inmovilización, se deberá trasladar al paciente a un centro sanitario."
+      ]
+     }
+    ]
+   }
+  ],
+  "choca": [
+   "España pide no moverlo; el INSST, además, inmovilizar y llevar a la persona.",
+   "Con una torcedura, el INSST manda siempre a que la vean."
+  ],
+  "falta": [
+   "Con qué inmovilizar en la casa y cuándo una torcedura necesita radiografía: pregúntalo al 600 360 7777."
+  ],
+  "fuentes": [
+   {
+    "quien": "MedlinePlus, Biblioteca Nacional de Medicina de EE. UU.",
+    "lic": "mp",
+    "pagina": "Fracturas",
+    "url": "https://medlineplus.gov/spanish/fractures.html",
+    "fecha": "2024-05-15",
+    "bajada": "2026-12-30"
+   },
+   {
+    "quien": "Ministerio de Sanidad de España",
+    "lic": "es",
+    "pagina": "MÓDULO 6 Comportamiento ante el accidente de tráfico",
+    "url": "https://www.sanidad.gob.es/ciudadanos/accidentes/docs/modulo6.pdf",
+    "fecha": "",
+    "bajada": "2026-12-30"
+   },
+   {
+    "quien": "Instituto Nacional de Seguridad y Salud en el Trabajo de España",
+    "lic": "insst",
+    "pagina": "NTP 546: Primeros auxilios: fracturas, luxaciones y esguinces.",
+    "url": "https://www.insst.es/documentacion/colecciones-tecnicas/ntp-notas-tecnicas-de-prevencion/16-serie-ntp-numeros-541-a-575-ano-2001/ntp-546-primeros-auxilios-fracturas-luxaciones-y-esguinces.",
+    "fecha": "2001",
+    "bajada": "2026-12-30"
+   },
+   {
+    "quien": "MedlinePlus, Biblioteca Nacional de Medicina de EE. UU.",
+    "lic": "mp",
+    "pagina": "Torceduras y distensiones",
+    "url": "https://medlineplus.gov/spanish/sprainsandstrains.html",
+    "fecha": "2023-04-28",
+    "bajada": "2026-12-30"
+   },
+   {
+    "quien": "Instituto Nacional de Seguridad y Salud en el Trabajo de España",
+    "lic": "insst",
+    "pagina": "NTP 546: Primeros auxilios: fracturas, luxaciones y esguinces.",
+    "url": "https://www.insst.es/documentacion/colecciones-tecnicas/ntp-notas-tecnicas-de-prevencion/16-serie-ntp-numeros-541-a-575-ano-2001/ntp-546-primeros-auxilios-fracturas-luxaciones-y-esguinces.",
+    "fecha": "2001",
+    "bajada": "2026-12-30"
+   }
+  ]
+ },
+ {
+  "id": "fiebre",
+  "t": "Fiebre",
+  "llama": [
+   "Si tiene menos de 3 meses y 38 °C o más, llévala ahora a urgencia.",
+   "Con una señal de peligro, ve a urgencia o llama al 131."
+  ],
+  "partes": [
+   {
+    "h": "Si es una guagua",
+    "citas": [
+     {
+      "de": 0,
+      "t": [
+       "Hable de inmediato con un profesional de atención médica si su hijo tiene menos de 3 meses de edad y tiene fiebre de 100.4 °F (38 °C) o más.",
+       "Niños menores de 3 meses: no les dé medicamentos para aliviar el dolor o para bajar la fiebre a menos que un profesional de atención médica se lo indique."
+      ]
+     }
+    ]
+   },
+   {
+    "h": "Señales de peligro en un niño",
+    "citas": [
+     {
+      "de": 1,
+      "t": [
+       "Respiración rápida o dificultad para respirar",
+       "Labios o cara azulados",
+       "Costillas que se contraen con cada respiración",
+       "Dolor en el pecho",
+       "Dolor muscular intenso (por ejemplo, el niño se niega a caminar)",
+       "Deshidratación (no orinar por 8 horas, tener la boca seca, llorar sin lágrimas)",
+       "Falta de atención o interacción cuando está despierto",
+       "Convulsiones",
+       "Fiebre superior a 104 grados Fahrenheit que no puede controlarse con medicamentos para reducir la fiebre",
+       "En los niños menores de 12 semanas, cualquier fiebre (100.4 grados Fahrenheit o más)",
+       "Fiebre o tos que mejora pero luego regresa o empeora"
+      ]
+     }
+    ]
+   },
+   {
+    "h": "Señales de peligro en un adulto",
+    "citas": [
+     {
+      "de": 2,
+      "t": [
+       "Dificultad para respirar o falta de aire",
+       "Dolor o presión persistentes en el pecho o el abdomen",
+       "Mareos, confusión, incapacidad para estar alerta persistentes",
+       "Convulsiones",
+       "No orinar",
+       "Dolores musculares intensos",
+       "Debilidad o inestabilidad graves",
+       "Fiebre o tos que mejoran, pero luego vuelven o empeoran"
+      ]
+     },
+     {
+      "de": 3,
+      "t": [
+       "Fiebre que dure más de 4 días"
+      ]
+     }
+    ]
+   },
+   {
+    "h": "Líquidos y remedios",
+    "citas": [
+     {
+      "de": 4,
+      "t": [
+       "Los adultos también pueden tomar aspirina, pero los niños con fiebre no deben tomar aspirina. También es importante beber suficientes líquidos para prevenir la deshidratación."
+      ]
+     },
+     {
+      "de": 0,
+      "t": [
+       "Pregúntele a su profesional de atención médica cuál es la dosis adecuada de los medicamentos de venta sin receta, según la edad y el tamaño de su hijo y siga todas las instrucciones."
+      ]
+     }
+    ]
+   }
+  ],
+  "choca": [
+   "104 grados Fahrenheit son 40 °C, y 100,4 son 38 °C.",
+   "Una página de los CDC dice menos de 12 semanas; la otra, menos de 3 meses."
+  ],
+  "falta": [
+   "Qué remedio dar y cuánto, y qué hacer si convulsiona. Pregúntalo en el 131."
+  ],
+  "fuentes": [
+   {
+    "quien": "CDC, Estados Unidos",
+    "lic": "cdc",
+    "pagina": "Prevención y manejo del resfriado común",
+    "url": "https://www.cdc.gov/common-cold/media/pdfs/2026/04/364021-B_FS_SP_CommonCold_032426.pdf",
+    "fecha": "",
+    "bajada": "2026-12-30"
+   },
+   {
+    "quien": "CDC, Estados Unidos",
+    "lic": "cdc",
+    "pagina": "Acerca de las enfermedades respiratorias",
+    "url": "https://www.cdc.gov/respiratory-viruses/es/about/acerca-de-las-enfermedades-respiratorias.html",
+    "fecha": "2025-08-18",
+    "bajada": "2026-12-30"
+   },
+   {
+    "quien": "CDC, Estados Unidos",
+    "lic": "cdc",
+    "pagina": "Acerca de las enfermedades respiratorias",
+    "url": "https://www.cdc.gov/respiratory-viruses/es/about/acerca-de-las-enfermedades-respiratorias.html",
+    "fecha": "2025-08-18",
+    "bajada": "2026-12-30"
+   },
+   {
+    "quien": "CDC, Estados Unidos",
+    "lic": "cdc",
+    "pagina": "Prevención y manejo del resfriado común",
+    "url": "https://www.cdc.gov/common-cold/media/pdfs/2026/04/364021-B_FS_SP_CommonCold_032426.pdf",
+    "fecha": "",
+    "bajada": "2026-12-30"
+   },
+   {
+    "quien": "MedlinePlus, Biblioteca Nacional de Medicina de EE. UU.",
+    "lic": "mp",
+    "pagina": "Fiebre",
+    "url": "https://medlineplus.gov/spanish/fever.html",
+    "fecha": "2021-11-22",
+    "bajada": "2026-12-30"
+   }
+  ]
+ },
+ {
+  "id": "embarazo-alarmas",
+  "t": "Embarazo: señales de alarma",
+  "llama": [
+   "Con una de estas señales, ve a la urgencia de una maternidad. Si no puedes ir, llama al 131.",
+   "Si piensas en hacerte daño, llama al *4141."
+  ],
+  "partes": [
+   {
+    "h": "Señales de alarma",
+    "citas": [
+     {
+      "de": 0,
+      "t": [
+       "Dolor de cabeza que no desaparece o empeora con el tiempo",
+       "Mareos o desmayos",
+       "Cambios en la visión",
+       "Tiene una temperatura de 100.4 °F (38 °C) o más.",
+       "Hinchazón extrema de las manos o la cara",
+       "Pensamientos acerca de hacerse daño o hacerle daño al bebé",
+       "Dificultad para respirar",
+       "Dolor en el pecho o latidos del corazón rápidos",
+       "Náuseas y vómitos intensos",
+       "No puede beber líquidos por más de 8 horas o comer por más de 24.",
+       "Dolor de estómago fuerte que no desaparece",
+       "Movimiento del bebé que cesa o disminuye durante el embarazo",
+       "No existe un número específico de movimientos que se considere normal. Lo importante es un cambio en el movimiento del bebé.",
+       "Tiene cualquier tipo de sangrado de la vagina que sea más que unas manchas, como un periodo menstrual.",
+       "Tiene pérdida de líquido de la vagina.",
+       "Tiene secreción vaginal que huele mal.",
+       "Hinchazón intensa, enrojecimiento o dolor en una pierna o un brazo",
+       "Cansancio abrumador"
+      ]
+     }
+    ]
+   },
+   {
+    "h": "Otras que agrega Argentina",
+    "citas": [
+     {
+      "de": 1,
+      "t": [
+       "Vientre duro y con dolor.",
+       "Hinchazón de una o ambas piernas por encima de los tobillos.",
+       "Vómitos persistentes."
+      ]
+     }
+    ]
+   },
+   {
+    "h": "Si dudas",
+    "citas": [
+     {
+      "de": 1,
+      "t": [
+       "Si aparece alguno de estos síntomas (o si sufriste un golpe o caída), es importante que hagas una consulta lo antes posible en el centro de salud u hospital más cercano"
+      ]
+     },
+     {
+      "de": 0,
+      "t": [
+       "El objetivo de esta lista no es cubrir todos los síntomas que usted podría tener. Si siente que algo no está bien, o si no está segura si es grave, consulte a su proveedor de atención médica. Asegúrese de decirle si está embarazada o lo estuvo en el último año."
+      ]
+     }
+    ]
+   }
+  ],
+  "choca": [
+   "Los pies hinchados por sí solos pueden no ser una alarma, según MedlinePlus."
+  ],
+  "falta": [
+   "Contracciones antes de tiempo: ve a la maternidad."
+  ],
+  "fuentes": [
+   {
+    "quien": "CDC, Estados Unidos",
+    "lic": "cdc",
+    "pagina": "Signos y síntomas de advertencia de urgencia materna",
+    "url": "https://www.cdc.gov/hearher/es/maternal-warning-signs/index.html",
+    "fecha": "2026-02-20",
+    "bajada": "2026-12-30"
+   },
+   {
+    "quien": "Ministerio de Salud de Argentina",
+    "lic": "ar",
+    "pagina": "Prestá atención a estas señales de alerta",
+    "url": "https://www.argentina.gob.ar/salud/crecerconsalud/embarazo-parto-puerperio/embarazo/alerta",
+    "fecha": "2026-09-07",
+    "bajada": "2026-12-30"
+   }
+  ]
+ },
+ {
+  "id": "despues-del-parto",
+  "t": "Después del parto: señales de alarma",
+  "llama": [
+   "Con una de estas señales, ve a urgencia. Si no puedes ir, llama al 131.",
+   "Si piensas en hacerte daño o en dañar a tu guagua, llama al *4141."
+  ],
+  "partes": [
+   {
+    "h": "En ti",
+    "citas": [
+     {
+      "de": 0,
+      "t": [
+       "Dolor de cabeza que no desaparece o empeora con el tiempo",
+       "Mareos o desmayos",
+       "Cambios en la visión",
+       "Tiene una temperatura de 100.4 °F (38 °C) o más.",
+       "Hinchazón extrema de las manos o la cara",
+       "Pensamientos acerca de hacerse daño o hacerle daño al bebé",
+       "Dificultad para respirar",
+       "Dolor en el pecho o latidos del corazón rápidos",
+       "Náuseas y vómitos intensos",
+       "Dolor de estómago fuerte que no desaparece",
+       "Tiene sangrado abundante que empape una o más toallas higiénicas en una hora.",
+       "Pasa coágulos más grandes que un huevo o pasa tejido.",
+       "Tiene secreción vaginal que huele mal.",
+       "Hinchazón intensa, enrojecimiento o dolor en una pierna o un brazo",
+       "Cansancio abrumador"
+      ]
+     },
+     {
+      "de": 1,
+      "t": [
+       "Una zona enrojecida, caliente o endurecida, en uno o ambos pechos, tengas o no tengas fiebre.",
+       "Tristeza profunda y permanente, o ideas de muerte.",
+       "Si tuviste cesárea, tené en cuenta los signos de alarma en la herida, como dolor, enrojecimiento, hinchazón o supuración, fiebre."
+      ]
+     }
+    ]
+   },
+   {
+    "h": "En tu guagua",
+    "citas": [
+     {
+      "de": 2,
+      "t": [
+       "Tiene fiebre alta (más de 38 grados).",
+       "Respira con dificultad.",
+       "Tiene diarrea persistente o con sangre.",
+       "Llora permanentemente sin que puedas calmarlo.",
+       "Le cambia bruscamente el color de la piel y labios.",
+       "Ante cualquiera de estos síntomas, llevá a tu hijo cuanto antes al centro de salud u hospital más cercano. La urgencia es mayor si fue prematuro o tuvo bajo peso al nacer."
+      ]
+     }
+    ]
+   },
+   {
+    "h": "Lo esperable",
+    "citas": [
+     {
+      "de": 3,
+      "t": [
+       "Tendrá pérdidas de sangre, como si tuviera un período menstrual fuera de fecha, durante casi seis semanas."
+      ]
+     }
+    ]
+   },
+   {
+    "h": "Si dudas",
+    "citas": [
+     {
+      "de": 0,
+      "t": [
+       "El objetivo de esta lista no es cubrir todos los síntomas que usted podría tener. Si siente que algo no está bien, o si no está segura si es grave, consulte a su proveedor de atención médica. Asegúrese de decirle si está embarazada o lo estuvo en el último año."
+      ]
+     }
+    ]
+   }
+  ],
+  "choca": [
+   "En una guagua de menos de 3 meses, los CDC cuentan la fiebre desde 38 °C justos."
+  ],
+  "falta": [
+   "En la guagua: que esté amarilla, fría, muy dormida o que no mame. Si lo ves, llévala a urgencia."
+  ],
+  "fuentes": [
+   {
+    "quien": "CDC, Estados Unidos",
+    "lic": "cdc",
+    "pagina": "Signos y síntomas de advertencia de urgencia materna",
+    "url": "https://www.cdc.gov/hearher/es/maternal-warning-signs/index.html",
+    "fecha": "2026-02-20",
+    "bajada": "2026-12-30"
+   },
+   {
+    "quien": "Ministerio de Salud de Argentina",
+    "lic": "ar",
+    "pagina": "Señales de alerta en el puerperio",
+    "url": "https://www.argentina.gob.ar/salud/crecerconsalud/embarazo-parto-puerperio/puerperio/alertas",
+    "fecha": "2026-09-07",
+    "bajada": "2026-12-30"
+   },
+   {
+    "quien": "Ministerio de Salud de Argentina",
+    "lic": "ar",
+    "pagina": "Señales de alerta",
+    "url": "https://www.argentina.gob.ar/salud/crecerconsalud/primermes/alertas",
+    "fecha": "2026-09-07",
+    "bajada": "2026-12-30"
+   },
+   {
+    "quien": "MedlinePlus, Biblioteca Nacional de Medicina de EE. UU.",
+    "lic": "mp",
+    "pagina": "Cuidados después del parto",
+    "url": "https://medlineplus.gov/spanish/postpartumcare.html",
+    "fecha": "2024-08-09",
+    "bajada": "2026-12-30"
+   }
+  ]
+ },
+ {
+  "id": "emergencia-radiacion",
+  "t": "Una emergencia con radiación",
+  "llama": [
+   "Sigue lo que diga la autoridad por radio.",
+   "Si alguien está mal, llama al 131."
+  ],
+  "partes": [
+   {
+    "h": "Entrar",
+    "citas": [
+     {
+      "de": 0,
+      "t": [
+       "Durante una emergencia por radiación, vaya adentro lo más pronto posible.",
+       "Cierre y asegure todas las puertas y ventanas.",
+       "Vaya al sótano o a la parte central de la edificación.",
+       "Si es posible, apague los ventiladores, el aire acondicionado y las unidades de calefacción por aire forzado que toman aire del exterior.",
+       "Si debe estar afuera y no puede entrar inmediatamente, cúbrase la boca y la nariz con una mascarilla, un paño o una toalla. Esto puede ayudar a reducir la cantidad de material radiactivo que podría entrar a su cuerpo.",
+       "¡Quédese donde está! Salir en busca de sus seres queridos los podría exponer a usted y a ellos a niveles peligrosos de radiación."
+      ]
+     }
+    ]
+   },
+   {
+    "h": "Quedarse adentro",
+    "citas": [
+     {
+      "de": 1,
+      "t": [
+       "Quedarse adentro durante al menos 24 horas los puede proteger a usted y a su familia hasta que sea seguro salir del área.",
+       "Esté siempre atento a las instrucciones adicionales que den los expertos en radiación y los funcionarios de emergencias.",
+       "Los alimentos y las bebidas que están bien cerrados o que ya estaban adentro están seguros.",
+       "Hervir el agua de la llave no eliminará los materiales radiactivos."
+      ]
+     }
+    ]
+   },
+   {
+    "h": "Sacársela de encima",
+    "citas": [
+     {
+      "de": 2,
+      "t": [
+       "Quítese la capa exterior de la ropa que lleve puesta. Al quitarse la capa exterior de ropa puede eliminar hasta el 90 % del material radiactivo.",
+       "Ponga la ropa dentro de una bolsa de plástico u otro recipiente que se pueda cerrar bien y coloque la bolsa o recipiente lejos de las demás personas y las mascotas.",
+       "Dúchese con agua tibia y lávese el cuerpo suavemente con mucho jabón. No se queme la piel con agua caliente y no se la refriegue ni rasque.",
+       "Mantenga los cortes y abrasiones cubiertos cuando se lave, para que no entre material radiactivo en las heridas abiertas."
+      ]
+     }
+    ]
+   }
+  ],
+  "choca": [
+   "Hervir el agua no le saca la radiación, pero la misma página dice que sirve para lavarse."
+  ],
+  "falta": [
+   "Si tomar yodo y quién da la alarma en Chile."
+  ],
+  "fuentes": [
+   {
+    "quien": "CDC, Estados Unidos",
+    "lic": "cdc",
+    "pagina": "Qué hacer: vaya adentro",
+    "url": "https://www.cdc.gov/radiation-emergencies/es/response/que-hacer-vaya-adentro.html",
+    "fecha": "2026-06-15",
+    "bajada": "2026-12-30"
+   },
+   {
+    "quien": "CDC, Estados Unidos",
+    "lic": "cdc",
+    "pagina": "Qué hacer: quédese adentro",
+    "url": "https://www.cdc.gov/radiation-emergencies/es/response/que-hacer-quedese-adentro.html",
+    "fecha": "2026-06-15",
+    "bajada": "2026-12-30"
+   },
+   {
+    "quien": "CDC, Estados Unidos",
+    "lic": "cdc",
+    "pagina": "Cómo autodescontaminarse después de una emergencia por radiación",
+    "url": "https://www.cdc.gov/radiation-emergencies/es/prevention/como-autodescontaminarse-despues-de-una-emergencia-por-radiacion.html",
+    "fecha": "2026-06-15",
+    "bajada": "2026-12-30"
+   }
+  ]
+ },
+ {
+  "id": "vertigo",
+  "t": "Mareo o vértigo",
+  "llama": [
+   "Si le cuesta hablar, ver o mover un lado del cuerpo, llama al 131."
+  ],
+  "partes": [
+   {
+    "h": "Cuándo es una urgencia",
+    "citas": [
+     {
+      "de": 0,
+      "t": [
+       "Busque atención de emergencia de inmediato si experimenta mareos o vértigo repentinos o intensos acompañados de problemas de visión, dificultad para hablar o debilidad. Estos podrían ser signos de una afección más grave."
+      ]
+     }
+    ]
+   },
+   {
+    "h": "Qué se siente",
+    "citas": [
+     {
+      "de": 0,
+      "t": [
+       "El mareo puede hacer que se sienta aturdido, mareado o inestable al caminar",
+       "El vértigo es la sensación de que usted o la habitación dan vueltas, incluso cuando nada se mueve",
+       "Estas sensaciones pueden empeorar al caminar, ponerse de pie o mover la cabeza, y pueden hacerle perder el equilibrio. También puede experimentar náuseas, vómitos, sudoración, dificultad para caminar o zumbidos en los oídos."
+      ]
+     }
+    ]
+   },
+   {
+    "h": "Por qué puede pasar",
+    "citas": [
+     {
+      "de": 0,
+      "t": [
+       "Una caída repentina de la presión arterial",
+       "Deshidratación",
+       "Levantarse demasiado rápido",
+       "Ciertos medicamentos",
+       "Problemas del oído interno, como la enfermedad de Ménière o el vértigo posicional paroxístico benigno (VPPB), que es la causa más común del vértigo"
+      ]
+     }
+    ]
+   },
+   {
+    "h": "Lo que suele pasar",
+    "citas": [
+     {
+      "de": 0,
+      "t": [
+       "El mareo suele desaparecer por sí solo, pero si persiste, su proveedor puede ayudarle a encontrar la causa y el tratamiento adecuado. El tratamiento depende de la causa y puede incluir ejercicios de equilibrio y medicamentos."
+      ]
+     }
+    ]
+   }
+  ],
+  "choca": [],
+  "falta": [
+   "Qué hacer durante la crisis. Si además duele el pecho o se desmaya, llama al 131."
+  ],
+  "fuentes": [
+   {
+    "quien": "MedlinePlus, Biblioteca Nacional de Medicina de EE. UU.",
+    "lic": "mp",
+    "pagina": "Mareo",
+    "url": "https://medlineplus.gov/spanish/dizzinessandvertigo.html",
+    "fecha": "2026-09-01",
+    "bajada": "2026-12-30"
+   }
+  ]
+ },
+ {
+  "id": "covid",
+  "t": "Covid",
+  "llama": [
+   "Si le cuesta respirar, está confundido o no despierta, llama al 131."
+  ],
+  "partes": [
+   {
+    "h": "Señales de urgencia",
+    "citas": [
+     {
+      "de": 0,
+      "t": [
+       "Dificultad para respirar",
+       "Dolor o presión persistentes en el pecho",
+       "Estado de confusión de aparición reciente",
+       "No poder despertarse o no poder permanecer despierto",
+       "Según el tono de la piel, los labios, el lecho de las uñas y la piel pueden verse pálidos, grises o azulados."
+      ]
+     }
+    ]
+   },
+   {
+    "h": "Cómo se nota",
+    "citas": [
+     {
+      "de": 0,
+      "t": [
+       "Los síntomas pueden aparecer de 2 a 14 días después de la exposición al virus.",
+       "Fiebre o escalofríos",
+       "Tos",
+       "Pérdida reciente del gusto o del olfato"
+      ]
+     }
+    ]
+   },
+   {
+    "h": "Qué hacer",
+    "citas": [
+     {
+      "de": 0,
+      "t": [
+       "Quédese en casa y lejos de otras personas (incluidas las que viven con usted y no están enfermas) si tiene síntomas que no se pueden explicar mejor con otra causa.",
+       "Busque atención médica rápidamente para que le hagan pruebas o le den tratamiento si tiene factores de riesgo de enfermarse gravemente; el tratamiento puede ayudar a reducir el riesgo de enfermedad grave."
+      ]
+     },
+     {
+      "de": 1,
+      "t": [
+       "Quédese en casa y lejos de los demás hasta que sus síntomas estén mejorando y no haya tenido fiebre (sin tomar medicamentos que reduzcan la fiebre) por al menos 24 horas. Retome sus actividades normales y tome precauciones adicionales durante los próximos cinco días."
+      ]
+     }
+    ]
+   },
+   {
+    "h": "A quién le pega más fuerte",
+    "citas": [
+     {
+      "de": 1,
+      "t": [
+       "Edad: los adultos que tengan 65 años o más, y los niños menores de 2 años generalmente tienen mayor riesgo de enfermarse gravemente a causa de enfermedades respiratorias.",
+       "Condiciones médicas subyacentes: tener condiciones médicas (por ejemplo, enfermedad pulmonar crónica, enfermedad del corazón [cardiaca], diabetes o enfermedad de los riñones [renal] crónica), el sistema inmunitario debilitado, discapacidad o estar embarazada podría aumentar su riesgo."
+      ]
+     }
+    ]
+   }
+  ],
+  "choca": [
+   "Las 24 horas sin fiebre y los cinco días son la regla de Estados Unidos."
+  ],
+  "falta": [
+   "Qué pide hoy el MINSAL y qué vacuna toca: pregúntalo al 600 360 7777."
+  ],
+  "fuentes": [
+   {
+    "quien": "CDC, Estados Unidos",
+    "lic": "cdc",
+    "pagina": "Síntomas del COVID-19",
+    "url": "https://www.cdc.gov/covid/es/signs-symptoms/sintomas-del-covid-19.html",
+    "fecha": "2025-03-10",
+    "bajada": "2026-12-30"
+   },
+   {
+    "quien": "CDC, Estados Unidos",
+    "lic": "cdc",
+    "pagina": "Acerca de las enfermedades respiratorias",
+    "url": "https://www.cdc.gov/respiratory-viruses/es/about/acerca-de-las-enfermedades-respiratorias.html",
+    "fecha": "2025-08-18",
+    "bajada": "2026-12-30"
+   }
+  ]
+ },
+ {
+  "id": "ciclo-menstrual",
+  "t": "La regla: qué es normal",
+  "llama": [],
+  "partes": [
+   {
+    "h": "Cómo es",
+    "citas": [
+     {
+      "de": 0,
+      "t": [
+       "La menstruación, también llamada período, es el sangrado vaginal normal que ocurre como parte del ciclo mensual de las mujeres y niñas.",
+       "El ciclo menstrual es el proceso mensual a través del cual el cuerpo se prepara para el embarazo. Se cuenta desde el primer día de una menstruación hasta el primer día de la siguiente. La mayoría de los ciclos menstruales duran alrededor de 28 días, pero los ciclos pueden ser más cortos o más largos y aun así ser normales.",
+       "La mayoría de las niñas comienzan a menstruar entre los 9 y los 15 años, pero algunas podrían empezar antes o después. El período, por lo general, dura entre tres y siete días y puede ser leve o fuerte. Puede tomar varios años para que se vuelva regular.",
+       "Usualmente se mantiene hasta la menopausia, que para la mayoría de las mujeres ocurre entre los 45 y los 55 años."
+      ]
+     }
+    ]
+   },
+   {
+    "h": "Para el dolor",
+    "citas": [
+     {
+      "de": 1,
+      "t": [
+       "Usar una almohadilla caliente o una bolsa de agua caliente en la parte inferior del abdomen"
+      ]
+     }
+    ]
+   },
+   {
+    "h": "Cuándo consultar",
+    "citas": [
+     {
+      "de": 0,
+      "t": [
+       "Sangrado menstrual prolongado, que ocurre cuando el período dura más de 8 días",
+       "Converse con su proveedor de servicios de salud si nota grandes cambios en su ciclo menstrual, sangrado demasiado abundante o dolor muy severo. Estos pueden ser signos de otras condiciones de salud que pueden requerir tratamiento."
+      ]
+     },
+     {
+      "de": 1,
+      "t": [
+       "Los antiinflamatorios no esteroides y los cuidados personales no ayudan, y el dolor interfiere con su vida",
+       "Los calambres repentinamente empeoran",
+       "Tiene más de 25 años y tiene calambres severos por primera vez",
+       "Tiene fiebre con el dolor de su período",
+       "Tiene el dolor incluso cuando no está en su período menstrual"
+      ]
+     }
+    ]
+   }
+  ],
+  "choca": [],
+  "falta": [
+   "Qué significa un atraso, cuáles son los días fértiles y cuánto es demasiado."
+  ],
+  "fuentes": [
+   {
+    "quien": "MedlinePlus, Biblioteca Nacional de Medicina de EE. UU.",
+    "lic": "mp",
+    "pagina": "Menstruación",
+    "url": "https://medlineplus.gov/spanish/menstruation.html",
+    "fecha": "2026-06-10",
+    "bajada": "2026-12-30"
+   },
+   {
+    "quien": "MedlinePlus, Biblioteca Nacional de Medicina de EE. UU.",
+    "lic": "mp",
+    "pagina": "Dolor menstrual",
+    "url": "https://medlineplus.gov/spanish/periodpain.html",
+    "fecha": "2022-02-22",
+    "bajada": "2026-12-30"
+   }
+  ]
+ },
+ {
+  "id": "menopausia",
+  "t": "Menopausia",
+  "llama": [],
+  "partes": [
+   {
+    "h": "Qué es",
+    "citas": [
+     {
+      "de": 0,
+      "t": [
+       "La menopausia es el momento de la vida en el que deja de menstruar y ya no puede quedar embarazada. La menopausia llega cuando no ha tenido un período menstrual (regla) por 12 meses.",
+       "El tiempo que lleva a la menopausia se llama transición menopáusica o perimenopausia. Esta transición suele comenzar alrededor de los 40 años, pero a veces puede comenzar antes y durar varios años. La edad más común para llegar a la menopausia es entre los 45 y los 55 años.",
+       "Cuando la menopausia ocurre antes de los 40 años, se llama menopausia prematura. Si la menopausia ocurre antes de los 45 años, se llama menopausia temprana."
+      ]
+     }
+    ]
+   },
+   {
+    "h": "Qué se nota",
+    "citas": [
+     {
+      "de": 0,
+      "t": [
+       "Sofocos: Sensación repentina de calor en la cara, el cuello y el pecho. Pueden causar sudoración. Si ocurren por la noche y provocan sudor, se conocen como sudores nocturnos",
+       "Problemas para dormir: Incluye dificultad para conciliar el sueño o para volver a dormirse al despertarse. Con el tiempo, la falta de sueño puede provocar fatiga y problemas de memoria",
+       "Sequedad vaginal: Puede causar dolor o malestar durante las relaciones sexuales",
+       "Cambios de humor: Pueden hacer que se sienta malhumorada, ansiosa o más irritable",
+       "Problemas de vejiga: Incluyen incontinencia urinaria (pérdida del control de la vejiga) e infecciones de las vías urinarias",
+       "Hacerle perder densidad ósea: Esto puede provocar osteoporosis, una afección que hace que los huesos se debiliten y se rompan fácilmente"
+      ]
+     }
+    ]
+   },
+   {
+    "h": "Qué se puede hacer",
+    "citas": [
+     {
+      "de": 0,
+      "t": [
+       "Es posible que no necesite tratamiento para los síntomas de la menopausia.",
+       "Si los cambios en el estilo de vida no son suficientes para mejorar sus síntomas, puede acudir a su profesional de la salud. Éste le hablará sobre sus síntomas, antecedentes familiares y médicos, y preferencias. También puede explicarle los riesgos y beneficios de los tratamientos.",
+       "Al igual que todos los medicamentos, la terapia hormonal para la menopausia tiene beneficios y riesgos. Hable con su profesional de la salud para saber si es segura para usted. Si decide tomarla, su proveedor de atención médica puede recomendarle que tome la dosis más baja que funcione durante el menor tiempo posible.",
+       "Algunos suplementos pueden tener efectos secundarios dañinos o pueden interactuar con medicamentos. Hable con su profesional de la salud antes de tomar cualquiera de ellos."
+      ]
+     }
+    ]
+   }
+  ],
+  "choca": [],
+  "falta": [
+   "Sangrar después de 12 meses sin regla: consúltalo pronto.",
+   "Hasta cuándo hay que cuidarse de un embarazo."
+  ],
+  "fuentes": [
+   {
+    "quien": "MedlinePlus, Biblioteca Nacional de Medicina de EE. UU.",
+    "lic": "mp",
+    "pagina": "Menopausia",
+    "url": "https://medlineplus.gov/spanish/menopause.html",
+    "fecha": "2026-08-03",
+    "bajada": "2026-12-30"
+   }
+  ]
+ },
+ {
+  "id": "anticonceptivos",
+  "t": "Anticonceptivos: cuánto protege cada uno",
+  "llama": [],
+  "partes": [
+   {
+    "h": "De cada 100 mujeres, cuántas quedan embarazadas en un año",
+    "como": "cifras",
+    "citas": [
+     {
+      "de": 0,
+      "t": [
+       [
+        "Cirugía de esterilización para mujeres (también llamada esterilización quirúrgica transabdominal)",
+        "Es permanente.",
+        "De cada 100 mujeres que se someten a esta cirugía, menos de 1 puede quedar embarazada."
+       ],
+       [
+        "Cirugía de esterilización para hombres (vasectomía)",
+        "Es permanente.",
+        "Un hombre tarda unos tres meses en eliminar los espermatozoides de su sistema. Deberá usar otro método anticonceptivo hasta que una prueba muestre que ya no hay espermatozoides en el líquido seminal.",
+        "De cada 100 mujeres cuya pareja se ha hecho una vasectomía, menos de 1 puede quedar embarazada."
+       ],
+       [
+        "DIU o SIU (dispositivo intrauterino o sistema intrauterino) sin hormona (cobre)",
+        "De cada 100 mujeres que usan este anticonceptivo, menos de 1 puede quedar embarazada."
+       ],
+       [
+        "DIU o SIU con hormona (progestina)",
+        "De cada 100 mujeres que usan este anticonceptivo, menos de 1 puede quedar embarazada."
+       ],
+       [
+        "Varilla implantable",
+        "De cada 100 mujeres que usan este anticonceptivo, menos de 1 puede quedar embarazada."
+       ],
+       [
+        "Inyección anticonceptiva",
+        "De cada 100 mujeres que usan este anticonceptivo, incluidas las mujeres que no se inyectan a tiempo, hasta 4 pueden quedar embarazadas."
+       ],
+       [
+        "Anticonceptivos orales combinados “la píldora” (píldora combinada)",
+        "De cada 100 mujeres que utilizan este anticonceptivo, unas 7 pueden quedar embarazadas."
+       ],
+       [
+        "Anticonceptivos orales “la mini píldora” (solo progestina)",
+        "De cada 100 mujeres que utilizan este anticonceptivo, unas 7 pueden quedar embarazadas."
+       ],
+       [
+        "Parche (sistema transdérmico)",
+        "De cada 100 mujeres que utilizan este anticonceptivo, unas 7 pueden quedar embarazadas."
+       ],
+       [
+        "Anillo anticonceptivo vaginal o sistema anticonceptivo vaginal",
+        "De cada 100 mujeres que utilizan este anticonceptivo, unas 7 pueden quedar embarazadas."
+       ],
+       [
+        "Aplicación de software para el control de la natalidad",
+        "De cada 100 mujeres que utilizan esta aplicación para evitar tener relaciones sexuales sin protección durante los días fértiles, unas 7-8 pueden quedar embarazadas."
+       ],
+       [
+        "Condón masculino",
+        "De cada 100 mujeres cuyas parejas utilizan este anticonceptivo, 13 pueden quedar embarazadas.",
+        "Sí. El uso constante y correcto de ciertos tipos de condones masculinos reduce el riesgo de algunas ITS. El condón no puede proporcionar una protección absoluta contra las ITS."
+       ],
+       [
+        "Diafragma con espermicida",
+        "De cada 100 mujeres que utilizan este anticonceptivo, unas 17 pueden quedar embarazadas."
+       ],
+       [
+        "Esponja con espermicida",
+        "De cada 100 mujeres que utilizan este anticonceptivo, 17 pueden quedar embarazadas.",
+        "Es posible que no funcione como debe para las mujeres que han dado a luz. El parto estira la vagina y el cuello uterino, y es posible que la esponja no se ajuste como debe. De cada 100 mujeres que ya han dado a luz y que utilizan este anticonceptivo, 27 pueden quedar embarazadas."
+       ],
+       [
+        "Condón interno (femenino)",
+        "De cada 100 mujeres que usan este anticonceptivo, unas 21 pueden quedar embarazadas.",
+        "Sí. Cuando se usa en la vagina, el condón interno reduce los riesgos de algunas ITS. El condón no puede proporcionar una protección absoluta contra las ITS."
+       ],
+       [
+        "Capuchón cervical con espermicida",
+        "De cada 100 mujeres que usan este anticonceptivo, entre 22 y 23 pueden quedar embarazadas.",
+        "Es posible que no funcione como debe para las mujeres que han dado a luz. El parto estira la vagina y el cuello uterino, y es posible que el capuchón no se ajuste como debe."
+       ],
+       [
+        "Anticonceptivos vaginales antiesperma (incluye espermicidas y otros agentes antiesperma)",
+        "De cada 100 mujeres que usan estos anticonceptivos, entre 21 y 28 pueden quedar embarazadas."
+       ]
+      ]
+     }
+    ]
+   },
+   {
+    "h": "Cómo leer las cifras",
+    "citas": [
+     {
+      "de": 1,
+      "t": [
+       "Esta página enumera las tasas de embarazo basadas en el número de embarazos esperados por cada 100 mujeres que usan un método anticonceptivo en un año. En comparación, alrededor de 85 de cada 100 mujeres sexualmente activas que no utilizan ningún método anticonceptivo pueden esperar quedar embarazadas en un año. Estas tasas de embarazo pueden ayudarle a comprender qué tan efectivos son los diferentes métodos durante el uso real (incluso a veces el uso de un método de una manera incorrecta o no consistente)."
+      ]
+     }
+    ]
+   },
+   {
+    "h": "Los que aquí no traen cifra",
+    "citas": [
+     {
+      "de": 2,
+      "t": [
+       [
+        "Métodos basados en el conocimiento de la fertilidad",
+        "También conocidos como métodos de ritmo natural. Implican hacer un seguimiento del ciclo de fertilidad de la mujer y evitar las relaciones sexuales o utilizar métodos de barrera en los días en que es más probable que quede embarazada. Este método puede tener tasas de embarazo más altas que otros tipos."
+       ],
+       [
+        "Método de amenorrea de la lactancia",
+        "Una forma de contracepción natural para las madres que amamantan. Se basa en que la nueva madre alimente a su bebé solo con leche materna hasta por seis meses y no tenga períodos ni manchas durante ese tiempo."
+       ],
+       [
+        "Retiro",
+        "Durante la relación sexual, el pene se retira de la vagina antes de la eyaculación. El objetivo es evitar que los espermatozoides entren en la vagina. Pero el esperma puede filtrarse antes de que se retire el pene, por lo que este método tiene tasas de embarazo más altas que otros tipos."
+       ]
+      ]
+     }
+    ]
+   },
+   {
+    "h": "Si falló o no se usó nada",
+    "citas": [
+     {
+      "de": 3,
+      "t": [
+       "Se puede usar si no usó un método anticonceptivo o si su método anticonceptivo regular falló (por ejemplo, si se rompe un condón). No debe usarse como una forma regular de control de la natalidad.",
+       "Para tener la mejor oportunidad de que funcione, debe tomar la píldora lo antes posible dentro de las 72 horas posteriores a la relación sexual sin protección o si hubo una falla en el control de la natalidad.",
+       [
+        "Acetato de ulipristal",
+        "Para tener la mejor oportunidad de que funcione, debe tomar la píldora lo antes posible dentro de los 5 días posteriores a la relación sexual sin protección."
+       ]
+      ]
+     },
+     {
+      "de": 2,
+      "t": [
+       "DIU de cobre: Dispositivo pequeño en forma de T que un profesional de la salud inserta dentro de las 120 horas posteriores a la relación sexual sin protección"
+      ]
+     }
+    ]
+   },
+   {
+    "h": "Cuéntalo antes de elegir, si te pasa",
+    "citas": [
+     {
+      "de": 1,
+      "t": [
+       "Fuma.",
+       "Tiene una enfermedad hepática.",
+       "Tiene coágulos de sangre o familiares que han tenido coágulos de sangre.",
+       "Ha tenido un derrame cerebral, un ataque al corazón o tiene una enfermedad vascular.",
+       "Tiene migrañas.",
+       "Está tomando otros medicamentos, como antibióticos o medicamentos de prescripción diaria.",
+       "Está tomando algún producto a base de hierbas, como la hierba de San Juan/St. John´s Wort.",
+       "Está amamantando.",
+       "Ha estado embarazada o ha dado a luz recientemente.",
+       "Tiene sangrado uterino anormal.",
+       "Tiene cáncer de mama."
+      ]
+     }
+    ]
+   }
+  ],
+  "choca": [
+   "El MINSAL (2018) cuenta 15 con condón, 25 con el ritmo, 19 con el retiro y 2 dando pecho los primeros seis meses.",
+   "También acepta la píldora de emergencia el cuarto y quinto día, con menos efecto."
+  ],
+  "falta": [
+   "Cuáles hay en tu consultorio y cómo se usa cada uno. Pregúntalo a tu matrona."
+  ],
+  "fuentes": [
+   {
+    "quien": "FDA, Estados Unidos",
+    "lic": "fda",
+    "pagina": "Control de la Natalidad (Birth Control)",
+    "url": "https://www.fda.gov/consumers/free-publications-women/control-de-la-natalidad-birth-control",
+    "fecha": "2024-05-10",
+    "bajada": "2026-12-30"
+   },
+   {
+    "quien": "FDA, Estados Unidos",
+    "lic": "fda",
+    "pagina": "Control de la Natalidad (Birth Control)",
+    "url": "https://www.fda.gov/consumers/free-publications-women/control-de-la-natalidad-birth-control",
+    "fecha": "2024-05-10",
+    "bajada": "2026-12-30"
+   },
+   {
+    "quien": "MedlinePlus, Biblioteca Nacional de Medicina de EE. UU.",
+    "lic": "mp",
+    "pagina": "Anticoncepción",
+    "url": "https://medlineplus.gov/spanish/birthcontrol.html",
+    "fecha": "2026-06-18",
+    "bajada": "2026-12-30"
+   },
+   {
+    "quien": "FDA, Estados Unidos",
+    "lic": "fda",
+    "pagina": "Control de la Natalidad (Birth Control)",
+    "url": "https://www.fda.gov/consumers/free-publications-women/control-de-la-natalidad-birth-control",
+    "fecha": "2024-05-10",
+    "bajada": "2026-12-30"
+   }
+  ]
+ },
+ {
+  "id": "testosterona-baja",
+  "t": "Testosterona baja",
+  "llama": [],
+  "partes": [
+   {
+    "h": "Cómo se nota",
+    "citas": [
+     {
+      "de": 0,
+      "t": [
+       "Bajo deseo sexual",
+       "Disfunción eréctil (problemas para lograr o mantener una erección)",
+       "Problemas de fertilidad (problemas para embarazar a una persona)",
+       "Senos agrandados",
+       "Falta de vello facial o corporal",
+       "Adelgazamiento de los huesos o anemia sin causa conocida",
+       "Pérdida de masa muscular"
+      ]
+     }
+    ]
+   },
+   {
+    "h": "El examen",
+    "citas": [
+     {
+      "de": 0,
+      "t": [
+       "Para los hombres que han pasado por la pubertad, la prueba se usa principalmente para los síntomas de niveles bajos de testosterona.",
+       "Su proveedor tomará una muestra de sangre por la mañana, entre las 7 y las 10. Los niveles de testosterona suelen ser los más altos durante estas horas.",
+       "No deje de tomar ningún medicamento a menos que su proveedor se lo indique.",
+       "Una prueba de nivel de testosterona por sí sola no puede diagnosticar ninguna afección de salud, pero los resultados anormales con síntomas pueden ser una señal de un problema de salud.",
+       "Si sus resultados no son normales, eso no siempre significa que usted tenga un problema médico que necesita tratamiento. Es normal que los niveles de testosterona bajen con la edad. Si tiene preguntas sobre sus resultados, consulte con su médico o profesional de la salud."
+      ]
+     }
+    ]
+   },
+   {
+    "h": "Para qué sirve la testosterona",
+    "citas": [
+     {
+      "de": 0,
+      "t": [
+       "Aunque frecuentemente es considerada como una hormona sexual masculina, la testosterona está presente en menores cantidades en las mujeres. En ambos sexos la testosterona ayuda a regular el deseo sexual, también colaborar en el crecimiento de músculos y huesos."
+      ]
+     }
+    ]
+   }
+  ],
+  "choca": [],
+  "falta": [
+   "Cuál es el valor normal, por qué baja y cómo se trata. Eso lo ve un médico con tu examen."
+  ],
+  "fuentes": [
+   {
+    "quien": "MedlinePlus, Biblioteca Nacional de Medicina de EE. UU.",
+    "lic": "mp",
+    "pagina": "Prueba de niveles de testosterona: Prueba de laboratorio de MedlinePlus",
+    "url": "https://medlineplus.gov/spanish/pruebas-de-laboratorio/prueba-de-niveles-de-testosterona/",
+    "fecha": "2025-06-05",
+    "bajada": "2026-12-30"
+   }
+  ]
+ },
+ {
+  "id": "ejercicio",
+  "t": "Cuánto ejercicio hacer",
+  "llama": [],
+  "partes": [
+   {
+    "h": "Adultos",
+    "citas": [
+     {
+      "de": 0,
+      "t": [
+       "Trate de hacer un total entre 150 a 300 minutos de actividad aeróbica de intensidad moderada o entre 75 a 150 minutos de alta intensidad cada semana, o una combinación de ambos:",
+       "El ejercicio de intensidad moderada significa que usted debería poder decir algunas palabras de corrido, pero no poder cantar, por ejemplo",
+       "El ejercicio de alta intensidad significa que, al hacer esta actividad física, usted no puede decir más que unas pocas palabras sin tener que parar para tomar aire",
+       "Además, haga actividades de fortalecimiento dos o más días a la semana:"
+      ]
+     }
+    ]
+   },
+   {
+    "h": "Niños y adolescentes",
+    "citas": [
+     {
+      "de": 0,
+      "t": [
+       "Deben hacer 60 minutos o más de actividad física todos los días, la mayoría de intensidad moderada:"
+      ]
+     }
+    ]
+   },
+   {
+    "h": "Preescolares",
+    "citas": [
+     {
+      "de": 0,
+      "t": [
+       "Para ayudar a los niños preescolares con su desarrollo y crecimiento, ellos deben estar físicamente activos durante el día."
+      ]
+     }
+    ]
+   },
+   {
+    "h": "Personas mayores, embarazadas o con discapacidad",
+    "citas": [
+     {
+      "de": 0,
+      "t": [
+       "Si usted es una persona mayor, también puede beneficiarse de una mezcla de actividades que incluya ejercicios aeróbicos, entrenamiento de fuerza o resistencia y entrenamiento del equilibrio. El entrenamiento del equilibrio, como caminar con los talones y luego apoyar las puntas de los pies o mantenerse de pie sobre una sola pierna, puede ayudar a mejorar su estabilidad y prevenir caídas. Antes de comenzar a hacer ejercicio, consulte con su proveedor de atención médica para saber el tipo o la cantidad de actividad más adecuada para usted en función de su estado físico y su salud.",
+       "Las personas mayores, las mujeres embarazadas y quienes tienen discapacidades deben consultar con su proveedor de atención médica sobre cuánto ejercicio requieren y qué tipos de ellos pueden hacer."
+      ]
+     }
+    ]
+   },
+   {
+    "h": "Si estás partiendo",
+    "citas": [
+     {
+      "de": 0,
+      "t": [
+       "Si ha estado inactivo, puede que tenga que comenzar a ejercitarse despacio. Puede seguir agregando más actividad física lentamente. Cuanto más pueda hacer, mejor. Pero trate de no abrumarse y haga lo que pueda. Hacer un poco de ejercicio es siempre mejor que no hacer nada. Incluso pequeños incrementos de ejercicio pueden ser beneficiosos para su salud."
+      ]
+     },
+     {
+      "de": 1,
+      "t": [
+       "Si no ha hecho ejercicio por un tiempo, comience poco a poco y consulte con su profesional de la salud si tiene alguna inquietud. Si no se siente bien, o si tiene dolor, dificultad para respirar extrema o mareos, deje de hacer ejercicio y busque ayuda de inmediato."
+      ]
+     }
+    ]
+   }
+  ],
+  "choca": [],
+  "falta": [
+   "La recomendación chilena.",
+   "Cuántos minutos en el embarazo."
+  ],
+  "fuentes": [
+   {
+    "quien": "MedlinePlus, Biblioteca Nacional de Medicina de EE. UU.",
+    "lic": "mp",
+    "pagina": "¿Cuánto ejercicio debo hacer?",
+    "url": "https://medlineplus.gov/spanish/howmuchexercisedoineed.html",
+    "fecha": "2025-09-15",
+    "bajada": "2026-12-30"
+   },
+   {
+    "quien": "MedlinePlus, Biblioteca Nacional de Medicina de EE. UU.",
+    "lic": "mp",
+    "pagina": "Ejercicio y estado físico",
+    "url": "https://medlineplus.gov/spanish/exerciseandphysicalfitness.html",
+    "fecha": "2026-07-22",
+    "bajada": "2026-12-30"
+   }
+  ]
+ },
+ {
+  "id": "comer-bien",
+  "t": "Comer bien",
+  "llama": [],
+  "partes": [
+   {
+    "h": "Sin dieta estricta",
+    "citas": [
+     {
+      "de": 0,
+      "t": [
+       "No es necesario seguir una dieta estricta para alimentarse bien. Puede disfrutar de una gran variedad de alimentos, incluso algunos de sus favoritos que sean menos saludables. La clave es no comer demasiado de esos alimentos ni consumirlos con tanta frecuencia. Es posible equilibrarlos con opciones más saludables y actividad física regular.",
+       "No existe una dieta única ni una cantidad de calorías que funcione para todas las personas. Sus necesidades dependen de su edad, sexo, nivel de actividad, estado de salud y objetivos de salud. Puede preguntarle a su profesional de la salud sobre una dieta que sea adecuada para usted. Es posible que lo remita a un dietista para obtener recomendaciones especializadas.",
+       "Limitar la sal, los azúcares añadidos, el alcohol y las grasas saturadas",
+       "Usar suplementos alimenticios para complementar, no reemplazar, una alimentación saludable"
+      ]
+     }
+    ]
+   },
+   {
+    "h": "Los mensajes de la guía argentina",
+    "citas": [
+     {
+      "de": 1,
+      "t": [
+       "1. Incorporá a diario alimentos de todos los grupos y realizá al menos 30 minutos de actividad física.",
+       "2. Tomá a diario 8 vasos de agua segura.",
+       "3. Consumí a diario 5 porciones de frutas y verduras en variedad de tipos y colores.",
+       "4. Reducí el uso de sal y el consumo de alimentos con alto contenido de sodio.",
+       "5. Limitá el consumo de bebidas azucaradas y de alimentos con elevado contenido de grasas, azúcar y sal.",
+       "6. Consumí diariamente leche, yogur o queso, preferentemente descremados.",
+       "7. Al consumir carnes quitale la grasa visible, aumentá el consumo de pescado e incluí huevo.",
+       "8. Consumí legumbres, cereales preferentemente integrales, papa, batata, choclo o mandioca.",
+       "9. Consumí aceite crudo como condimento, frutas secas o semillas."
+      ]
+     }
+    ]
+   }
+  ],
+  "choca": [],
+  "falta": [
+   "La guía chilena, que no trae permiso para copiarla.",
+   "Qué cambia con diabetes, enfermedad al riñón, embarazo o menos de 2 años."
+  ],
+  "fuentes": [
+   {
+    "quien": "MedlinePlus, Biblioteca Nacional de Medicina de EE. UU.",
+    "lic": "mp",
+    "pagina": "Nutrición",
+    "url": "https://medlineplus.gov/spanish/nutrition.html",
+    "fecha": "2026-09-29",
+    "bajada": "2026-12-30"
+   },
+   {
+    "quien": "Ministerio de Salud de Argentina",
+    "lic": "ar",
+    "pagina": "Gráfica de alimentación saludable",
+    "url": "https://www.argentina.gob.ar/salud/alimentacion-saludable/grafico",
+    "fecha": "2024-08-19",
+    "bajada": "2026-12-30"
+   }
+  ]
+ },
+ {
+  "id": "celiaquia",
+  "t": "Enfermedad celíaca",
+  "llama": [],
+  "partes": [
+   {
+    "h": "Qué es",
+    "citas": [
+     {
+      "de": 0,
+      "t": [
+       "La enfermedad celíaca es un trastorno digestivo e inmunitario crónico (de larga duración) que daña el intestino delgado. El daño puede impedir que su cuerpo absorba vitaminas, minerales y otros nutrientes de los alimentos que consume. Esto puede provocar desnutrición y otros problemas de salud graves.",
+       "El gluten es una proteína que se encuentra en el trigo, la cebada, el centeno y otros cereales. También puede estar presente en otros productos que usted ingiere, como vitaminas, suplementos, enjuagues bucales o protectores labiales."
+      ]
+     },
+     {
+      "de": 1,
+      "t": [
+       "Es más probable que una persona desarrolle la enfermedad celíaca si alguien de su familia tiene la enfermedad."
+      ]
+     }
+    ]
+   },
+   {
+    "h": "Cómo se nota",
+    "citas": [
+     {
+      "de": 0,
+      "t": [
+       "Los síntomas de la enfermedad celíaca pueden ser diferentes entre una persona y otra. En ocasiones, los síntomas pueden aparecer y desaparecer o confundirse con los de otros trastornos. Algunas personas pueden no notar ningún síntoma.",
+       "Diarrea crónica (a largo plazo) o heces grasosas, voluminosas e inusualmente malolientes",
+       "Dolor abdominal",
+       "Pérdida de peso en adultos o aumento insuficiente de peso en niños",
+       "Fatiga",
+       "Anemia, especialmente por deficiencia de hierro"
+      ]
+     }
+    ]
+   },
+   {
+    "h": "Cómo se sabe",
+    "citas": [
+     {
+      "de": 0,
+      "t": [
+       "Los proveedores suelen utilizar análisis de sangre y biopsias del intestino delgado para diagnosticar la enfermedad celíaca."
+      ]
+     }
+    ]
+   },
+   {
+    "h": "Cómo se trata",
+    "citas": [
+     {
+      "de": 0,
+      "t": [
+       "El tratamiento para la enfermedad celíaca es seguir una dieta libre de gluten por el resto de su vida. Una dieta sin gluten trata o evita muchos de los síntomas y otros problemas de salud causados por la enfermedad celíaca. En la mayoría de los casos, también puede curar el daño en el intestino delgado y prevenir más lesiones.",
+       "También deberá evitar todas las fuentes ocultas de gluten, como ciertos suplementos, cosméticos, pasta de dientes, entre otros. A veces, leer las etiquetas de los productos puede ayudar a evitar el gluten. Si una etiqueta no indica qué contiene un producto, consulte con el fabricante para obtener una lista de ingredientes. No asuma que un producto no contiene gluten solo porque no lo menciona."
+      ]
+     }
+    ]
+   }
+  ],
+  "choca": [
+   "En Chile el MINSAL (2015) también saca la avena: la que se vende suele traer gluten."
+  ],
+  "falta": [
+   "Si hay que seguir comiendo gluten hasta el examen: pregúntalo antes de dejarlo."
+  ],
+  "fuentes": [
+   {
+    "quien": "MedlinePlus, Biblioteca Nacional de Medicina de EE. UU.",
+    "lic": "mp",
+    "pagina": "Enfermedad celíaca",
+    "url": "https://medlineplus.gov/spanish/celiacdisease.html",
+    "fecha": "2026-09-15",
+    "bajada": "2026-12-30"
+   },
+   {
+    "quien": "NIDDK, Institutos Nacionales de la Salud de EE. UU.",
+    "lic": "niddk",
+    "pagina": "Definición y hechos de la enfermedad celíaca - NIDDK",
+    "url": "https://www.niddk.nih.gov/health-information/informacion-de-la-salud/enfermedades-digestivas/enfermedad-celiaca/definicion-informacion",
+    "fecha": "2020-10",
+    "bajada": "2026-12-30"
+   }
+  ]
+ },
+ {
+  "id": "osteoporosis",
+  "t": "Osteoporosis: huesos débiles",
+  "llama": [],
+  "partes": [
+   {
+    "h": "Qué es",
+    "citas": [
+     {
+      "de": 0,
+      "t": [
+       "La osteoporosis es una afección en la que sus huesos se debilitan y tienen más probabilidad de fracturarse (romperse). La afección puede desarrollarse cuando su densidad mineral ósea y su masa ósea disminuyen. También puede ocurrir si la estructura y fuerza de sus huesos cambian.",
+       "A la osteoporosis se le llama una afección \"silenciosa\" porque por lo general no causa síntomas. Usted puede no saber que tiene la afección hasta que se rompe un hueso. Esto puede pasar con cualquier hueso, pero es más común con los huesos de su cadera, vértebras en su columna y muñeca."
+      ]
+     }
+    ]
+   },
+   {
+    "h": "A quién le pasa más",
+    "citas": [
+     {
+      "de": 0,
+      "t": [
+       "Su edad. Su riesgo aumenta conforme envejece. Es más común en personas mayores de 50 años",
+       "Historia familiar. Su riesgo de osteoporosis puede ser mayor si uno de sus padres tuvo osteoporosis o se rompió la cadera"
+      ]
+     }
+    ]
+   },
+   {
+    "h": "A quién le piden el examen en Estados Unidos",
+    "citas": [
+     {
+      "de": 0,
+      "t": [
+       "Mujeres de 65 años o más",
+       "Mujeres posmenopáusicas menores de 65 años que tienen factores que aumentan la probabilidad de desarrollar osteoporosis",
+       "En el caso de los hombres, aún no está claro si las pruebas de detección periódicas son útiles. Se necesita más investigación para confirmarlo.",
+       "Probablemente pedirá una densitometría ósea"
+      ]
+     }
+    ]
+   },
+   {
+    "h": "Cómo cuidarlos",
+    "citas": [
+     {
+      "de": 0,
+      "t": [
+       "Una dieta saludable y balanceada que incluya suficiente calcio, vitamina D y proteína",
+       "Actividad física regular que incluya ejercicios con pesas (como caminar), entrenamiento de fuerza y ejercicios de equilibrio",
+       "También puede reducir su riesgo de romperse un hueso al prevenir caídas.",
+       "Para ayudar a mantener los huesos sanos y ayudar a prevenir la osteoporosis, lo mejor que puede hacer es comer una dieta saludable rica en calcio y vitamina D. También puede ayudar hacer actividad física regular, limitar el consumo de alcohol y no fumar."
+      ]
+     }
+    ]
+   }
+  ],
+  "choca": [],
+  "falta": [
+   "Desde qué edad se pide el examen en Chile y cuánto calcio y vitamina D."
+  ],
+  "fuentes": [
+   {
+    "quien": "MedlinePlus, Biblioteca Nacional de Medicina de EE. UU.",
+    "lic": "mp",
+    "pagina": "Osteoporosis",
+    "url": "https://medlineplus.gov/spanish/osteoporosis.html",
+    "fecha": "2025-09-29",
+    "bajada": "2026-12-30"
+   }
+  ]
+ },
+ {
+  "id": "cancer-senales",
+  "t": "Señales que un médico debería ver",
+  "llama": [],
+  "partes": [
+   {
+    "h": "Pueden ser de un cáncer o de otra cosa",
+    "citas": [
+     {
+      "de": 0,
+      "t": [
+       "El cáncer puede causar muchos síntomas, pero estos síntomas son causados con más frecuencia por enfermedades, lesiones, tumores benignos o por otros problemas."
+      ]
+     }
+    ]
+   },
+   {
+    "h": "Señales",
+    "citas": [
+     {
+      "de": 1,
+      "t": [
+       "Un bulto en el seno",
+       "Sangre en la orina (pis) o en las heces (caca)",
+       "Sangrado o moretones sin causa aparente",
+       "Una llaga que no cicatriza",
+       "Problemas para tragar",
+       "Un lunar nuevo o un cambio en un lunar que ya tiene"
+      ]
+     },
+     {
+      "de": 0,
+      "t": [
+       "Tos o ronquera que no desaparece",
+       "Subir o bajar de peso sin una razón conocida"
+      ]
+     }
+    ]
+   },
+   {
+    "h": "Cuándo consultar",
+    "citas": [
+     {
+      "de": 1,
+      "t": [
+       "El cáncer puede causar varios síntomas, pero a menudo no causa dolor. No espere hasta tener dolor para consultar a su profesional de la salud. Consulte a su proveedor si tiene síntomas que no mejoran en unas pocas semanas."
+      ]
+     }
+    ]
+   }
+  ],
+  "choca": [],
+  "falta": [
+   "Desde qué edad van la mamografía, el PAP y los otros exámenes en Chile: pregúntalo en tu consultorio."
+  ],
+  "fuentes": [
+   {
+    "quien": "Instituto Nacional del Cáncer de EE. UU.",
+    "lic": "nci",
+    "pagina": "Síntomas de cáncer",
+    "url": "https://www.cancer.gov/espanol/cancer/diagnostico-estadificacion/sintomas",
+    "fecha": "2019-05-16",
+    "bajada": "2026-12-30"
+   },
+   {
+    "quien": "MedlinePlus, Biblioteca Nacional de Medicina de EE. UU.",
+    "lic": "mp",
+    "pagina": "Cáncer",
+    "url": "https://medlineplus.gov/spanish/cancer.html",
+    "fecha": "2025-03-26",
+    "bajada": "2026-12-30"
+   }
+  ]
+ },
+ {
+  "id": "me-controla-la-policia",
+  "clase": "ley",
+  "t": "Me controla la policía",
+  "llama": [],
+  "partes": [
+   {
+    "h": "¿Cuándo me pueden pedir el carnet?",
+    "como": "ley",
+    "citas": [
+     {
+      "de": 0,
+      "art": "artículo 12, inciso 1",
+      "t": [
+       "En cumplimiento de las funciones de resguardo del orden y la seguridad pública, y sin perjuicio de lo señalado en el artículo 85 del Código Procesal Penal, los funcionarios policiales indicados en el artículo 83 del mismo Código podrán verificar la identidad de cualquier persona mayor de 18 años en vías públicas, en otros lugares públicos y en lugares privados de acceso al público, por cualquier medio de identificación, tal como cédula de identidad, licencia de conducir, pasaporte o tarjeta estudiantil o utilizando, el funcionario policial o la persona requerida, cualquier dispositivo tecnológico idóneo para tal efecto, debiendo siempre otorgarse las facilidades necesarias para su adecuado cumplimiento. En caso de duda respecto de si la persona es mayor o menor de 18 años, se entenderá siempre que es menor de edad."
+      ]
+     }
+    ]
+   },
+   {
+    "h": "¿Cuánto puede durar?",
+    "como": "ley",
+    "citas": [
+     {
+      "de": 0,
+      "art": "artículo 12, incisos 3 y 4",
+      "t": [
+       "El procedimiento descrito anteriormente deberá limitarse al tiempo estrictamente necesario para los fines antes señalados. En ningún caso podrá extenderse más allá de una hora. No obstante lo anterior, en aquellos casos en que no fuere posible verificar la identidad de la persona en el mismo lugar en que se encontrare, el funcionario policial deberá poner término de manera inmediata al procedimiento."
+      ]
+     }
+    ]
+   },
+   {
+    "h": "¿Qué tienen que mostrar ellos?",
+    "como": "ley",
+    "citas": [
+     {
+      "de": 0,
+      "art": "artículo 12, inciso 7",
+      "t": [
+       "En el ejercicio de esta facultad, los funcionarios policiales deberán exhibir su placa y señalar su nombre, grado y dotación, respetando siempre la igualdad de trato y la no discriminación arbitraria."
+      ]
+     }
+    ]
+   },
+   {
+    "h": "¿Y si no quiero mostrarlo?",
+    "como": "ley",
+    "citas": [
+     {
+      "de": 0,
+      "art": "artículo 12, inciso 5",
+      "t": [
+       "Si la persona se negare a acreditar su identidad, ocultare su verdadera identidad o proporcionare una identidad falsa, se sancionará según lo dispuesto en el número 5 del artículo 496 del Código Penal en relación con el artículo 134 del Código Procesal Penal. Con igual pena se sancionará a aquel que impida u obstaculice la realización del registro a que alude el inciso segundo. Con todo, ante dicho impedimento u obstaculización, el funcionario policial estará facultado para efectuar compulsivamente el registro mediante el empleo de los medios necesarios y racionales para dicho fin."
+      ]
+     }
+    ]
+   },
+   {
+    "h": "Cuando creen que hay un delito",
+    "como": "ley",
+    "citas": [
+     {
+      "de": 1,
+      "art": "artículo 85, inciso 1",
+      "t": [
+       "Los funcionarios de Carabineros de Chile, de la Policía de Investigaciones de Chile y de la Autoridad Marítima en el ejercicio de funciones de Policía Marítima deberán, además, sin orden previa de los fiscales, solicitar la identificación de cualquier persona en los casos fundados, en que, según las circunstancias, estimaren que exista algún indicio de que ella hubiere cometido o intentado cometer un crimen, simple delito o falta; de que se dispusiere a cometerlo; de que pudiere suministrar informaciones útiles para la indagación de un crimen, simple delito o falta; o en el caso de la persona que se encapuche o emboce para ocultar, dificultar o disimular su identidad. El funcionario policial deberá otorgar a la persona facilidades para encontrar y exhibir estos instrumentos."
+      ]
+     },
+     {
+      "de": 1,
+      "art": "artículo 85, incisos 3 y 4",
+      "t": [
+       "La identificación se realizará en el lugar en que la persona se encontrare, por medio de documentos de identificación expedidos por la autoridad pública, como cédula de identidad, licencia de conducir o pasaporte. El funcionario policial deberá otorgar a la persona facilidades para encontrar y exhibir estos instrumentos. Durante este procedimiento, sin necesidad de nuevo indicio, la policía podrá proceder al registro de las vestimentas, equipaje o vehículo de la persona cuya identidad se controla, y cotejar la existencia de las órdenes de detención que pudieren afectarle. La policía procederá a la detención, sin necesidad de orden judicial y en conformidad a lo dispuesto en el artículo 129, de quienes se sorprenda, a propósito del registro, en alguna de las hipótesis del artículo 130, así como de quienes al momento del cotejo registren orden de detención pendiente."
+      ]
+     }
+    ]
+   },
+   {
+    "h": "Si no pueden comprobar quién soy",
+    "como": "ley",
+    "citas": [
+     {
+      "de": 1,
+      "art": "artículo 85, incisos 5, 6 y 7",
+      "t": [
+       "En caso de negativa de una persona a acreditar su identidad, o si habiendo recibido las facilidades del caso no le fuere posible hacerlo, la policía la conducirá a la unidad policial más cercana para fines de identificación. En dicha unidad se le darán facilidades para procurar una identificación satisfactoria por otros medios distintos de los ya mencionados, dejándola en libertad en caso de obtenerse dicho resultado, previo cotejo de la existencia de órdenes de detención que pudieren afectarle. Si no resultare posible acreditar su identidad, se le tomarán huellas digitales, las que sólo podrán ser usadas para fines de identificación y, cumplido dicho propósito, serán destruidas. El conjunto de procedimientos detallados en los incisos precedentes no deberá extenderse por un plazo superior a ocho horas, transcurridas las cuales la persona que ha estado sujeta a ellos deberá ser puesta en libertad, salvo que existan indicios de que ha ocultado su verdadera identidad o ha proporcionado una falsa, caso en el cual se estará a lo dispuesto en el inciso siguiente. Si la persona se niega a acreditar su identidad o se encuentra en la situación indicada en el inciso anterior, se procederá a su detención como autora de la falta prevista y sancionada en el Nº 5 del artículo 496 del Código Penal. El agente policial deberá informar, de inmediato, de la detención al fiscal, quien podrá dejarla sin efecto u ordenar que el detenido sea conducido ante el juez dentro de un plazo máximo de veinticuatro horas, contado desde que la detención se hubiere practicado. Si el fiscal nada manifestare, la policía deberá presentar al detenido ante la autoridad judicial en el plazo indicado."
+      ]
+     },
+     {
+      "de": 1,
+      "art": "artículo 86",
+      "t": [
+       "En cualquier caso que hubiere sido necesario conducir a la unidad policial a la persona cuya identidad se tratare de averiguar en virtud del artículo precedente, el funcionario que practicare el traslado deberá informarle verbalmente de su derecho a que se comunique a su familia o a la persona que indicare, de su permanencia en el cuartel policial. El afectado no podrá ser ingresado a celdas o calabozos, ni mantenido en contacto con personas detenidas."
+      ]
+     }
+    ]
+   },
+   {
+    "h": "Si me detienen",
+    "como": "ley",
+    "citas": [
+     {
+      "de": 1,
+      "art": "artículo 94, letra a)",
+      "enc": "El imputado privado de libertad tendrá, además, las siguientes garantías y derechos:",
+      "t": [
+       "a) A que se le exprese específica y claramente el motivo de su privación de libertad y, salvo el caso de delito flagrante, a que se le exhiba la orden que la dispusiere;"
+      ]
+     },
+     {
+      "de": 1,
+      "art": "artículo 94, letra e)",
+      "enc": "El imputado privado de libertad tendrá, además, las siguientes garantías y derechos:",
+      "t": [
+       "e) A que el encargado de la guardia del recinto policial al cual fuere conducido informe, en su presencia, al familiar o a la persona que le indicare, que ha sido detenido o preso, el motivo de la detención o prisión y el lugar donde se encontrare;"
+      ]
+     },
+     {
+      "de": 1,
+      "art": "artículo 93, inciso 2, letra g)",
+      "enc": "En especial, tendrá derecho a:",
+      "t": [
+       "g) Guardar silencio o, en caso de consentir en prestar declaración, a no hacerlo bajo juramento. Sin perjuicio de lo dispuesto en los artículos 91 y 102, al ser informado el imputado del derecho que le asiste conforme a esta letra, respecto de la primera declaración que preste ante el fiscal o la policía, según el caso, deberá señalársele lo siguiente: \"Tiene derecho a guardar silencio. El ejercicio de este derecho no le ocasionará ninguna consecuencia legal adversa; sin embargo, si renuncia a él, todo lo que manifieste podrá ser usado en su contra.\";"
+      ]
+     },
+     {
+      "de": 1,
+      "art": "artículo 93, inciso 2, letra b)",
+      "enc": "En especial, tendrá derecho a:",
+      "t": [
+       "b) Ser asistido por un abogado desde los actos iniciales de la investigación;"
+      ]
+     }
+    ]
+   }
+  ],
+  "choca": [
+   "Son dos controles distintos: el de la Ley 20.931 no necesita un indicio; el del Código Procesal Penal, sí."
+  ],
+  "falta": [
+   "Las reglas para menores de 18 años, el control a vehículos y el de la situación migratoria."
+  ],
+  "fuentes": [
+   {
+    "quien": "Ley 20.931",
+    "lic": "ley",
+    "pagina": "Ley 20.931, artículo 12, control preventivo de identidad",
+    "url": "https://www.bcn.cl/leychile/navegar?idNorma=1092269",
+    "fecha": "2026-08-12",
+    "bajada": "2026-12-30"
+   },
+   {
+    "quien": "Código Procesal Penal",
+    "lic": "ley",
+    "pagina": "Código Procesal Penal (Ley 19.696)",
+    "url": "https://www.bcn.cl/leychile/navegar?idNorma=176595",
+    "fecha": "2026-10-16",
+    "bajada": "2026-12-30"
+   }
+  ]
+ },
+ {
+  "id": "intereses-de-una-deuda",
+  "clase": "ley",
+  "t": "Los intereses de una deuda",
+  "llama": [],
+  "partes": [
+   {
+    "h": "¿Cuánto es lo máximo que me pueden cobrar?",
+    "como": "ley",
+    "citas": [
+     {
+      "de": 0,
+      "art": "artículo 6, inciso 4",
+      "t": [
+       "No podrá estipularse un interés que exceda el producto del capital respectivo y la cifra mayor entre: 1) 1,5 veces la tasa de interés corriente que rija al momento de la convención, según determine la Comisión para cada tipo de operación de crédito de dinero, y 2) la tasa de interés corriente que rija al momento de la convención incrementada en 2 puntos porcentuales anuales, ya sea que se pacte tasa fija o variable. Este límite de interés se denomina interés máximo convencional."
+      ]
+     }
+    ]
+   },
+   {
+    "h": "En créditos de hasta 200 UF",
+    "como": "ley",
+    "citas": [
+     {
+      "de": 0,
+      "art": "artículo 6 bis, inciso 1",
+      "t": [
+       "Para aquellas operaciones de crédito de dinero denominadas en moneda nacional no reajustable, por montos iguales o inferiores a 200 unidades de fomento, por plazos mayores o iguales a noventa días, y que no correspondan a aquellas exceptuadas por el artículo 5º, no podrá estipularse un interés cuya tasa exceda a la tasa de interés corriente que rija al momento de la convención para las operaciones de crédito de dinero denominadas en moneda nacional no reajustable por montos mayores a 200 e inferiores a 5.000 unidades de fomento y por plazos mayores o iguales a noventa días, incrementada en un término aditivo cuyo valor será de: i) 14 puntos porcentuales sobre base anual, en las operaciones superiores a 50 unidades de fomento. ii) 21 puntos porcentuales sobre base anual, en aquellas operaciones por montos iguales o inferiores a 50 unidades de fomento."
+      ]
+     }
+    ]
+   },
+   {
+    "h": "¿Dónde sale la tasa de hoy?",
+    "como": "ley",
+    "citas": [
+     {
+      "de": 0,
+      "art": "artículo 6, inciso 2",
+      "t": [
+       "Los promedios se establecerán en relación con las operaciones efectuadas durante cada mes calendario y las tasas resultantes se publicarán en la página web de la Comisión para el Mercado Financiero y en el Diario Oficial durante la primera quincena del mes siguiente, para tener vigencia hasta el día anterior a la próxima publicación."
+      ]
+     },
+     {
+      "de": 0,
+      "art": "artículo 6, inciso 1, primera oración",
+      "t": [
+       "Tasa de interés corriente es el promedio ponderado por montos de las tasas cobradas por los bancos establecidos en Chile, en las operaciones que realicen en el país, con exclusión de las comprendidas en el artículo 5º."
+      ]
+     }
+    ]
+   },
+   {
+    "h": "Me cobraron de más",
+    "como": "ley",
+    "citas": [
+     {
+      "de": 0,
+      "art": "artículo 8, inciso 1",
+      "t": [
+       "Se tendrá por no escrito todo pacto de intereses que exceda el máximo convencional, y en tal caso los intereses se reducirán al interés corriente que rija al momento de la convención o al momento en que se devenguen los respectivos intereses, en el caso de las operaciones a que se refiere el inciso primero del artículo 6º ter."
+      ]
+     },
+     {
+      "de": 0,
+      "art": "artículo 8, inciso 2",
+      "t": [
+       "En todo caso, cuando corresponda devolver intereses en virtud de lo dispuesto en esta ley, las cantidades percibidas en exceso deberán reajustarse en la forma señalada en el artículo 3°, inciso primero."
+      ]
+     },
+     {
+      "de": 0,
+      "art": "artículo 6, inciso 5",
+      "t": [
+       "No se podrá cobrar intereses por sobre aquella parte de la deuda que ya esté pagada."
+      ]
+     }
+    ]
+   },
+   {
+    "h": "Me atrasé en pagar",
+    "como": "ley",
+    "citas": [
+     {
+      "de": 0,
+      "art": "artículo 16, inciso 1",
+      "t": [
+       "El deudor de una operación de crédito de dinero que retarda el cumplimiento de su obligación, debe intereses corrientes desde la fecha del retardo y a las tasas que rijan durante ese retardo, salvo estipulación en contrario o que se haya pactado legalmente un interés superior."
+      ]
+     },
+     {
+      "de": 0,
+      "art": "artículo 16, inciso 2",
+      "t": [
+       "El interés moratorio a que se refiere el inciso anterior no podrá aplicarse conjunta ni adicionalmente, sobre un mismo monto, con ningún otro interés. Asimismo, este interés sólo podrá cobrarse sobre aquella parte del capital que se encuentre efectivamente vencida y no podrá ser capitalizada para el cálculo de intereses de ningún tipo."
+      ]
+     },
+     {
+      "de": 0,
+      "art": "artículo 9, inciso 3",
+      "t": [
+       "Los intereses correspondientes a una operación vencida que no hubiesen sido pagados se incorporarán a ella, a menos que se establezca expresamente lo contrario."
+      ]
+     }
+    ]
+   },
+   {
+    "h": "Intereses sobre intereses",
+    "como": "ley",
+    "citas": [
+     {
+      "de": 0,
+      "art": "artículo 9, inciso 1",
+      "t": [
+       "Podrá estipularse el pago de intereses sobre intereses, capitalizándolos en cada vencimiento o renovación. En ningún caso la capitalización podrá hacerse por períodos inferiores a treinta días."
+      ]
+     },
+     {
+      "de": 0,
+      "art": "artículo 9, inciso 2",
+      "t": [
+       "Los intereses capitalizados con infracción de lo dispuesto en el inciso anterior se considerán interés para todos los efectos legales y especialmente para la aplicación del artículo precedente."
+      ]
+     }
+    ]
+   }
+  ],
+  "choca": [
+   "El artículo 9 suma a la deuda los intereses vencidos; el 16, de 2021, prohíbe capitalizar el interés por mora."
+  ],
+  "falta": [
+   "Cuál es la tasa de hoy: cambia cada mes.",
+   "Las tarjetas de crédito, que tienen su propia regla."
+  ],
+  "fuentes": [
+   {
+    "quien": "Ley 18.010",
+    "lic": "ley",
+    "pagina": "Ley 18.010, sobre operaciones de crédito de dinero",
+    "url": "https://www.bcn.cl/leychile/navegar?idNorma=29438",
+    "fecha": "2025-06-04",
+    "bajada": "2026-12-30"
+   }
+  ]
+ },
+ {
+  "id": "volar-un-dron",
+  "clase": "ley",
+  "t": "Volar un dron",
+  "llama": [],
+  "antes": [
+   "En 2026 hubo un borrador para cambiar estas normas. Antes de volar, confírmalas en la DGAC",
+   "https://www.dgac.gob.cl/"
+  ],
+  "partes": [
+   {
+    "h": "¿Necesito permiso?",
+    "como": "ley",
+    "citas": [
+     {
+      "de": 0,
+      "art": "91.102, letra (a)",
+      "t": [
+       "Toda aeronave pilotada a distancia deberá contar con la autorización del Subdepartamento Operaciones, en adelante SDO, de la DGAC previo a realizar cualquier operación de vuelo."
+      ]
+     },
+     {
+      "de": 0,
+      "art": "91.102, letra (b)",
+      "t": [
+       "Dicha autorización será otorgada para cada operación (caso a caso), previa entrega por parte del solicitante del formulario Anexo \"D\" debidamente completado y siempre que el SDO evalúe que operación prevista no constituya riesgo para las personas o para otras aeronaves."
+      ]
+     }
+    ]
+   },
+   {
+    "h": "Los livianos, de hasta 750 gramos",
+    "como": "ley",
+    "citas": [
+     {
+      "de": 0,
+      "art": "91.102, letra (j)",
+      "t": [
+       "Se permiten las operaciones en áreas pobladas sin requerir autorización de la DGAC, las que se efectúen con RPA fabricadas con polietileno expandido o material equivalente, de hasta peso máximo de 750 gramos, destinadas al uso privado o recreacional y siempre que no operen a más de 50 metros de altura sobre el obstáculo o edificación de mayor altura de la zona recorrida en lugares privados, debiendo la persona que la opere responder ante cualquier daño a tercero que cause durante la operación de esta aeronave pilotada a distancia."
+      ]
+     }
+    ]
+   },
+   {
+    "h": "¿Hay que inscribirlo?",
+    "como": "ley",
+    "citas": [
+     {
+      "de": 1,
+      "art": "151.201, primera oración",
+      "t": [
+       "Todo propietario de un RPA, que desee operar de acuerdo con esta norma, deberá inscribirlo en la DGAC en el registro especial de RPA antes de iniciar las operaciones."
+      ]
+     },
+     {
+      "de": 1,
+      "art": "151.003, letra (a)",
+      "t": [
+       "Las disposiciones de la presente Norma Aeronáutica se aplicarán sin perjuicio de lo dispuesto por la Norma Aeronáutica DAN 91 “Reglas de Aire” en lo que sea pertinente y específicamente a toda persona natural o jurídica, tanto pública como privada que realice o pretenda realizar operaciones con un RPA sobre áreas pobladas, ya sea en ámbitos de Asuntos de interés público o Trabajos aéreos."
+      ]
+     }
+    ]
+   },
+   {
+    "h": "¿Dónde no se puede?",
+    "como": "ley",
+    "citas": [
+     {
+      "de": 0,
+      "art": "91.102, letra (c)",
+      "t": [
+       "De acuerdo a lo establecido en el Art. 82 del Código Aeronáutico, quedan prohibidas todas las operaciones de vuelos y sobrevuelos de RPAS de cualquier peso de despegue sobre las instalaciones militares, unidades de flota y bases aéreas de las Fuerzas Armadas. Del mismo modo, se mantiene la prohibición a estas aeronaves, para sobrevuelos sobre instalaciones carcelarias e instalaciones estratégicas definidas por el Estado de Chile."
+      ]
+     },
+     {
+      "de": 0,
+      "art": "91.102, letra (i), prohibición sobre aeródromos",
+      "enc": "Durante la operación de una aeronave pilotada a distancia quedará prohibido:",
+      "t": [
+       "Operar a una distancia menor de dos (2) kilómetros de la prolongación del eje de la pista, medidos desde el umbral, y una distancia menor de un (1) kilómetro paralelo al eje de la pista de un aeródromo, y a una altura superior a 400 pies (130 metros) excepto casos debidamente justificados relacionados con trabajos de infraestructura o de interés del propio aeródromo, para los cuales el operador de RPA deberá solicitar autorización especial al SDO quien analizará caso a caso en coordinación con la Autoridad ATS Competente."
+      ]
+     },
+     {
+      "de": 2,
+      "art": "artículo 108, letra t)",
+      "enc": "Se prohíbe a toda persona ajena a la administración del área protegida:",
+      "t": [
+       "t) Volar drones."
+      ]
+     }
+    ]
+   },
+   {
+    "h": "Cerca de gente y de casas",
+    "como": "ley",
+    "citas": [
+     {
+      "de": 0,
+      "art": "91.102, letra (g)",
+      "t": [
+       "Si se tratare de operaciones a realizarse sobre áreas pobladas, se deberá dar cumplimiento a las condiciones establecidas en la Norma Aeronáutica DAN 151."
+      ]
+     },
+     {
+      "de": 1,
+      "art": "151.104, letra (b), número (1)",
+      "enc": "Las operaciones aéreas que se realizan a menos de 150 metros de infraestructura en zonas urbanas o al interior de zonas con infraestructura urbana, pobladas y/o urbanizadas deberán, además de los requisitos que exige esta norma en la que realiza sus operaciones, cumplir lo siguiente:",
+      "t": [
+       "(1) Sólo se podrá volar hasta 30 metros medidos horizontalmente de una persona ajena a la operación;"
+      ]
+     },
+     {
+      "de": 1,
+      "art": "151.104, letra (b), número (4)",
+      "enc": "Las operaciones aéreas que se realizan a menos de 150 metros de infraestructura en zonas urbanas o al interior de zonas con infraestructura urbana, pobladas y/o urbanizadas deberán, además de los requisitos que exige esta norma en la que realiza sus operaciones, cumplir lo siguiente:",
+      "t": [
+       "(4) No se podrán sobrevolar predios o propiedades públicas o privadas, sin autorización del propietario, morador y/o administrador."
+      ]
+     },
+     {
+      "de": 1,
+      "art": "151.103, letra (g), número (3)",
+      "enc": "Un piloto a distancia durante la operación de un RPA no podrá:",
+      "t": [
+       "(3) Violar los derechos de otras personas en su privacidad y su intimidad;"
+      ]
+     }
+    ]
+   }
+  ],
+  "choca": [],
+  "falta": [
+   "Los requisitos del dron, la credencial y la póliza."
+  ],
+  "fuentes": [
+   {
+    "quien": "DAN 91",
+    "lic": "do",
+    "pagina": "DAN 91, Reglas del Aire, 4.ª edición (DGAC), sección 91.102",
+    "url": "https://www.diariooficial.interior.gob.cl/publicaciones/2020/10/08/42775/01/1827483.pdf",
+    "fecha": "2020-10-08",
+    "bajada": "2026-12-30"
+   },
+   {
+    "quien": "DAN 151",
+    "lic": "do",
+    "pagina": "DAN 151, Operaciones de aeronaves pilotadas a distancia sobre áreas pobladas (DGAC)",
+    "url": "https://www.diariooficial.interior.gob.cl/publicaciones/2025/03/11/44096/01/2618295.pdf",
+    "fecha": "2025-03-11",
+    "bajada": "2026-12-30"
+   },
+   {
+    "quien": "Ley 21.600",
+    "lic": "ley",
+    "pagina": "Ley 21.600, que crea el Servicio de Biodiversidad y Áreas Protegidas",
+    "url": "https://www.bcn.cl/leychile/navegar?idNorma=1195666",
+    "fecha": "2026-11-01",
+    "bajada": "2026-12-30"
+   }
+  ]
+ },
+ {
+  "id": "hacer-fogata",
+  "clase": "ley",
+  "t": "Hacer fuego al aire libre",
+  "llama": [],
+  "partes": [
+   {
+    "h": "En un parque o una reserva",
+    "como": "ley",
+    "citas": [
+     {
+      "de": 0,
+      "art": "artículo 22 bis, incisos 1 y 2",
+      "t": [
+       "Se prohíbe encender fuego o la utilización de fuentes de calor en las Áreas Silvestres Protegidas en todos aquellos lugares no autorizados y señalizados por la autoridad a cuyo cargo se encuentre la administración de las mismas. El incumplimiento de la prohibición referida en el inciso precedente hará incurrir a quien utilizare el fuego o cualquier fuente de calor en la pena de presidio menor en su grado mínimo a medio y multa de once a cincuenta unidades tributarias mensuales."
+      ]
+     },
+     {
+      "de": 1,
+      "art": "artículo 108, letra q)",
+      "enc": "Se prohíbe a toda persona ajena a la administración del área protegida:",
+      "t": [
+       "q) Pernoctar, comer, encender fuego, instalar campamentos, estacionar, fondear o transitar en lugares o sitios que no se encuentren habilitados o autorizados para ello."
+      ]
+     },
+     {
+      "de": 1,
+      "art": "artículo 108, inciso final",
+      "t": [
+       "Estas prohibiciones no se aplicarán a quienes cuenten con el permiso establecido en el artículo 94, ni a quienes ejecuten proyectos o actividades al interior del área, en conformidad a la legislación aplicable."
+      ]
+     }
+    ]
+   },
+   {
+    "h": "Quemar pasto, ramas o rastrojos",
+    "como": "ley",
+    "citas": [
+     {
+      "de": 2,
+      "art": "artículo 1",
+      "t": [
+       "La destrucción de la vegetación mediante el uso del fuego sólo podrá efectuarse en forma de \"Quema Controlada\", y de acuerdo a las condiciones y requisitos del presente reglamento."
+      ]
+     },
+     {
+      "de": 2,
+      "art": "artículo 4, incisos 1 y 2",
+      "t": [
+       "En todo caso, el propietario o poseedor del predio deberá manifestar ante la Corporación Nacional Forestal, a lo menos con un día de anticipación, su voluntad de usar el fuego en forma de Quema Controlada. Para tal fin, los interesados deberán avisar de su intención de realizar una quema controlada, recurriendo a la Oficina Regional, Provincial o de Área de la Corporación más cercana a la ubicación del predio, como en las Municipalidades que ésta determine o a través del Sistema de Asistencia de Quemas que la Corporación habilite para tales fines en su página web."
+      ]
+     },
+     {
+      "de": 2,
+      "art": "artículo 5",
+      "t": [
+       "Entregado el formulario y recibido el Comprobante de Aviso, el interesado podrá usar el fuego sólo en forma de Quema Controlada en la fecha y horas que en dicho Comprobante se le asigna."
+      ]
+     }
+    ]
+   },
+   {
+    "h": "Si el fuego se escapa",
+    "como": "ley",
+    "citas": [
+     {
+      "de": 2,
+      "art": "artículo 10",
+      "t": [
+       "El empleo del fuego, en conformidad a este decreto, no exime al usuario de su obligación y responsabilidad de mantener el fuego bajo control, evitar incendios y responder civil y penalmente por los daños que pudiere ocasionar."
+      ]
+     },
+     {
+      "de": 0,
+      "art": "artículo 22 ter, incisos 1 y 2",
+      "t": [
+       "El que por mera imprudencia o negligencia en el uso del fuego u otras fuentes de calor en zonas rurales o en terrenos urbanos o semiurbanos destinados al uso público, provocare incendio que cause daño en los bienes a que alude el inciso segundo del artículo 22, sufrirá la pena de presidio menor en su grado medio a máximo y multa de cincuenta a ciento cincuenta unidades tributarias mensuales. Si el incendio se produjera en un Área Silvestre Protegida o se propagare a alguna de ellas, el responsable del uso del fuego u otras fuentes de calor en las zonas y terrenos a que alude el inciso anterior, sufrirá la pena de presidio menor en su grado máximo y multa de cien a doscientas unidades tributarias mensuales."
+      ]
+     },
+     {
+      "de": 0,
+      "art": "artículo 18, inciso 3",
+      "t": [
+       "El que, fuera de los casos contemplados en los incisos 1° y 2° del presente artículo, por mera imprudencia o negligencia en el uso del fuego en zonas rurales, o en terrenos urbanos o semi urbanos destinados al uso público, provocare incendio que cauce daño en los bienes aludidos en el inciso 2°, sufrirá la pena de prisión en su grado máximo, conmutable en multa de un décimo de sueldo vital mensual para empleado particular de la industria y el comercio del departamento de Santiago, por cada día de prisión."
+      ]
+     }
+    ]
+   },
+   {
+    "h": "Si no pasa nada, pero estaba prohibido",
+    "como": "ley",
+    "citas": [
+     {
+      "de": 0,
+      "art": "artículo 22, inciso 1",
+      "t": [
+       "El empleo del fuego, en contravención a las disposiciones de la presente ley y sus reglamentos, y siempre que de ello no se haya seguido incendio, será castigado con presidio menor en sus grados mínimo a medio y multa de once a cincuenta unidades tributarias mensuales."
+      ]
+     }
+    ]
+   },
+   {
+    "h": "¿CONAF o Servicio Nacional Forestal?",
+    "como": "ley",
+    "citas": [
+     {
+      "de": 3,
+      "art": "artículo 1, inciso 4, segunda oración",
+      "t": [
+       "Todas las menciones a la Corporación Nacional Forestal que se contengan en leyes, reglamentos, decretos, resoluciones, oficios, circulares, actos, contratos o convenios, instrucciones y demás documentos, se entenderán efectuadas al Servicio que se crea por esta ley."
+      ]
+     }
+    ]
+   }
+  ],
+  "choca": [
+   "Un incendio por descuido tiene dos penas en la misma ley: la del artículo 18, antigua, y la del 22 ter, de 2013."
+  ],
+  "falta": [
+   "Si tu municipalidad o tu región lo prohíben: esas normas no las revisé.",
+   "Qué días y a qué horas se puede quemar en tu comuna."
+  ],
+  "fuentes": [
+   {
+    "quien": "Ley de Bosques",
+    "lic": "ley",
+    "pagina": "Ley de Bosques (Decreto 4.363 de 1931, Ministerio de Tierras y Colonización)",
+    "url": "https://www.bcn.cl/leychile/navegar?idNorma=19422",
+    "fecha": "2023-09-06",
+    "bajada": "2026-12-30"
+   },
+   {
+    "quien": "Ley 21.600",
+    "lic": "ley",
+    "pagina": "Ley 21.600, que crea el Servicio de Biodiversidad y Áreas Protegidas",
+    "url": "https://www.bcn.cl/leychile/navegar?idNorma=1195666",
+    "fecha": "2026-11-01",
+    "bajada": "2026-12-30"
+   },
+   {
+    "quien": "Decreto 276 de 1980",
+    "lic": "ley",
+    "pagina": "Decreto 276 de 1980, Ministerio de Agricultura, reglamento sobre roce a fuego",
+    "url": "https://www.bcn.cl/leychile/navegar?idNorma=147733",
+    "fecha": "2016-05-13",
+    "bajada": "2026-12-30"
+   },
+   {
+    "quien": "Ley 21.744",
+    "lic": "do",
+    "pagina": "Ley 21.744, que crea el Servicio Nacional Forestal",
+    "url": "https://www.diariooficial.interior.gob.cl/publicaciones/2025/05/23/44155/01/2650043.pdf",
+    "fecha": "2025-05-23",
+    "bajada": "2026-12-30"
+   }
+  ]
+ },
+ {
+  "id": "guardar-combustible",
+  "clase": "ley",
+  "t": "Guardar combustible en la casa",
+  "llama": [],
+  "antes": [
+   "Aquí, Clase I es la gasolina y Clase II, la parafina y el diésel. Así salen en la tabla del decreto",
+   "https://www.bcn.cl/leychile/navegar?idNorma=1004120"
+  ],
+  "partes": [
+   {
+    "h": "¿Cuánto puedo tener?",
+    "como": "ley",
+    "citas": [
+     {
+      "de": 0,
+      "art": "artículo 286, letra a)",
+      "enc": "El almacenamiento y operación de CL en instalaciones domiciliarias (casas, edificios colectivos de habitación, edificios de oficinas y edificios de uso público) deberá cumplir con las siguientes condiciones:",
+      "t": [
+       "a) En el interior de edificios de habitación estará prohibido el almacenamiento de una cantidad superior a 40 L de combustible por vivienda, incluyendo como máximo 5 L de combustible Clase I. Para el caso de edificios de uso público esta restricción se aplicará por cada 300 m2 o fracción de superficie de piso. En el exterior de las viviendas sólo se podrá almacenar combustibles Clase II. El total almacenado en tambores no deberá exceder de 500 L."
+      ]
+     }
+    ]
+   },
+   {
+    "h": "En el campo",
+    "como": "ley",
+    "citas": [
+     {
+      "de": 0,
+      "art": "artículo 286, letra b)",
+      "enc": "El almacenamiento y operación de CL en instalaciones domiciliarias (casas, edificios colectivos de habitación, edificios de oficinas y edificios de uso público) deberá cumplir con las siguientes condiciones:",
+      "t": [
+       "b) Para zonas rurales, el almacenamiento de combustible en tambores podrá ser hasta 1.100 L, con un máximo de almacenamiento de combustible Clase I de 227 L. Para almacenamientos mayores de 227 L, en zonas rurales, se deberá contar con, a lo menos, un extintor de polvo químico seco con un contenido mínimo de 20 Kg y capacidad de apague 40BC."
+      ]
+     }
+    ]
+   },
+   {
+    "h": "¿Dónde se guarda?",
+    "como": "ley",
+    "citas": [
+     {
+      "de": 0,
+      "art": "artículo 286, letra c)",
+      "enc": "El almacenamiento y operación de CL en instalaciones domiciliarias (casas, edificios colectivos de habitación, edificios de oficinas y edificios de uso público) deberá cumplir con las siguientes condiciones:",
+      "t": [
+       "c) El almacenamiento deberá realizarse en un lugar limpio, bien ventilado, lejos de fuentes de calor o de chispas. Asimismo, en la operación de trasvasije deberán adoptarse las precauciones necesarias para evitar los derrames de combustible."
+      ]
+     }
+    ]
+   },
+   {
+    "h": "¿En qué puedo comprar gasolina?",
+    "como": "ley",
+    "citas": [
+     {
+      "de": 0,
+      "art": "artículo 275, letra a.1)",
+      "enc": "a) El abastecimiento de gasolina se podrá realizar a:",
+      "t": [
+       "a.1) Bidones certificados de hasta 20 L de capacidad, con un máximo de dos bidones por vehículo;"
+      ]
+     },
+     {
+      "de": 0,
+      "art": "artículo 275, letra a.2)",
+      "enc": "a) El abastecimiento de gasolina se podrá realizar a:",
+      "t": [
+       "a.2) Otro tipo de envase de hasta 5 L de capacidad, con un máximo de un envase; o"
+      ]
+     }
+    ]
+   },
+   {
+    "h": "¿Y parafina o diésel?",
+    "como": "ley",
+    "citas": [
+     {
+      "de": 0,
+      "art": "artículo 275, letra b.1)",
+      "enc": "b) El abastecimiento de petróleo diésel y kerosene se podrá realizar a:",
+      "t": [
+       "b.1) Bidones certificados de hasta 20 litros de capacidad, con un máximo de dos bidones por vehículo. En caso que se requiera transportar más de dos bidones de hasta 20 litros, con un máximo de 50 bidones, el vehículo requerirá inscripción en la Superintendencia. Con todo, y en este último caso, el vehículo no podrá transportar más de 1.000 litros en total;"
+      ]
+     },
+     {
+      "de": 0,
+      "art": "artículo 275, letra b.2)",
+      "enc": "b) El abastecimiento de petróleo diésel y kerosene se podrá realizar a:",
+      "t": [
+       "b.2) Otro tipo de envase de hasta 10 L de capacidad, con un máximo de dos envases;"
+      ]
+     }
+    ]
+   },
+   {
+    "h": "Envases que no sirven",
+    "como": "ley",
+    "citas": [
+     {
+      "de": 0,
+      "art": "artículo 275, letra c)",
+      "enc": "El abastecimiento de CL a bidones, tanques móviles, tambores metálicos y otro tipo de envases, deberá cumplir con los siguientes requisitos:",
+      "t": [
+       "c) Los envases no podrán ser de vidrio, ni de materiales frágiles, ni de botellas plásticas; y deberán contar con una tapa adecuada cuyo diseño permita verter el líquido sin salpicaduras."
+      ]
+     },
+     {
+      "de": 0,
+      "art": "artículo 275, letra g)",
+      "enc": "El abastecimiento de CL a bidones, tanques móviles, tambores metálicos y otro tipo de envases, deberá cumplir con los siguientes requisitos:",
+      "t": [
+       "g) El abastecimiento de CL a bidones, tambores metálicos, tanques móviles y otro tipo de envases sólo deberá ser realizado por personal de la instalación de abastecimiento de combustibles líquidos."
+      ]
+     }
+    ]
+   }
+  ],
+  "choca": [],
+  "falta": [
+   "Si la tabla de las clases cambió en 2014: es una imagen y no lo pude confirmar.",
+   "El gas en cilindros, que tiene otro reglamento."
+  ],
+  "fuentes": [
+   {
+    "quien": "Decreto 160 de 2008",
+    "lic": "ley",
+    "pagina": "Decreto 160 de 2008, Ministerio de Economía, Fomento y Reconstrucción, reglamento de seguridad de combustibles líquidos (CL)",
+    "url": "https://www.bcn.cl/leychile/navegar?idNorma=1004120",
+    "fecha": "2025-10-18",
+    "bajada": "2026-12-30"
+   }
+  ]
+ },
+ {
+  "id": "entregar-un-arma",
+  "clase": "ley",
+  "t": "Entregar un arma",
+  "llama": [
+   "Si encontraste un arma o una bala, no la toques y llama al 133."
+  ],
+  "partes": [
+   {
+    "h": "Si la entrego por mi cuenta, ¿hay pena?",
+    "como": "ley",
+    "citas": [
+     {
+      "de": 0,
+      "art": "artículo 14 C, inciso 1",
+      "t": [
+       "En los delitos previstos en los artículos 9, 13 y 14, el tribunal podrá prescindir de toda pena si el imputado procede a la entrega voluntaria de las armas o elementos a las autoridades señaladas en el artículo 1º, sin que haya mediado actuación policial, judicial o del Ministerio Público de ninguna especie."
+      ]
+     }
+    ]
+   },
+   {
+    "h": "¿La puedo llevar yo?",
+    "como": "ley",
+    "citas": [
+     {
+      "de": 1,
+      "art": "artículo 164, incisos 1 y 2",
+      "t": [
+       "Las personas que soliciten Guía de Libre Tránsito para la entrega voluntaria de armas o municiones no cancelarán la tasa de derechos correspondiente a esta actuación y la autorización deberá señalar el lugar donde se encuentren las armas, hasta el lugar que fije la Autoridad Fiscalizadora para su recepción. Además esta autoridad deberá tener un registro especial para estas actuaciones. La vigencia de esta Guía de Libre Tránsito será de 10 días corridos."
+      ]
+     }
+    ]
+   },
+   {
+    "h": "¿Qué me dan al entregarla?",
+    "como": "ley",
+    "citas": [
+     {
+      "de": 1,
+      "art": "artículo 134, inciso 8",
+      "t": [
+       "Igual procedimiento se aplicará con las entregas voluntarias de armas y municiones, debiendo levantarse actas de entrega y recepción de estos elementos que pasarán a disposición de la Comisión de Material de Guerra de las FF.AA. y Fuerzas de Orden y Seguridad Pública para los fines del artículo 23 de la ley. Por cada entrega voluntaria se emitirá o confeccionará un acta de recepción y el arma quedará con la constancia respectiva en la base de datos."
+      ]
+     }
+    ]
+   },
+   {
+    "h": "Murió quien la tenía inscrita",
+    "como": "ley",
+    "citas": [
+     {
+      "de": 0,
+      "art": "artículo 5, inciso 15",
+      "t": [
+       "En caso de fallecimiento de un poseedor o tenedor de arma de fuego inscrita, el heredero, legatario o la persona que tenga la custodia de ésta u ocupe el inmueble en el que el causante estaba autorizado para mantenerla, o aquél en que efectivamente ella se encuentre, deberá comunicar a la autoridad contralora la circunstancia del fallecimiento y la individualización del heredero, legatario o persona que, bajo su responsabilidad, tendrá la posesión provisoria de dicha arma y de sus municiones hasta que sea adjudicada, cedida o transferida a una persona que cumpla con los requisitos para inscribir el arma a su nombre. Si la adjudicación, cesión o transferencia no se hubiere efectuado dentro del plazo de noventa días, contado a partir de la fecha del fallecimiento, el poseedor tendrá la obligación de entregar el arma y sus municiones en una comandancia de guarnición de las Fuerzas Armadas, en una comisaría, subcomisaría o tenencia de Carabineros de Chile, o en una brigada o cuartel de la Policía de Investigaciones de Chile. La autoridad contralora procederá a efectuar la entrega a quien exhiba la inscripción, a su nombre, del arma de fuego depositada. La infracción de lo establecido en esta norma será sancionada con multa de 5 a 10 unidades tributarias mensuales. La posesión provisoria antes señalada no permitirá el uso del arma ni de sus municiones."
+      ]
+     }
+    ]
+   },
+   {
+    "h": "Se perdió o la robaron",
+    "como": "ley",
+    "citas": [
+     {
+      "de": 0,
+      "art": "artículo 14 A, inciso 2",
+      "t": [
+       "La misma sanción se impondrá a quienes, teniendo las autorizaciones correspondientes, no denunciaren en la forma prevista en el artículo 173 del Código Procesal Penal el robo o hurto de armas o elementos sujetos al control de esta ley, o no comunicaren a alguna de las autoridades indicadas en el inciso tercero del artículo 4 su pérdida o extravío dentro de las cuarenta y ocho horas siguientes del hecho, o del momento en que se tuvo o pudo tener conocimiento de su robo, hurto, pérdida o extravío."
+      ]
+     },
+     {
+      "de": 0,
+      "art": "artículo 14 A, inciso 3",
+      "t": [
+       "La sola constancia ante la autoridad no eximirá de la obligación de denuncia del robo o hurto, prevista en el inciso anterior."
+      ]
+     }
+    ]
+   },
+   {
+    "h": "Tener una sin inscribir",
+    "como": "ley",
+    "citas": [
+     {
+      "de": 0,
+      "art": "artículo 2, letra b), párrafo 1",
+      "enc": "Quedan sometidos a este control:",
+      "t": [
+       "b) Las armas de fuego, sea cual fuere su calibre, y sus partes, dispositivos y piezas."
+      ]
+     },
+     {
+      "de": 0,
+      "art": "artículo 2, letra c)",
+      "enc": "Quedan sometidos a este control:",
+      "t": [
+       "c).- Las municiones y cartuchos;"
+      ]
+     },
+     {
+      "de": 0,
+      "art": "artículo 9, inciso 1",
+      "t": [
+       "Los que poseyeren, tuvieren o portaren algunas de las armas o elementos señalados en las letras b) y d) del artículo 2º, sin las autorizaciones a que se refiere el artículo 4º, o sin la inscripción establecida en el artículo 5º, serán sancionados con presidio menor en su grado máximo."
+      ]
+     },
+     {
+      "de": 0,
+      "art": "artículo 9, inciso 2",
+      "t": [
+       "Los que poseyeren, tuvieren o portaren algunas de las armas o elementos señalados en las letras c) y e) del artículo 2º, sin las autorizaciones a que se refiere el artículo 4º, o sin la inscripción establecida en el artículo 5º, serán sancionados con presidio menor en su grado medio."
+      ]
+     }
+    ]
+   }
+  ],
+  "choca": [],
+  "falta": [
+   "Qué hacer paso a paso con un arma hallada en la calle: ninguna norma que leí lo dice."
+  ],
+  "fuentes": [
+   {
+    "quien": "Ley 17.798",
+    "lic": "ley",
+    "pagina": "Ley 17.798, sobre Control de Armas (texto refundido en el Decreto 400 de 1977)",
+    "url": "https://www.bcn.cl/leychile/navegar?idNorma=13031",
+    "fecha": "2026-07-22",
+    "bajada": "2026-12-30"
+   },
+   {
+    "quien": "Decreto 83 de 2007",
+    "lic": "ley",
+    "pagina": "Decreto 83 de 2007, Ministerio de Defensa Nacional, reglamento complementario de la Ley 17.798",
+    "url": "https://www.bcn.cl/leychile/navegar?idNorma=271221",
+    "fecha": "2023-12-21",
+    "bajada": "2026-12-30"
+   }
+  ]
+ },
+ {
+  "id": "pescar-con-la-ley",
+  "clase": "ley",
+  "t": "Pescar con la ley",
+  "llama": [],
+  "antes": [
+   "Las tallas, las cuotas y las vedas cambian. Míralas antes en la Subsecretaría de Pesca",
+   "https://www.subpesca.cl/"
+  ],
+  "partes": [
+   {
+    "h": "¿Necesito licencia?",
+    "como": "ley",
+    "citas": [
+     {
+      "de": 0,
+      "art": "artículo 6, inciso 1",
+      "t": [
+       "Toda persona natural, nacional o extranjera, que realice actividades de pesca recreativa o pesca submarina en aguas terrestres, aguas interiores, mar territorial o zona económica exclusiva, deberá estar en posesión de una licencia otorgada por el Servicio."
+      ]
+     },
+     {
+      "de": 0,
+      "art": "artículo 6, inciso 2",
+      "t": [
+       "La licencia de pesca recreativa será personal e intransferible, deberá portarse durante la práctica de la actividad y el transporte de especies capturadas, y exhibirse junto con la cédula de identidad o pasaporte, según corresponda, a los fiscalizadores de la presente ley, cuando lo requieran."
+      ]
+     }
+    ]
+   },
+   {
+    "h": "¿Quién no la necesita?",
+    "como": "ley",
+    "citas": [
+     {
+      "de": 0,
+      "art": "artículo 6, inciso 6",
+      "t": [
+       "Quedarán exentos de la obligación de obtención de la licencia a que se refiere este artículo para realizar las actividades de pesca recreativa o pesca submarina y del pago de derechos, los nacionales y extranjeros residentes con discapacidad física o mental que se encuentren inscritos en el registro a que se refiere el artículo 55 de la ley N° 20.422, los mayores de 65 años y los menores de 12 años."
+      ]
+     }
+    ]
+   },
+   {
+    "h": "¿Con qué se puede pescar?",
+    "como": "ley",
+    "citas": [
+     {
+      "de": 1,
+      "art": "artículo 3",
+      "t": [
+       "La pesca recreativa y submarina deberá realizarse con aparejos de pesca de uso personal. Se prohíbe en esta actividad el uso de redes, espineles, trampas o cualquier otro aparejo, arte, sistema útil o implemento, o método de pesca, que no se encuentre descrito en el presente decreto."
+      ]
+     },
+     {
+      "de": 1,
+      "art": "artículo 2, letra a)",
+      "enc": "Para efectos del presente Reglamento se entenderá por:",
+      "t": [
+       "a) Aparejos de Pesca Personal: Es todo aquel sistema asociado a una modalidad de pesca recreativa o submarina. Para el ejercicio de la pesca recreativa, está formado por una (1) línea, lastrada o no, dotada de anzuelo o anzuelos, manipulada directamente o a través de una estructura que facilite su operación. Para el ejercicio de la pesca submarina, el aparejo de pesca personal está formado por un arpón o fusil lanza arpón, sea éste neumático o elástico."
+      ]
+     }
+    ]
+   },
+   {
+    "h": "Truchas, salmones y percatruchas",
+    "como": "ley",
+    "citas": [
+     {
+      "de": 1,
+      "art": "artículo 8",
+      "t": [
+       "En el ejercicio de pesca recreativa sobre especies salmonídeas y/o percatrucha, sólo se podrán utilizar señuelos artificiales. En ningún caso podrá utilizarse en la captura de dichas especies la carnada o cebo."
+      ]
+     }
+    ]
+   },
+   {
+    "h": "Lo que está prohibido",
+    "como": "ley",
+    "citas": [
+     {
+      "de": 0,
+      "art": "artículo 4, inciso 2",
+      "t": [
+       "Se prohíbe la realización de actividades de pesca recreativa mediante el uso de sistemas o elementos tóxicos o nocivos, tales como explosivos, armas de fuego, sustancias tóxicas, electricidad."
+      ]
+     },
+     {
+      "de": 0,
+      "art": "artículo 5",
+      "t": [
+       "Se prohíbe la comercialización de las especies capturadas con aparejos de pesca de uso personal."
+      ]
+     },
+     {
+      "de": 0,
+      "art": "artículo 7, inciso final",
+      "t": [
+       "No serán susceptibles de pesca recreativa las especies que hayan sido clasificadas en peligro crítico, en peligro o vulnerables, de acuerdo con el artículo 37 de la ley Nº 19.300."
+      ]
+     },
+     {
+      "de": 0,
+      "art": "artículo 8",
+      "t": [
+       "Sin perjuicio de lo dispuesto en el artículo anterior, en el ejercicio de la pesca recreativa deberán respetarse las prohibiciones y medidas de administración aplicables a la pesca extractiva, adoptadas en conformidad con lo dispuesto en la Ley General de Pesca y Acuicultura."
+      ]
+     }
+    ]
+   },
+   {
+    "h": "Pescar sin licencia",
+    "como": "ley",
+    "citas": [
+     {
+      "de": 0,
+      "art": "artículo 49, letra a)",
+      "enc": "Son infracciones graves los siguientes hechos:",
+      "t": [
+       "a) Realizar actividades de pesca recreativa o pesca submarina sin la licencia a que se refiere el artículo 6º;"
+      ]
+     },
+     {
+      "de": 0,
+      "art": "artículo 51, inciso 2",
+      "t": [
+       "Las infracciones graves serán sancionadas con multa de cuatro a diez unidades tributarias mensuales."
+      ]
+     }
+    ]
+   }
+  ],
+  "choca": [],
+  "falta": [
+   "Cuánto cuesta la licencia y las reglas de las áreas protegidas y los cotos."
+  ],
+  "fuentes": [
+   {
+    "quien": "Ley 20.256",
+    "lic": "ley",
+    "pagina": "Ley 20.256, sobre Pesca Recreativa",
+    "url": "https://www.bcn.cl/leychile/navegar?idNorma=270429",
+    "fecha": "2023-09-06",
+    "bajada": "2026-12-30"
+   },
+   {
+    "quien": "Decreto 103 de 2012",
+    "lic": "ley",
+    "pagina": "Decreto 103 de 2012, Ministerio de Economía, Fomento y Turismo, aparejos de pesca de uso personal",
+    "url": "https://www.bcn.cl/leychile/navegar?idNorma=1046628",
+    "fecha": "2012-12-11",
+    "bajada": "2026-12-30"
+   }
+  ]
+ },
+ {
+  "id": "cazar-con-la-ley",
+  "clase": "ley",
+  "t": "Cazar con la ley",
+  "llama": [],
+  "antes": [
+   "Qué especies, cuántas y en qué meses sale en los artículos 4 y 5 del reglamento, como imagen",
+   "https://www.bcn.cl/leychile/navegar?idNorma=128106"
+  ],
+  "partes": [
+   {
+    "h": "¿Necesito permiso?",
+    "como": "ley",
+    "citas": [
+     {
+      "de": 0,
+      "art": "artículo 8, inciso 1",
+      "t": [
+       "La caza sólo podrá practicarse previa obtención de un permiso de caza expedido por el Servicio Agrícola y Ganadero y con la autorización expresa del dueño de la propiedad en conformidad a los artículos 609 y 610 del Código Civil. El permiso de caza, que tendrá una vigencia de dos años calendario, habilitará a su titular para practicar la caza mayor o la caza menor, según corresponda. El otorgamiento de tal permiso estará sujeto a la aprobación de un examen y al pago de una tarifa que será determinada anualmente."
+      ]
+     }
+    ]
+   },
+   {
+    "h": "¿Qué no se puede cazar?",
+    "como": "ley",
+    "citas": [
+     {
+      "de": 0,
+      "art": "artículo 3, inciso 1",
+      "t": [
+       "Prohíbese en todo el territorio nacional la caza o captura de ejemplares de la fauna silvestre catalogados como especies en peligro crítico, en peligro, vulnerable, casi amenazada o datos insuficientes, así como la de las especies catalogadas como beneficiosas para la actividad silvoagropecuaria, para la mantención del equilibrio de los ecosistemas naturales o que presenten densidades poblacionales reducidas."
+      ]
+     },
+     {
+      "de": 0,
+      "art": "artículo 5",
+      "t": [
+       "Queda prohibido, en toda época, levantar nidos, destruir madrigueras o recolectar huevos y crías, con excepción de los pertenecientes a las especies declaradas dañinas. Sin perjuicio de lo anterior, en casos calificados, el Servicio Agrícola y Ganadero podrá autorizar la recolección de huevos y crías con fines científicos o de reproducción."
+      ]
+     }
+    ]
+   },
+   {
+    "h": "¿Dónde no se puede?",
+    "como": "ley",
+    "citas": [
+     {
+      "de": 0,
+      "art": "artículo 7, inciso 1",
+      "t": [
+       "Se prohíbe la caza o la captura en áreas que forman parte del Sistema Nacional de Áreas Protegidas, áreas que constituyen reservas de la biósfera conforme al Programa del Hombre y la Biósfera de la Organización de las Naciones Unidas para la Educación, la Ciencia y la Cultura, áreas prohibidas de caza, zonas urbanas, líneas de ferrocarriles, aeropuertos, en y desde caminos públicos, en lugares de interés científico y de aposentamiento de aves guaníferas o aves migratorias protegidas bajo el Convenio sobre la Conservación de Especies Migratorias de la Fauna Salvaje, en Sitios Prioritarios para la Conservación y en Corredores Biológicos."
+      ]
+     },
+     {
+      "de": 0,
+      "art": "artículo 7, inciso 2",
+      "t": [
+       "No obstante lo anterior, el Servicio Agrícola y Ganadero podrá autorizar la caza o la captura de determinados especímenes en los lugares señalados en el inciso precedente que no sean áreas protegidas, pero sólo para fines científicos, para controlar la acción de animales que causen graves perjuicios al ecosistema, para establecer centros de reproducción o criaderos, o para permitir una utilización sustentable del recurso. En las áreas protegidas, dicha competencia será del Servicio de Biodiversidad y Áreas Protegidas."
+      ]
+     },
+     {
+      "de": 1,
+      "art": "artículo 25, letra a)",
+      "enc": "Sin perjuicio de lo establecido en los artículos precedentes, estará prohibido:",
+      "t": [
+       "a) La caza menor a una distancia inferior a 400 metros de cualquier poblado o vivienda rural aislada."
+      ]
+     },
+     {
+      "de": 1,
+      "art": "artículo 25, letra b)",
+      "enc": "Sin perjuicio de lo establecido en los artículos precedentes, estará prohibido:",
+      "t": [
+       "b) La caza mayor a una distancia inferior de 1.000 metros de cualquier poblado o vivienda, vías de tránsito de uso público, vías de navegación, líneas de ferrocarril, construcciones o instalaciones que impliquen la presencia permanente o temporal de personas."
+      ]
+     }
+    ]
+   },
+   {
+    "h": "Trampas y caza de noche",
+    "como": "ley",
+    "citas": [
+     {
+      "de": 1,
+      "art": "artículo 25, letra c)",
+      "enc": "Sin perjuicio de lo establecido en los artículos precedentes, estará prohibido:",
+      "t": [
+       "c) El uso de todo tipo de trampas para capturar animales, tales como: ligas, redes, jaulas, cepos o trampas de platillo y lazos, huaches o guachis, entre otras."
+      ]
+     },
+     {
+      "de": 1,
+      "art": "artículo 26, inciso 2",
+      "t": [
+       "De igual forma, se excluye de las prohibiciones indicadas en la letra c del artículo anterior, el empleo de \"guachis\" o \"huaches\" para la captura de conejos, liebres y castores, así como el empleo de trampas específicas para el control de animales declarados dañinos según el artículo 6 de este reglamento. El Servicio establecerá el tipo de trampas autorizadas para el control de los animales declarados dañinos."
+      ]
+     },
+     {
+      "de": 1,
+      "art": "artículo 25, letra f)",
+      "enc": "Sin perjuicio de lo establecido en los artículos precedentes, estará prohibido:",
+      "t": [
+       "f) La caza de animales durante la noche, con excepción de los declarados dañinos."
+      ]
+     }
+    ]
+   },
+   {
+    "h": "Multas",
+    "como": "ley",
+    "citas": [
+     {
+      "de": 0,
+      "art": "artículo 29, letra f)",
+      "enc": "Se sancionará con multa de una a veinticinco unidades tributarias mensuales, con la retención de las armas de fuego de caza por el término de seis meses y con la suspensión del permiso de caza, cuando fuere procedente, e inhabilitación para obtenerlo por un período de hasta cuatro años a quienes:",
+      "t": [
+       "f) Utilizaren armas, instrumentos o métodos prohibidos de caza o de captura;"
+      ]
+     },
+     {
+      "de": 0,
+      "art": "artículo 30, letra a)",
+      "enc": "Se sancionará con prisión en su grado medio a máximo, con multa de tres a cincuenta unidades tributarias mensuales y con el comiso de las armas o instrumentos de caza o captura, a quienes:",
+      "t": [
+       "a) Cazaren, capturaren o comerciaren especies de la fauna silvestre cuya caza o captura se encuentre prohibida;"
+      ]
+     }
+    ]
+   }
+  ],
+  "choca": [],
+  "falta": [
+   "Las vedas por zona, que salen en decretos aparte.",
+   "Otras prohibiciones del artículo 25, como los focos, los venenos y los señuelos."
+  ],
+  "fuentes": [
+   {
+    "quien": "Ley 4.601 sobre Caza",
+    "lic": "ley",
+    "pagina": "Ley 4.601 sobre Caza (texto de la Ley 19.473)",
+    "url": "https://www.bcn.cl/leychile/navegar?idNorma=30840",
+    "fecha": "2023-09-06",
+    "bajada": "2026-12-30"
+   },
+   {
+    "quien": "Decreto 5 de 1998",
+    "lic": "ley",
+    "pagina": "Decreto 5 de 1998, Ministerio de Agricultura, reglamento de la Ley de Caza",
+    "url": "https://www.bcn.cl/leychile/navegar?idNorma=128106",
+    "fecha": "2015-03-25",
     "bajada": "2026-12-30"
    }
   ]

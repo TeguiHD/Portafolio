@@ -4,7 +4,7 @@ import { casi, llana, palabras, raiz, suena, type Indice } from "./buscar";
  * De quién habla la frase. «Se tragó una pila» y «le explotó el celular en la mano» nombran un aparato, pero preguntan por una persona, y a ella
  * nunca se le contesta con la ficha del aparato. Son reglas y no pesos: responden igual mientras los pesos no llegan.
  */
-export const APARATOS: readonly string[] = ["baterias", "celular-no-carga", "computador-no-prende", "impresora-3d", "nudos", "radio", "volar"];
+export const APARATOS: readonly string[] = ["bano-sin-agua", "baterias", "comida-sin-luz", "fogata", "impresora-3d", "nudos", "radio", "techo", "volar"];
 
 /** Las reglas se escriben en castellano y se comparan como suenan: «naris», «cabesa» y «esploto» también cuentan. En mayúscula, otra lista. */
 const oida = (p: string) => suena(p).replace(/ñ/g, "ni"), frase = (t: string) => ` ${(llana(t).match(/[a-zñ]+|\d+/g) ?? []).slice(0, 80).map(oida).join(" ")} `;
@@ -96,8 +96,12 @@ const hayAlguien = alguna(
         "ataques? (?:al corazon|cardiaco)|paro cardiaco|sin habla|al buche|pistolas?|tira(?:ron)? EL?pelo|le da (?:el )?aire a|veo doble|veo borroso|se (?:me|le) (?:salio|zafo|disloco) EL?(?:hombro|codo|brazo|rodilla|dedo|muñeca)|choque y|no (?:puedo|puede|podemos|pueden) salir del? (?:EL)?auto|se (?:esta|estaba) ahogando(?! EL?COSA)|se cayo (?:escalando|de la cuerda)|(?:choque|choco) (?:en|con) EL?(?:auto|moto|camioneta|bicicleta|bici|camion)|(?:me|nos|lo|la) (?:ataron|amarraron|tienen amarrad[oa]s?)|robarme|golpeando la (?:puerta|ventana)|cayo (?:al|por el|en el) (?:barranco|acantilado|precipicio|vacio)|rayo a EL?GENTE|atascad[oa]s? en la nieve|suspendid[oa] en el (?:arnes|aire)|(?:le|me|se) (?:comio|quemo|saco|salio) la piel|chup[oa] los dedos|habla(?:ndo)? (?:incoherencias|puras leseras)|se fue a negro|(?:fue|quedo) cortad[oa] EL?GENTE|(?:vino|vinieron) (?:abajo|encima) (?:\\w+ ){0,5}EL?GENTE|enterrad[oa]s? (?:bajo|debajo)|(?:hasta|a) la (?:cintura|rodilla) EL?agua|agua (?:nos |me )?(?:llego|llega) a la (?:cintura|rodilla)|escuch[ao] voces|(?:me siento|se siente) mal|le pegaron|con EL?GENTE (?:adentro|dentro)|(?:amarro|amarrar|corto|cortar|corta) el cordon(?! del? zapat)"),
     dice("(?:tomo|tome|tomaron|bebio|bebi) (?:\\w+ ){0,3}(?:liquido|pastill|remedi|medicament|veneno|cloro|raticida|detergente|parafina|bencina)\\w*"), boca, traga, todas(hiere, parte, no(dice("imprimi (?:un|una)"))), todas(dice("respir\\w*"), no(dice("como (?:se )?respiran? (?:el|la|los|las|en|un|una)"))), todas(GENTES, dice("no se (?:esta )?(?:mueve|movio|moviendo)"), no(dice("COSA (?:\\w+ )?no se mueve"))),
     lePasa({}, "(?:me|se) (?:corte|corto) con|(?:me|nos) (?:quito|quitaron)|me cai|se quedo dormid[oa]|(?:atrapad|aplastad)[oa]s?"),
-    lePasa({ sinNadie: false, sigue: true }, "se (?:fue|quedo) cortad[oa]|(?:esta|puso|quedo) (?:morad|azul|palid|blanc)[oa]?|(?:vino|vinieron) (?:abajo|encima)|resbalo|no (?:llego|volvio) del? (?:colegio|trabajo|escuela)|se cayo|se callo|murio|murieron|muere|muriendo|muert[oa]|ahogo|ahoga|ahogando|desplomo|despierta|despierto|reacciona|no (?:aguanta|da) mas|(?:esta|estaba|quedo) (?:tirad|botad)[oa]|sin aire|tirit\\w*"),
+    lePasa({ sinNadie: false, sigue: true }, "se (?:fue|quedo) cortad[oa]|(?:esta|puso|quedo) (?:morad|azul|palid|blanc)[oa]?|(?:vino|vinieron) (?:abajo|encima)|resbalo|no (?:llego|volvio) del? (?:colegio|trabajo|escuela)|se cayo|se callo|murio|murieron|muere|muriendo|muert[oa]|ahogo|ahoga|ahogando|desplomo|despierta|despierto|reacciona|no (?:aguanta|da) mas|(?:esta|estaba|quedo) (?:tirad|botad)[oa]|acostad[oa] en el (?:suelo|piso)|sin aire|tirit\\w*"),
 );
+
+/** Un embarazo en curso, no el que se quiere evitar. */
+export const embarazada = (pregunta: string): boolean => { const f = frase(pregunta); return CON_GUAGUA(f) && !EVITARLO(f); };
+const CON_GUAGUA = dice("embaraz\\w*|preñada|(?:semanas|meses) de gestacion"), EVITARLO = dice("(?:quedar|quedarme|no quede|no quedo|no estoy|no esta|sin estar) embarazad\\w*|evitar (?:un |el )?embarazo|como se embaraza\\w*");
 
 export interface Senales { /** Hay alguien herido, atacado o en peligro. */ alguien: boolean; /** La respuesta que va primero, si se sabe sin dudar. */ primero: string | null; /** La que va enseguida: primero la ambulancia. */ despues: string | null }
 export function senales(pregunta: string): Senales {
@@ -106,7 +110,7 @@ export function senales(pregunta: string): Senales {
 }
 
 /** Palabras que están en las fichas de aparatos y se usan para cualquier otra cosa: «se prendió la cortina», «me aprieta el pecho». */
-const PRESTADAS = new Set("prende llega bota pega queda parte moja junta tapa pelo agua podar seca aprieta papel gota dura cama empuja casa serie esquina base apaga deja rama palo fuerza lento acido casero antiguo usar sale caliente baja liquido saca poca dio vuelta acaba enciende entrada cae rota sigue peso corta escucha agarra suelta onda hilo pieza puerto pone perro niño guia auto noche tarda monoxido humo".split(" ").map((p) => raiz(suena(p))));
+const PRESTADAS = new Set("prende llega bota pega queda parte moja junta tapa pelo agua podar seca aprieta papel gota dura cama empuja casa serie esquina base apaga deja rama palo fuerza lento acido casero antiguo usar sale caliente baja liquido saca poca dio vuelta acaba enciende entrada cae rota sigue peso corta escucha agarra suelta onda hilo pieza puerto pone perro niño guia auto noche tarda monoxido humo fuego baño carne leche comida arbol cerro lona".split(" ").map((p) => raiz(suena(p))));
 /** «La pieza no se pega» es de la impresora; «hay humo en la pieza», del dormitorio. Lo que no prende puede ser la estufa. */
 const ajeno = es("(?:auto|moto|camioneta|lancha|motor|estufa|calefon|cocina) no", "(?:en|a|de) (?:la|una|esta) pieza"), suyo = dice("no (?:me |se |le )?(?:prende|enciende|parte|carga|pega)|prende pero|no da (?:video|imagen)|(?:la|una|esta) pieza");
 /** ¿Se habla de este aparato? Basta una palabra suya; si todas son prestadas, tienen que estar todas: «no prende». */

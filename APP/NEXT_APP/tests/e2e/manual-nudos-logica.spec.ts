@@ -14,10 +14,15 @@ function leer(p: PasoNudo): string {
     return p.cuerdas.map((_, c) => L.filter((l) => l.c === c).map((l) => `${n.get(l.x)}${l.si ? "+" : "-"}`).join(" ")).join(" / ");
 }
 const AS = "1+ 2- 3- 4+ 5+ 6- 7- 3+ 5- 6+ 1- 2+ 7+ 4-";
-/** Leídos en las figuras 2-10, 2-14, 2-18 y 2-19 del Guardacostas de EE. UU. y A-6 a A-8 del ATP 3-50.21; el tensor, de los pasos de AMC y Scout Life. */
+/** Leídos en las figuras 2-10, 2-14, 2-18 y 2-19 del Guardacostas de EE. UU. y A-6 a A-8 del ATP 3-50.21; el tensor, de los pasos de AMC y Scout Life; los demás, en 2-11, 2-16, 2-20 y 2-22, y en A-3, A-4, A-13 y A-16. */
 const FIGURAS: Record<IdNudo, string[]> = {
     "as-de-guia": ["", "1- 1+", "1- 2+ 3- 1+ 2- 3+", AS, AS],
     ballestrinque: ["1- 1+", "1- 1+ 2+ 2-"],
+    cotes: ["", "1- 2+ 3- 1+ 2- 3+", "1- 2+ 3- 4+ 5- 3+ 4- 5+ 6- 1+ 2- 6+"],
+    rizo: ["1- 2+ 3- / 3+ 2- 1+", "1- 2+ 3- 4- 5+ 6- / 3+ 2- 1+ 6+ 5- 4+"],
+    braza: ["1+ 2- 2+ 1-", "1+ 2- 3- 4- 5- 6- 7+ 8- 9+ 10- 2+ 1- 10+ 9- 8+ 3+ 4+ 7- 6+ 5+"],
+    ocho: ["1- 1+", "1+ 2- 2+ 1-", "1+ 2- 3+ 4- 2+ 1- 4+ 3-"],
+    margarita: ["", "1- 2+ 3+ 4- 5- 1+ 2- 5+ 4+ 3-", "1- 2+ 3+ 4- 5- 1+ 6- 7+ 8+ 9- 2- 5+ 4+ 3- 10+ 8- 7- 6+ 9+ 10-"],
     escota: ["1- 2+ / 2- 1+", "1+ 2- 3- 4+ 5- 6+ / 4- 7+ 2+ 1- 6- 5+ 7- 3+", "1+ 2- 3- 4+ 5- 6+ 7- 8+ 9- 10+ / 6- 11+ 12+ 13+ 2+ 1- 10- 9+ 13- 3+ 4- 12- 8- 7+ 11- 5+"],
     tensor: ["", "1+ 2- 3+ 4- 1- 2+ 3- 4+", "1+ 2- 3+ 4- 5+ 6- 7- 3- 4+ 5- 6+ 7+ 8+ 1- 2+ 8-"],
 };
@@ -51,7 +56,7 @@ test("cada dibujo de la ficha existe, va en orden y ninguno queda sin usar", () 
     expect(usa).toEqual(TODOS.flatMap(([id, n]) => n.pasos.map((_, i) => `${id}/${i}`)));
 });
 test("un dibujo pesa poco y solo trae trazos", () => {
-    const l = TODOS.flatMap(([, n]) => n.pasos.map((p) => dibujar(n, p))); expect(l.join("").length).toBeLessThan(34_000);
+    const l = TODOS.flatMap(([, n]) => n.pasos.map((p) => dibujar(n, p))); expect(l.join("").length).toBeLessThan(80_000);
     for (const s of l) { expect(s).not.toMatch(/NaN|Infinity|undefined/); expect(s.replace(/<(path|ellipse)( [a-z-]+="[^"<>]*")+\/>/g, "")).toBe(""); }
 });
 test("lo que queda sin internet incluye el programa que mueve los dibujos", () => {
@@ -61,4 +66,10 @@ test("lo que queda sin internet incluye el programa que mueve los dibujos", () =
 test("cada ficha publicada abre primero desde la copia del equipo, también la que lleva un número", () => {
     const es = new RegExp(/const esManual = \(ruta\) => \/(.+)\/\.test\(ruta\);/.exec(readFileSync("public/sw.js", "utf8"))![1]!);
     for (const f of publicadas) expect(`/manual/${f.id}`).toMatch(es); expect("/manual/../admin").not.toMatch(es);
+});
+test("el rizo, el ocho y los cotes son los nudos buenos y no sus parecidos, que resbalan", () => {
+    // En el rizo las dos puntas salen por el mismo lado que su largo; en el del ladrón y en el de la abuela, no.
+    const [a, b] = NUDOS.rizo.pasos[1]!.cuerdas.map((c) => c.map((q): number[] => [...q])) as [number[][], number[][]]; expect(Math.sign(a[0]![0]!)).toBe(Math.sign(a.at(-1)![0]!)); expect(Math.sign(b[0]![0]!)).toBe(Math.sign(b.at(-1)![0]!)); expect(Math.sign(a.at(-1)![1]!)).toBe(Math.sign(b.at(-1)![1]!));
+    // El ocho y cada cote alternan arriba y abajo en todos sus cruces.
+    const alterna = (t: string) => t.replace(/[^+-]/g, ""); expect(alterna(FIGURAS.ocho[2]!)).toBe("+-+-+-+-"); expect(alterna(FIGURAS.cotes[1]!)).toBe("-+-+-+");
 });

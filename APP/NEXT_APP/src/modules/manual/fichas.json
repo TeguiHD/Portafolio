@@ -232,6 +232,422 @@
   ]
  },
  {
+  "id": "avisar-sin-red",
+  "titulo": "Avisar sin señal ni internet",
+  "certeza": "coinciden",
+  "certeza_nota": "",
+  "revisada": "2026-12-30",
+  "vence": "2027-12-30",
+  "urgencia": [
+   {
+    "t": "Si ves peligro o te avisan, sal ya, sin esperar la alerta del celular.",
+    "f": [
+     5,
+     27
+    ]
+   },
+   {
+    "t": "Marca aunque diga «sin servicio»: la llamada puede salir por otra red.",
+    "f": [
+     3,
+     4
+    ]
+   },
+   {
+    "t": "Herido grave: 131. Fuego o rescate: 132. Peligro o alguien perdido: 133. En el mar: 137.",
+    "f": [
+     1,
+     2
+    ]
+   }
+  ],
+  "pasos": [
+   {
+    "orden": "Llama. Si no sale, espera 10 segundos y repite.",
+    "apoyo": "Activa el roaming: en una emergencia la autoridad puede abrirlo gratis.",
+    "f": [
+     7,
+     4
+    ],
+    "foto": "avisar-0"
+   },
+   {
+    "orden": "Manda un SMS corto a alguien que pueda llamar por ti.",
+    "apoyo": "Di dónde estás y qué necesitas. A veces sale cuando la llamada no.",
+    "f": [
+     7,
+     8
+    ],
+    "foto": "avisar-1"
+   },
+   {
+    "orden": "Escucha noticias en una radio a pilas.",
+    "f": [
+     10,
+     7
+    ],
+    "foto": "avisar-2"
+   },
+   {
+    "orden": "Acuerda con tus vecinos un sonido de alarma y adónde van.",
+    "apoyo": "Repartan quién acompaña a mayores o a quien no oye.",
+    "f": [
+     5,
+     19,
+     20,
+     21
+    ],
+    "foto": "avisar-3"
+   }
+  ],
+  "casos": [],
+  "no": [
+   {
+    "t": "No mandes videos ni archivos pesados.",
+    "f": [
+     6
+    ]
+   }
+  ],
+  "sin_esto": [],
+  "despues": [
+   {
+    "t": "Acuerden en casa un punto de encuentro y un contacto que viva lejos.",
+    "f": [
+     23,
+     7
+    ]
+   },
+   {
+    "t": "Si estás perdido o atrapado, sigue con «Que te vean desde lejos».",
+    "f": [
+     11
+    ]
+   }
+  ],
+  "saber": [],
+  "sinonimos": [
+   "sin señal",
+   "sin internet",
+   "sin red",
+   "no tengo cobertura",
+   "se cayó la red",
+   "mensaje de texto",
+   "SMS",
+   "roaming",
+   "alerta celular",
+   "avisar a mi familia",
+   "no salen las llamadas",
+   "vecinos",
+   "alarma",
+   "punto de encuentro"
+  ],
+  "fuentes": [
+   {
+    "n": 1,
+    "quien": "MINSAL, emergencias y desastres",
+    "titulo": "Organismos vinculados a las emergencias y desastres en Chile",
+    "url": "https://degreyd.minsal.cl/informacion-esencial/",
+    "fecha": "30-05-2018; abierta el 29-12-2026",
+    "donde": "Teléfonos de emergencia"
+   },
+   {
+    "n": 2,
+    "quien": "SENAPRED",
+    "titulo": "Excursión en montaña o zonas cordilleranas",
+    "url": "https://senapred.cl/excursion-en-montana-o-zonas-cordilleranas/",
+    "fecha": "Sin fecha; abierta el 29-12-2026",
+    "donde": "Emergencias y equipo"
+   },
+   {
+    "n": 3,
+    "quien": "CEPT, reguladores europeos de telecomunicaciones",
+    "titulo": "SIM-less calls to emergency services",
+    "url": "https://apps.cept.org/eccnews/may-2021/sim_less_calls_to_emergency_services.html",
+    "fecha": "05-2021",
+    "donde": "Limited service state"
+   },
+   {
+    "n": 4,
+    "quien": "SUBTEL",
+    "titulo": "Subtel oficia a empresas para reforzar la conectividad ante emergencias",
+    "url": "https://www.subtel.gob.cl/por-sistema-frontal-subtel-oficia-a-empresas-de-telecomunicaciones-para-reforzar-la-conectividad-ante-emergencias/",
+    "fecha": "20-10-2026",
+    "donde": "Roaming de Emergencia"
+   },
+   {
+    "n": 5,
+    "quien": "SENAPRED",
+    "titulo": "Evacuación ante incendios forestales",
+    "url": "https://senapred.cl/evacuacion-ante-incendios-forestales/",
+    "fecha": "Sin fecha; abierta el 29-12-2026",
+    "donde": "Alerta SAE, comunicación y vecinos"
+   },
+   {
+    "n": 6,
+    "quien": "SUBTEL",
+    "titulo": "Plan Nacional de Conectividad en Emergencias",
+    "url": "https://www.subtel.gob.cl/sistema-frontal-ministerio-de-transportes-y-telecomunicaciones-presenta-plan-nacional-de-conectividad-en-emergencias-junto-a-industria-de-telefonia-e-internet/",
+    "fecha": "15-07-2026",
+    "donde": "Recomendaciones de uso"
+   },
+   {
+    "n": 7,
+    "quien": "FCC y FEMA, Gobierno de EE. UU.",
+    "titulo": "Emergency Communications Tips",
+    "url": "https://www.fcc.gov/emergency",
+    "fecha": "1-05-2026; copia leída el 28-12-2026",
+    "donde": "Emergency communications tips"
+   },
+   {
+    "n": 8,
+    "quien": "Ready.gov (FEMA)",
+    "titulo": "Get Tech Ready",
+    "url": "https://www.ready.gov/get-tech-ready",
+    "fecha": "13-03-2026",
+    "donde": "Mensajes de texto"
+   },
+   {
+    "n": 10,
+    "quien": "SENAPRED",
+    "titulo": "Kit de emergencia",
+    "url": "https://senapred.cl/kit-de-emergencia/",
+    "fecha": "Sin fecha; abierta el 29-12-2026",
+    "donde": "Lista"
+   },
+   {
+    "n": 11,
+    "quien": "Servicio de Parques Nacionales de EE. UU.",
+    "titulo": "Outdoor Emergency Plan",
+    "url": "https://www.nps.gov/subjects/healthandsafety/upload/NPS-Outdoor-Emergency-Plan-508c.pdf",
+    "fecha": "Sin fecha; su versión web es del 21-06-2023",
+    "donde": "Get help"
+   },
+   {
+    "n": 19,
+    "quien": "Federación Internacional de la Cruz Roja (IFRC)",
+    "titulo": "Community early warning systems: guiding principles",
+    "url": "https://preparecenter.org/wp-content/sites/default/files/cews_guiding_principles-en_0.pdf",
+    "fecha": "2012, impreso en 01-2013",
+    "donde": "Principio 11, simulacros y canales"
+   },
+   {
+    "n": 20,
+    "quien": "PNUD y Cruz Roja",
+    "titulo": "Protocolo de activación del sistema de alerta temprana, República Dominicana",
+    "url": "https://www.undp.org/sites/g/files/zskgke326/files/migration/do/pnud_do_Brochure-SAT-.pdf",
+    "fecha": "Año no comprobado; abierta el 29-12-2026",
+    "donde": "Ejemplo de red comunitaria"
+   },
+   {
+    "n": 21,
+    "quien": "SENAPRED",
+    "titulo": "Familia Preparada",
+    "url": "https://senapred.cl/familia-preparada/",
+    "fecha": "Sin fecha; abierta el 29-12-2026",
+    "donde": "Pasos del plan"
+   },
+   {
+    "n": 23,
+    "quien": "Ready.gov (FEMA)",
+    "titulo": "Haga un plan",
+    "url": "https://www.ready.gov/es/haga-un-plan",
+    "fecha": "12-06-2026",
+    "donde": "Plan familiar"
+   },
+   {
+    "n": 27,
+    "quien": "SENAPRED",
+    "titulo": "Tsunami",
+    "url": "https://senapred.cl/tsunami/",
+    "fecha": "Sin fecha a la vista; abierta el 29-12-2026",
+    "donde": "«¿Qué hacer en caso de tsunami?»"
+   }
+  ]
+ },
+ {
+  "id": "bano-sin-agua",
+  "titulo": "El baño cuando no hay agua",
+  "certeza": "difieren",
+  "certeza_nota": "Difieren en cavar un hoyo: Wellington lo recomienda y Clallam no, porque su suelo se llena de agua en invierno.",
+  "revisada": "2026-12-30",
+  "vence": "2027-12-30",
+  "urgencia": [
+   {
+    "t": "Después de un terremoto no tires la cadena, aunque salga agua: el alcantarillado puede estar roto.",
+    "f": [
+     1,
+     2
+    ]
+   },
+   {
+    "t": "Lávate las manos cada vez. Sin agua, con alcohol gel.",
+    "f": [
+     1,
+     2
+    ]
+   }
+  ],
+  "pasos": [
+   {
+    "orden": "Cierra la taza para que nadie la use.",
+    "f": [
+     1
+    ],
+    "foto": "bano-0"
+   },
+   {
+    "orden": "Marca dos baldes con tapa: uno para pipí y otro para caca.",
+    "apoyo": "De 15 a 20 litros. Separados huelen menos y contagian menos.",
+    "f": [
+     1,
+     2
+    ],
+    "foto": "bano-1"
+   },
+   {
+    "orden": "En el del pipí, echa dos o tres centímetros de agua.",
+    "apoyo": "El papel no va en este balde.",
+    "f": [
+     1
+    ],
+    "foto": "bano-2"
+   },
+   {
+    "orden": "En el de la caca, parte con una capa de hojas secas.",
+    "apoyo": "O aserrín, tierra o diario picado. Sin patio, forra antes el balde con una bolsa firme.",
+    "f": [
+     1,
+     2
+    ],
+    "foto": "bano-3"
+   },
+   {
+    "orden": "Después de cada uso, tapa la caca con un puñado de lo mismo.",
+    "apoyo": "El papel sí va aquí. Cierra la tapa y lávate las manos.",
+    "f": [
+     1,
+     2
+    ],
+    "foto": "bano-4"
+   },
+   {
+    "orden": "Vacía el del pipí todos los días, mezclado con agua, en la tierra.",
+    "apoyo": "En un rincón que nadie use.",
+    "f": [
+     1
+    ],
+    "foto": "bano-5"
+   },
+   {
+    "orden": "Vacía el de la caca cada tres días en un hoyo hondo.",
+    "apoyo": "De 50 centímetros. Sin patio: amarra la bolsa y guárdala en un basurero con tapa.",
+    "f": [
+     1
+    ],
+    "foto": "bano-6"
+   }
+  ],
+  "casos": [
+   {
+    "si": "Alguien no puede agacharse",
+    "puntos": [
+     {
+      "t": "Haz un hoyo en el asiento de una silla y ponla sobre el balde.",
+      "f": [
+       1
+      ]
+     },
+     {
+      "t": "Como último recurso, pon una bolsa grande y firme dentro de la taza, con hojas o diario adentro. Amárrala y va a la basura.",
+      "f": [
+       1
+      ]
+     }
+    ]
+   },
+   {
+    "si": "Hay un patio grande",
+    "puntos": [
+     {
+      "t": "Cava un hoyo de hasta un metro de hondo y 30 a 40 centímetros de ancho. Tapa con tierra después de cada uso y cúbrelo con una tabla.",
+      "f": [
+       1
+      ]
+     },
+     {
+      "t": "Cuando falten 30 centímetros para llenarse, tápalo con tierra y haz otro.",
+      "f": [
+       1
+      ]
+     }
+    ]
+   }
+  ],
+  "no": [
+   {
+    "t": "No eches pañales ni toallas higiénicas a los baldes: van a la basura.",
+    "f": [
+     2,
+     1
+    ]
+   },
+   {
+    "t": "No caves cerca de un pozo, un río o la huerta, ni donde el suelo esté lleno de agua.",
+    "f": [
+     1,
+     2
+    ]
+   },
+   {
+    "t": "No dejes los baldes donde se prepara comida.",
+    "f": [
+     1
+    ]
+   }
+  ],
+  "sin_esto": [],
+  "despues": [
+   {
+    "t": "Vuelve a usar el baño cuando la autoridad diga que se puede.",
+    "f": [
+     2
+    ]
+   }
+  ],
+  "saber": [],
+  "sinonimos": [
+   "baño",
+   "wáter",
+   "excusado",
+   "no puedo tirar la cadena",
+   "cortaron el agua",
+   "alcantarillado",
+   "letrina",
+   "no hay agua en el baño",
+   "se tapó el baño",
+   "dónde hago caca"
+  ],
+  "fuentes": [
+   {
+    "n": 1,
+    "quien": "WREMO, emergencias de Wellington, Nueva Zelandia",
+    "titulo": "Emergency Toilets",
+    "url": "https://www.wremo.nz/get-ready/home-ready/emergency-toilets",
+    "fecha": "Sin fecha a la vista; abierta el 30-12-2026",
+    "donde": "Baño de dos baldes, hoyo y opciones para quien se mueve poco"
+   },
+   {
+    "n": 2,
+    "quien": "Condado de Clallam, Washington, EE. UU.",
+    "titulo": "Twin-Bucket Emergency Toilet",
+    "url": "https://www.clallamcountywa.gov/DocumentCenter/View/3435",
+    "fecha": "Sin fecha a la vista; abierta el 30-12-2026",
+    "donde": "Folleto completo"
+   }
+  ]
+ },
+ {
   "id": "baterias",
   "titulo": "Cargar el celular sin luz",
   "certeza": "difieren",
@@ -670,277 +1086,6 @@
   ]
  },
  {
-  "id": "celular-no-carga",
-  "titulo": "El celular no carga",
-  "certeza": "difieren",
-  "certeza_nota": "Difieren en palillo, algodón y aire a presión: va lo que menos daña.",
-  "revisada": "2026-12-29",
-  "vence": "2027-12-29",
-  "urgencia": [
-   {
-    "t": "Si se hinchó, humea, quema, se golpeó fuerte o cayó al agua: no lo enchufes. Mira «Cargar el celular sin luz».",
-    "f": [
-     1,
-     2
-    ]
-   },
-   {
-    "t": "Si el cable o el cargador está pelado, roto o quemado, no lo uses más.",
-    "f": [
-     3,
-     4
-    ]
-   }
-  ],
-  "pasos": [
-   {
-    "orden": "Prueba otro enchufe y aprieta bien las conexiones.",
-    "f": [
-     3,
-     5
-    ]
-   },
-   {
-    "orden": "Prueba otro cable. Después, otro cargador.",
-    "f": [
-     3,
-     5
-    ]
-   },
-   {
-    "orden": "Apaga el celular y préndelo de nuevo.",
-    "f": [
-     3,
-     4
-    ]
-   },
-   {
-    "orden": "Apágalo, desenchúfalo y mira el puerto con una linterna.",
-    "f": [
-     6,
-     4
-    ]
-   },
-   {
-    "orden": "¿Hay pelusa? Golpéalo suave contra la mano, con el puerto hacia abajo.",
-    "apoyo": "Si no sale, usa un palillo de madera seco, despacio, sin tocar los contactos.",
-    "f": [
-     7,
-     6,
-     4,
-     8
-    ]
-   },
-   {
-    "orden": "Conecta el cable sin forzarlo y espera 30 minutos.",
-    "f": [
-     3,
-     6
-    ]
-   }
-  ],
-  "casos": [
-   {
-    "si": "Si avisa que hay líquido o muestra una gota",
-    "puntos": [
-     {
-      "t": "Desconecta el cable del celular y de la pared.",
-      "f": [
-       7,
-       8
-      ]
-     },
-     {
-      "t": "Golpéalo suave contra la mano, con el puerto hacia abajo. Déjalo al aire en un lugar seco.",
-      "f": [
-       7,
-       8
-      ]
-     },
-     {
-      "t": "Prueba a los 30 minutos. Si avisa otra vez, espera un día.",
-      "f": [
-       7
-      ]
-     }
-    ]
-   },
-   {
-    "si": "Si está caliente, sin quemar",
-    "puntos": [
-     {
-      "t": "Desenchúfalo y déjalo a la sombra hasta que se enfríe. El calor corta la carga.",
-      "f": [
-       3,
-       5
-      ]
-     }
-    ]
-   },
-   {
-    "si": "Si nada funciona",
-    "puntos": [
-     {
-      "t": "Si tu modelo lo permite, prueba un cargador inalámbrico, con el celular seco por atrás.",
-      "f": [
-       7,
-       8
-      ]
-     },
-     {
-      "t": "Llévalo a un servicio técnico.",
-      "f": [
-       3,
-       8
-      ]
-     }
-    ]
-   }
-  ],
-  "no": [
-   {
-    "t": "No metas clips, agujas ni nada de metal en el puerto.",
-    "f": [
-     6,
-     4
-    ]
-   },
-   {
-    "t": "No metas nada en un puerto húmedo, ni palillos ni algodón.",
-    "f": [
-     7,
-     8
-    ]
-   },
-   {
-    "t": "No lo seques con secador, calor ni arroz.",
-    "f": [
-     7,
-     8
-    ]
-   },
-   {
-    "t": "No enchufes el cable con el puerto mojado.",
-    "f": [
-     7,
-     8
-    ]
-   }
-  ],
-  "sin_esto": [],
-  "despues": [
-   {
-    "t": "Si compras un cargador, busca el sello SEC y revisa su número en la página de la SEC.",
-    "f": [
-     9
-    ]
-   }
-  ],
-  "saber": [
-   {
-    "t": "Adentro del puerto hay contactos muy finos. Una pelusa, una gota o un contacto doblado bastan para cortar la carga.",
-    "f": [
-     4,
-     7,
-     6
-    ]
-   }
-  ],
-  "sinonimos": [
-   "celular",
-   "teléfono",
-   "no carga",
-   "no me carga",
-   "cargador",
-   "cable",
-   "puerto de carga",
-   "USB-C",
-   "Lightning",
-   "pelusa",
-   "líquido detectado",
-   "gota de agua",
-   "humedad en el puerto",
-   "carga lenta",
-   "enchufe",
-   "sello SEC",
-   "celular apagado"
-  ],
-  "fuentes": [
-   {
-    "n": 1,
-    "quien": "Health Canada, Gobierno de Canadá",
-    "titulo": "Lithium-ion battery safety",
-    "url": "https://www.canada.ca/en/health-canada/services/household-products/battery-safety/lithium-ion.html",
-    "fecha": "29-09-2026",
-    "donde": "Uso, carga y daños"
-   },
-   {
-    "n": 2,
-    "quien": "CFS, bomberos rurales de Australia del Sur",
-    "titulo": "Lithium-ion batteries",
-    "url": "https://cfs.sa.gov.au/plan-prepare/home-fire-safety/lithiumion-batteries/",
-    "fecha": "Sin fecha; abierta el 29-12-2026",
-    "donde": "Daños"
-   },
-   {
-    "n": 3,
-    "quien": "Apple",
-    "titulo": "Si el iPhone o el iPod touch no se cargan",
-    "url": "https://support.apple.com/es-cl/108805",
-    "fecha": "Sin fecha; abierta el 29-12-2026",
-    "donde": "Si el dispositivo no se carga"
-   },
-   {
-    "n": 4,
-    "quien": "Consumer Reports, revista de consumidores de EE. UU.; Courtney Lindwall",
-    "titulo": "Cómo limpiar el puerto de carga y altavoces del celular o tableta",
-    "url": "https://www.consumerreports.org/es/electronicos/como-limpiar-el-puerto-de-carga-y-altavoces-del-celular-a2390658982/",
-    "fecha": "25-02-2026",
-    "donde": "Herramientas y Más maneras de solucionar problemas"
-   },
-   {
-    "n": 5,
-    "quien": "Google, para teléfonos Pixel",
-    "titulo": "Cómo cargar un teléfono Pixel",
-    "url": "https://support.google.com/pixelphone/answer/7106961?hl=es-419",
-    "fecha": "Sin fecha; abierta el 29-12-2026",
-    "donde": "Cable, adaptador y temperatura"
-   },
-   {
-    "n": 6,
-    "quien": "Fairphone, fabricante de teléfonos",
-    "titulo": "How to clean and maintain your USB-C port",
-    "url": "https://support.fairphone.com/hc/en-us/articles/24541066428178-How-to-clean-and-maintain-your-USB-C-port",
-    "fecha": "3-09-2026",
-    "donde": "Limpieza y qué evitar"
-   },
-   {
-    "n": 7,
-    "quien": "Apple",
-    "titulo": "Si ves una alerta de detección de líquido en el iPhone",
-    "url": "https://support.apple.com/es-cl/102643",
-    "fecha": "7-11-2024",
-    "donde": "Cómo secar el iPhone y qué no hacer"
-   },
-   {
-    "n": 8,
-    "quien": "Samsung Colombia",
-    "titulo": "Tu celular Samsung muestra un ícono de gota de agua y no se carga",
-    "url": "https://www.samsung.com/co/support/mobile-devices/my-device-displays-a-water-drop-icon-and-will-not-charge/",
-    "fecha": "9-09-2026",
-    "donde": "Pasos para secar el puerto"
-   },
-   {
-    "n": 9,
-    "quien": "ChileAtiende, con datos de la SEC",
-    "titulo": "Verificar la certificación de productos eléctricos y de combustibles",
-    "url": "https://www.chileatiende.gob.cl/fichas/24131-verificar-la-certificacion-de-productos-electricos-y-de-combustibles",
-    "fecha": "Sin fecha a la vista; abierta el 29-12-2026",
-    "donde": "Descripción y pasos"
-   }
-  ]
- },
- {
   "id": "cifrado",
   "titulo": "Cómo se guarda bien un secreto",
   "clase": "aprender",
@@ -1238,6 +1383,143 @@
     "url": "https://www.ncsc.gov.uk/guidance/setting-2-step-verification-2sv",
     "fecha": "10-01-2022",
     "donde": "Why should I use 2SV?"
+   }
+  ]
+ },
+ {
+  "id": "comida-sin-luz",
+  "titulo": "La comida cuando no hay luz",
+  "certeza": "una",
+  "certeza_nota": "Los tiempos son de la agencia de alimentos de Estados Unidos. No encontramos una guía chilena que los diga.",
+  "revisada": "2026-12-30",
+  "vence": "2027-12-30",
+  "urgencia": [
+   {
+    "t": "No abras el refrigerador ni el congelador si no hace falta: cada vez se va el frío.",
+    "f": [
+     1
+    ]
+   },
+   {
+    "t": "No confíes en el olor ni en cómo se ve: la comida mala puede no notarse.",
+    "f": [
+     1
+    ]
+   }
+  ],
+  "pasos": [
+   {
+    "orden": "Anota la hora en que se cortó la luz.",
+    "f": [
+     1
+    ],
+    "foto": "luz-0"
+   },
+   {
+    "orden": "El refrigerador cerrado guarda el frío unas 4 horas.",
+    "apoyo": "Más tiempo, con hielo adentro.",
+    "f": [
+     1
+    ],
+    "foto": "luz-1"
+   },
+   {
+    "orden": "El congelador cerrado: 48 horas si está lleno, 24 a la mitad.",
+    "apoyo": "Junta los paquetes: así se mantienen fríos por más tiempo.",
+    "f": [
+     1
+    ],
+    "foto": "luz-2"
+   },
+   {
+    "orden": "Pasadas 4 horas sin frío, bota carne, pescado, leche, huevos y sobras.",
+    "apoyo": "Aunque los cuezas, pueden enfermar.",
+    "f": [
+     1
+    ],
+    "foto": "luz-3"
+   },
+   {
+    "orden": "Lo que todavía tiene hielo se puede cocinar o congelar de nuevo.",
+    "apoyo": "Revisa paquete por paquete.",
+    "f": [
+     1
+    ],
+    "foto": "luz-4"
+   },
+   {
+    "orden": "Lo que estuvo dos horas fuera del frío se bota.",
+    "apoyo": "Con más de 32 grados, basta una hora.",
+    "f": [
+     1
+    ],
+    "foto": "luz-5"
+   }
+  ],
+  "casos": [
+   {
+    "si": "Le entró agua de una inundación",
+    "puntos": [
+     {
+      "t": "Bota lo que tocó el agua, salvo latas de metal sin golpes y bolsas selladas de fábrica.",
+      "f": [
+       1
+      ]
+     },
+     {
+      "t": "Bota también lo que tenga tapa rosca, los cartones y las conservas caseras.",
+      "f": [
+       1
+      ]
+     }
+    ]
+   }
+  ],
+  "no": [
+   {
+    "t": "No uses un brasero en un lugar cerrado: su gas puede matar.",
+    "f": [
+     2
+    ]
+   }
+  ],
+  "sin_esto": [],
+  "despues": [
+   {
+    "t": "Congela desde antes botellas con agua: enfrían durante el corte y después se toman.",
+    "f": [
+     1
+    ]
+   }
+  ],
+  "saber": [],
+  "sinonimos": [
+   "se cortó la luz y la comida",
+   "refrigerador",
+   "congelador",
+   "freezer",
+   "cuánto dura la comida sin luz",
+   "se descongeló la carne",
+   "apagón",
+   "comida echada a perder",
+   "leche fuera del refrigerador"
+  ],
+  "fuentes": [
+   {
+    "n": 1,
+    "quien": "FDA, agencia de alimentos de EE. UU.",
+    "titulo": "Seguridad de los alimentos y el agua durante cortes de energía e inundaciones",
+    "url": "https://www.fda.gov/food/buy-store-serve-safe-food/seguridad-de-los-alimentos-y-el-agua-durante-cortes-de-energia-e-inundaciones",
+    "fecha": "Sin fecha a la vista; abierta el 30-12-2026",
+    "donde": "Durante y después de los apagones, y en caso de inundación"
+   },
+   {
+    "n": 2,
+    "quien": "SENAPRED",
+    "titulo": "Invierno",
+    "url": "https://senapred.cl/invierno/",
+    "fecha": "Sin fecha a la vista; abierta el 29-12-2026",
+    "donde": "Calefacción"
    }
   ]
  },
@@ -1581,321 +1863,6 @@
     "url": "https://achs.cl/docs/librariesprovider2/empresa/centro-de-fichas/procedimientos-de-prevencion/ficha-tecnica-hantavirus.pdf?sfvrsn=898d9af0_1",
     "fecha": "Sin fecha a la vista; el archivo es de 10-2026",
     "donde": "Prevención del contagio"
-   }
-  ]
- },
- {
-  "id": "computador-no-prende",
-  "titulo": "El computador no prende",
-  "certeza": "coinciden",
-  "certeza_nota": "",
-  "revisada": "2026-12-29",
-  "vence": "2027-12-29",
-  "urgencia": [
-   {
-    "t": "Si sale humo, chispas u olor a quemado, o le cayó agua: desenchúfalo y no lo prendas más. Llévalo a un técnico.",
-    "f": [
-     1,
-     2
-    ]
-   },
-   {
-    "t": "Si no puedes desenchufarlo sin tocar algo mojado, no lo toques: corta antes la luz de la casa.",
-    "f": [
-     1,
-     13
-    ]
-   },
-   {
-    "t": "Si es notebook y la batería está hinchada, no lo enchufes: mira «Cargar el celular sin luz».",
-    "f": [
-     3,
-     2
-    ]
-   }
-  ],
-  "pasos": [
-   {
-    "orden": "Enchúfalo directo a la pared, en un enchufe que funcione.",
-    "apoyo": "Pruébalo antes con una lámpara.",
-    "f": [
-     4
-    ]
-   },
-   {
-    "orden": "Revisa el cable. Si está cortado, aplastado o pelado, no lo uses.",
-    "f": [
-     4,
-     1,
-     2
-    ]
-   },
-   {
-    "orden": "Desconecta lo demás: impresora, pendrive, disco externo, mouse y teclado.",
-    "f": [
-     4,
-     5
-    ]
-   },
-   {
-    "orden": "Desenchúfalo y mantén apretado el botón de encendido 15 segundos.",
-    "apoyo": "Enchúfalo otra vez e intenta prenderlo.",
-    "f": [
-     3,
-     5
-    ]
-   },
-   {
-    "orden": "¿Prende, pero sin imagen? Desconecta y conecta el cable de la pantalla.",
-    "apoyo": "Después prueba otro cable, otra pantalla o el televisor.",
-    "f": [
-     6,
-     7
-    ]
-   },
-   {
-    "orden": "Si prendió, vuelve a conectar las cosas de a una.",
-    "apoyo": "Así ves cuál fallaba.",
-    "f": [
-     4
-    ]
-   }
-  ],
-  "casos": [
-   {
-    "si": "Si es notebook",
-    "puntos": [
-     {
-      "t": "Déjalo enchufado y mira si prende la luz de carga. Después aprieta el botón.",
-      "f": [
-       5
-      ]
-     },
-     {
-      "t": "Con Windows y pantalla negra, aprieta a la vez Windows, Ctrl, Mayús y B.",
-      "f": [
-       7
-      ]
-     }
-    ]
-   },
-   {
-    "si": "Si es de escritorio y vas a abrirlo",
-    "puntos": [
-     {
-      "t": "Desenchufa todos los cables y aprieta el botón 15 segundos antes de sacar la tapa.",
-      "f": [
-       3,
-       8
-      ]
-     },
-     {
-      "t": "Toca un metal sin pintura de la caja y toma las piezas por los bordes.",
-      "f": [
-       3
-      ]
-     },
-     {
-      "t": "Saca la memoria y vuelve a ponerla hasta oír un clic. Si le agregaste una, prueba sin esa.",
-      "f": [
-       3,
-       4
-      ]
-     },
-     {
-      "t": "Pon la tapa antes de enchufar.",
-      "f": [
-       3,
-       1,
-       14
-      ]
-     }
-    ]
-   },
-   {
-    "si": "Si sigue igual",
-    "puntos": [
-     {
-      "t": "Anota qué luces prenden, su color y cuántas veces parpadean: le sirve al técnico.",
-      "f": [
-       4,
-       3
-      ]
-     }
-    ]
-   }
-  ],
-  "no": [
-   {
-    "t": "No abras la fuente de poder, la caja de metal donde entra el cable. Tiene corriente peligrosa adentro.",
-    "f": [
-     8,
-     9
-    ]
-   },
-   {
-    "t": "No abras el computador enchufado, aunque esté apagado.",
-    "f": [
-     3,
-     8
-    ]
-   },
-   {
-    "t": "No lo uses enchufado durante una tormenta eléctrica.",
-    "f": [
-     1,
-     13
-    ]
-   }
-  ],
-  "sin_esto": [],
-  "despues": [],
-  "saber": [
-   {
-    "t": "El procesador hace las cuentas. La memoria guarda lo que usas y se borra al apagar. El disco guarda tus archivos. La placa madre une todo. La fuente cambia la corriente del enchufe.",
-    "f": [
-     10
-    ]
-   },
-   {
-    "t": "Un procesador o una memoria no se hacen en casa: son capas de dibujos de millonésimas de milímetro, con cientos de pasos. Una mota de polvo los arruina.",
-    "f": [
-     11,
-     12
-    ]
-   }
-  ],
-  "sinonimos": [
-   "computador",
-   "computadora",
-   "PC",
-   "notebook",
-   "laptop",
-   "no prende",
-   "no enciende",
-   "no parte",
-   "pantalla negra",
-   "pantalla en negro",
-   "sin imagen",
-   "botón de encendido",
-   "fuente de poder",
-   "memoria RAM",
-   "procesador",
-   "partes del computador",
-   "se apagó el computador"
-  ],
-  "fuentes": [
-   {
-    "n": 1,
-    "quien": "Dell",
-    "titulo": "Instrucciones de seguridad para equipos de clientes",
-    "url": "https://i.dell.com/sites/doccontent/shared-content/solutions/en/Documents/clientsafety_spanish_us.pdf",
-    "fecha": "Sin fecha a la vista; abierta el 29-12-2026",
-    "donde": "Seguridad general, eléctrica y «Si el dispositivo se moja»"
-   },
-   {
-    "n": 2,
-    "quien": "Lenovo",
-    "titulo": "Conditions that require immediate action",
-    "url": "https://download.lenovo.com/pccbbs/pubs/t490/html_en/en/Conditions_that_require_immediate_action.html",
-    "fecha": "2023",
-    "donde": "Lista completa"
-   },
-   {
-    "n": 3,
-    "quien": "Dell, para su computador Vostro 3888",
-    "titulo": "Vostro 3888: manual de servicio",
-    "url": "https://dl.dell.com/content/manual35935746-vostro-3888-manual-de-servicio.pdf?language=es-mx",
-    "fecha": "Sin fecha a la vista; abierta el 29-12-2026",
-    "donde": "Manipulación del equipo, módulos de memoria y luces de diagnóstico"
-   },
-   {
-    "n": 4,
-    "quien": "Sony Latinoamérica, para sus computadores VAIO",
-    "titulo": "La computadora de escritorio no enciende o no tiene energía",
-    "url": "https://www.sony-latin.com/es/electronics/support/laptop-pc-vpc-series/vpccw29fl/articles/00095476",
-    "fecha": "Sin fecha; abierta el 29-12-2026",
-    "donde": "Pasos"
-   },
-   {
-    "n": 5,
-    "quien": "ASUS",
-    "titulo": "Solución de problemas: el ordenador no se reactiva desde el modo de suspensión o hibernación",
-    "url": "https://rog.asus.com/es/support/faq/1042630/",
-    "fecha": "20-01-2025",
-    "donde": "Primeros pasos"
-   },
-   {
-    "n": 6,
-    "quien": "HP Chile",
-    "titulo": "Cómo solucionar pantalla negra en tu computador",
-    "url": "https://www.hp.com/cl-es/tech-takes/desktops/solucion-de-problemas/como-solucionar-pantalla-negra-computador.html",
-    "fecha": "27-09-2024",
-    "donde": "Problemas de conexión con el monitor"
-   },
-   {
-    "n": 7,
-    "quien": "Microsoft",
-    "titulo": "Solución de problemas de pantallas en blanco en Windows",
-    "url": "https://support.microsoft.com/es-es/windows/hardware/display-graphics/troubleshooting-blank-screens-in-windows",
-    "fecha": "Sin fecha; abierta el 29-12-2026",
-    "donde": "Pasos"
-   },
-   {
-    "n": 8,
-    "quien": "Lenovo",
-    "titulo": "Hazardous energy statement",
-    "url": "https://download.lenovo.com/pccbbs/pubs/p520/html_en/en/Power_supply_statement.html",
-    "fecha": "2023",
-    "donde": "Página completa"
-   },
-   {
-    "n": 9,
-    "quien": "Gigabyte, para su fuente de poder Superb 550",
-    "titulo": "Manual de la fuente de alimentación",
-    "url": "https://download1.gigabyte.com/Files/Manual/power_superb550_manual_s.pdf",
-    "fecha": "Sin fecha a la vista; abierta el 29-12-2026",
-    "donde": "Advertencias"
-   },
-   {
-    "n": 10,
-    "quien": "HP México",
-    "titulo": "Componentes de una computadora: partes esenciales, cómo funcionan y cómo elegir",
-    "url": "https://www.hp.com/mx-es/tech-takes/componentes/guias-de-compra/componentes-esenciales-computadora.html",
-    "fecha": "3-03-2026",
-    "donde": "Qué hace cada parte"
-   },
-   {
-    "n": 11,
-    "quien": "ASML, fabricante de máquinas para hacer chips",
-    "titulo": "How microchips are made",
-    "url": "https://www.asml.com/en/technology/all-about-microchips/how-microchips-are-made",
-    "fecha": "Sin fecha; abierta el 29-12-2026",
-    "donde": "Primeros apartados"
-   },
-   {
-    "n": 12,
-    "quien": "imec, centro de investigación de Bélgica",
-    "titulo": "Cleanroom: the heart of microchip research and manufacturing",
-    "url": "https://www.imec-int.com/en/semiconductor-education-and-workforce-development/microchips/how-are-microchips-made/cleanroom",
-    "fecha": "Sin fecha; abierta el 29-12-2026",
-    "donde": "What?"
-   },
-   {
-    "n": 13,
-    "quien": "Ministerio de Vivienda y Urbanismo de Chile",
-    "titulo": "Guía para emergencias meteorológicas",
-    "url": "https://www.minvu.gob.cl/wp-content/uploads/2024/06/GUIA-EMERGENCIAS-METEOROLOGICAS.pdf",
-    "fecha": "06-2024",
-    "donde": "Durante las precipitaciones y En caso de tormenta eléctrica"
-   },
-   {
-    "n": 14,
-    "quien": "Lenovo, para su computador P520",
-    "titulo": "Completing the parts replacement",
-    "url": "https://download.lenovo.com/pccbbs/pubs/p520/html_en/en/Completing_the_parts_replacement.html",
-    "fecha": "Sin fecha a la vista; abierta el 29-12-2026",
-    "donde": "Caution"
    }
   ]
  },
@@ -3746,6 +3713,253 @@
   ]
  },
  {
+  "id": "fogata",
+  "titulo": "Prender y apagar una fogata",
+  "certeza": "difieren",
+  "certeza_nota": "Difieren en apagar con tierra: aquí primero va el agua.",
+  "revisada": "2026-12-30",
+  "vence": "2027-12-30",
+  "urgencia": [
+   {
+    "t": "Solo donde esté autorizado. En parques y reservas, CONAF prohíbe todo fuego.",
+    "f": [
+     2,
+     3
+    ]
+   },
+   {
+    "t": "No prendas con viento, con pasto seco cerca ni en día de Botón Rojo.",
+    "f": [
+     1,
+     4,
+     7
+    ]
+   },
+   {
+    "t": "Si se escapa, aléjate y llama al 132, Bomberos, o al 130, CONAF.",
+    "f": [
+     1,
+     2
+    ]
+   }
+  ],
+  "pasos": [
+   {
+    "orden": "Elige suelo plano, sin ramas encima, a 5 metros de carpas y árboles.",
+    "f": [
+     4,
+     5,
+     6
+    ],
+    "foto": "fogata-0"
+   },
+   {
+    "orden": "Limpia hasta la tierra un círculo de 5 metros y rodéalo de piedras.",
+    "apoyo": "Secas: una piedra mojada puede reventar. Deja un balde con agua al lado.",
+    "f": [
+     6,
+     1,
+     8
+    ],
+    "foto": "fogata-1"
+   },
+   {
+    "orden": "Junta tres montones: hojas secas, ramitas y leña.",
+    "apoyo": "La leña, seca y partida: la mojada echa más humo.",
+    "f": [
+     8,
+     5
+    ],
+    "foto": "fogata-2"
+   },
+   {
+    "orden": "Para las ramitas en cono y prende del lado del viento.",
+    "apoyo": "Con las hojas secas debajo.",
+    "f": [
+     8
+    ],
+    "foto": "fogata-3"
+   },
+   {
+    "orden": "Agrega leña de a poco y quédate al lado.",
+    "apoyo": "Un fuego chico se controla. Cuida a niños y animales.",
+    "f": [
+     5,
+     6,
+     4
+    ],
+    "foto": "fogata-4"
+   },
+   {
+    "orden": "Para apagar: agua, revuelve y más agua.",
+    "apoyo": "Hasta que no suene ni humee.",
+    "f": [
+     4,
+     5,
+     6
+    ],
+    "foto": "fogata-5"
+   },
+   {
+    "orden": "Acerca el dorso de la mano, sin tocar. Si da calor, sigue mojando.",
+    "apoyo": "Mientras dé calor no te vayas ni te duermas.",
+    "f": [
+     4,
+     5
+    ],
+    "foto": "fogata-6"
+   }
+  ],
+  "casos": [],
+  "no": [
+   {
+    "t": "No metas brasas, parrilla ni cocinilla en la carpa o la pieza, ni para abrigarte: su gas no se huele y mata.",
+    "f": [
+     9,
+     10,
+     11
+    ]
+   },
+   {
+    "t": "No eches alcohol, bencina ni parafina, ni para avivar.",
+    "f": [
+     5,
+     12
+    ]
+   },
+   {
+    "t": "No quemes basura, plástico ni madera pintada.",
+    "f": [
+     12,
+     5
+    ]
+   }
+  ],
+  "sin_esto": [
+   {
+    "t": "Sin agua: separa las brasas y revuélvelas con tierra hasta que se enfríen. Solo taparlas guarda el calor.",
+    "f": [
+     5,
+     6,
+     4
+    ]
+   }
+  ],
+  "despues": [],
+  "saber": [],
+  "sinonimos": [
+   "fogata",
+   "fogón",
+   "cómo prender fuego",
+   "encender fuego",
+   "brasero",
+   "leña",
+   "camping",
+   "acampar",
+   "apagar la fogata",
+   "calentarse",
+   "hacer una hoguera"
+  ],
+  "fuentes": [
+   {
+    "n": 1,
+    "quien": "SENAPRED",
+    "titulo": "Incendios forestales",
+    "url": "https://senapred.cl/incendios-forestales/",
+    "fecha": "Sin fecha a la vista; abierta el 29-12-2026",
+    "donde": "Prevención y «¿Qué hacer en caso de un incendio forestal?»"
+   },
+   {
+    "n": 2,
+    "quien": "CONAF",
+    "titulo": "Uso Público: recomendaciones y teléfonos de emergencia",
+    "url": "https://www.conaf.cl/parques-nacionales/nuestros-parques/uso-publico/",
+    "fecha": "2026, sin día; cita una alerta del 28-07-2026",
+    "donde": "«Previene incendios forestales» y «Teléfonos de emergencia»"
+   },
+   {
+    "n": 3,
+    "quien": "Ley de Bosques, decreto 4.363 de 1931, en BCN",
+    "titulo": "Artículo 22 bis",
+    "url": "https://www.bcn.cl/leychile/navegar?idNorma=19422",
+    "fecha": "Versión vigente desde el 6-09-2023, leída el 29-12-2026",
+    "donde": "Art. 22 bis, agregado por la Ley 20.653"
+   },
+   {
+    "n": 4,
+    "quien": "Smokey Bear: Servicio Forestal de EE. UU., guardabosques estatales y Ad Council",
+    "titulo": "Campfire Safety",
+    "url": "https://smokeybear.com/campfire-safety",
+    "fecha": "2026, sin día",
+    "donde": "Pasos 1 a 7"
+   },
+   {
+    "n": 5,
+    "quien": "Servicio de Parques Nacionales de EE. UU.",
+    "titulo": "Campfires",
+    "url": "https://www.nps.gov/articles/campfires.htm",
+    "fecha": "17-04-2017",
+    "donde": "Texto completo"
+   },
+   {
+    "n": 6,
+    "quien": "CONAF, Región Metropolitana",
+    "titulo": "Manual con medidas para la prevención de incendios forestales, documento de trabajo 568",
+    "url": "https://avisoenlinea.conaf.cl/documentos/doc_tecnicos/Manual_Metropolitana.pdf",
+    "fecha": "Diciembre de 2011",
+    "donde": "p. 55, medidas para hacer una fogata"
+   },
+   {
+    "n": 7,
+    "quien": "CONAF, en Pauta",
+    "titulo": "Las 94 comunas que Conaf monitorea durante la semana",
+    "url": "https://www.pauta.cl/actualidad/2026/12/21/las-94-comunas-que-conaf-monitorea-durante-la-semana-estas-son-las-zonas-de-riesgo.html",
+    "fecha": "21-12-2026",
+    "donde": "Recomendaciones"
+   },
+   {
+    "n": 8,
+    "quien": "Ejército de EE. UU.",
+    "titulo": "FM 21-76, Survival",
+    "url": "https://www.sjsu.edu/people/michelle.hager/docs/fm_21-76_us_army_survival_manual_2006.pdf",
+    "fecha": "06-1992",
+    "donde": "Capítulo 7: lugar, materiales y cómo prender"
+   },
+   {
+    "n": 9,
+    "quien": "SENAPRED",
+    "titulo": "Invierno",
+    "url": "https://senapred.cl/invierno/",
+    "fecha": "Sin fecha a la vista; abierta el 29-12-2026",
+    "donde": "Calefacción"
+   },
+   {
+    "n": 10,
+    "quien": "nidirect, Gobierno de Irlanda del Norte",
+    "titulo": "Carbon monoxide dangers if camping, caravanning or boating",
+    "url": "https://www.nidirect.gov.uk/news/carbon-monoxide-dangers-if-camping-caravanning-or-boating",
+    "fecha": "2-04-2026",
+    "donde": "«Advice when using a barbecue» y equipos a gas"
+   },
+   {
+    "n": 11,
+    "quien": "NHS, salud pública del Reino Unido",
+    "titulo": "Carbon monoxide poisoning",
+    "url": "https://www.nhs.uk/conditions/carbon-monoxide-poisoning/",
+    "fecha": "Revisada el 16-12-2025; vence el 16-12-2028",
+    "donde": "Síntomas, qué hacer y «Don’t»"
+   },
+   {
+    "n": 12,
+    "quien": "EPA, agencia ambiental de EE. UU.",
+    "titulo": "Best Wood-Burning Practices",
+    "url": "https://www.epa.gov/burnwise/best-wood-burning-practices",
+    "fecha": "Sin cambios desde el 30-10-2025: la EPA la dejó como archivo",
+    "donde": "«Building a Fire» y «What Not to Burn»"
+   }
+  ]
+ },
+ {
   "id": "guardar-cosecha",
   "titulo": "Guardar la cosecha sin perderla",
   "certeza": "difieren",
@@ -5170,7 +5384,7 @@
  },
  {
   "id": "nudos",
-  "titulo": "Cuatro nudos que sirven",
+  "titulo": "Nudos y amarres",
   "certeza": "difieren",
   "certeza_nota": "Difieren en cuánto aguanta la unión de dos cuerdas: va lo más cauto.",
   "revisada": "2026-12-29",
@@ -5181,24 +5395,11 @@
     "f": [
      1
     ]
-   },
-   {
-    "t": "Revisa toda la cuerda con los ojos y la mano. Si tiene cortes, quemaduras, hilos rotos o partes hundidas, usa otra.",
-    "f": [
-     1,
-     2
-    ]
-   },
-   {
-    "t": "No te pongas en línea con una cuerda tirante: si se corta, azota.",
-    "f": [
-     2
-    ]
    }
   ],
   "pasos": [
    {
-    "orden": "As de guía, un lazo que no corre: rodea el objeto.",
+    "orden": "Rodea el objeto con la punta.",
     "apoyo": "La punta es lo que mueves. El largo es el resto de la cuerda.",
     "f": [
      3,
@@ -5271,6 +5472,41 @@
     ]
    },
    {
+    "si": "Para amarrar algo que tira fuerte: vuelta redonda y dos cotes",
+    "puntos": [
+     {
+      "t": "Aguanta mucha carga y después se desata.",
+      "f": [
+       3,
+       4
+      ]
+     },
+     {
+      "t": "Da dos vueltas al palo.",
+      "f": [
+       3
+      ],
+      "dibujo": "cotes/0"
+     },
+     {
+      "t": "Rodea el largo con la punta y sácala por dentro de esa vuelta: es un cote.",
+      "f": [
+       2,
+       3
+      ],
+      "dibujo": "cotes/1"
+     },
+     {
+      "t": "Haz otro cote igual, más afuera, y aprieta.",
+      "f": [
+       3,
+       4
+      ],
+      "dibujo": "cotes/2"
+     }
+    ]
+   },
+   {
     "si": "Para unir dos cuerdas: vuelta de escota doble",
     "puntos": [
      {
@@ -5296,6 +5532,41 @@
        4
       ],
       "dibujo": "escota/2"
+     }
+    ]
+   },
+   {
+    "si": "Para cerrar un bulto: nudo llano",
+    "puntos": [
+     {
+      "t": "Para bolsas, paquetes o la orilla de una lona. No une cuerdas que cargan peso.",
+      "f": [
+       2,
+       4
+      ]
+     },
+     {
+      "t": "Cruza la punta izquierda sobre la derecha y pásala por debajo.",
+      "f": [
+       2,
+       4
+      ],
+      "dibujo": "rizo/0"
+     },
+     {
+      "t": "Ahora al revés: la derecha sobre la izquierda, y por debajo. Aprieta.",
+      "f": [
+       2,
+       4
+      ],
+      "dibujo": "rizo/1"
+     },
+     {
+      "t": "Cada punta queda junto a su propia cuerda. Si queda cruzada, deshazlo: ese otro nudo resbala.",
+      "f": [
+       3,
+       4
+      ]
      }
     ]
    },
@@ -5334,9 +5605,177 @@
       ]
      }
     ]
+   },
+   {
+    "si": "Para arrastrar un tronco: vuelta de braza",
+    "puntos": [
+     {
+      "t": "Para troncos y palos ásperos. No sirve en tubos ni en metal.",
+      "f": [
+       2
+      ]
+     },
+     {
+      "t": "Rodea el tronco, pasa la punta sobre el largo y devuélvela por debajo.",
+      "f": [
+       2,
+       3
+      ],
+      "dibujo": "braza/0"
+     },
+     {
+      "t": "Enróllala varias veces en su propia vuelta, nunca en el largo. Tira.",
+      "f": [
+       3,
+       4
+      ],
+      "dibujo": "braza/1"
+     },
+     {
+      "t": "Para que agarre más, haz antes un cote en el tronco, un poco más adelante.",
+      "f": [
+       2,
+       3
+      ]
+     }
+    ]
+   },
+   {
+    "si": "Para que la punta no se pase por un ojal: nudo en ocho",
+    "puntos": [
+     {
+      "t": "Haz una vuelta: la punta cruza por encima del largo.",
+      "f": [
+       3
+      ],
+      "dibujo": "ocho/0"
+     },
+     {
+      "t": "Rodea el largo por detrás.",
+      "f": [
+       3,
+       4
+      ],
+      "dibujo": "ocho/1"
+     },
+     {
+      "t": "Mete la punta en la primera vuelta y aprieta.",
+      "f": [
+       3,
+       4
+      ],
+      "dibujo": "ocho/2"
+     },
+     {
+      "t": "Deja asomar un poco la punta. Se desata mejor que un nudo simple.",
+      "f": [
+       2,
+       4
+      ]
+     }
+    ]
+   },
+   {
+    "si": "Para saltarse un tramo gastado: margarita",
+    "puntos": [
+     {
+      "t": "También acorta una cuerda sin cortarla. Se deshace con facilidad: revísala seguido.",
+      "f": [
+       3,
+       4
+      ]
+     },
+     {
+      "t": "Dobla la cuerda en tres, con el tramo gastado al medio.",
+      "f": [
+       3,
+       4
+      ],
+      "dibujo": "margarita/0"
+     },
+     {
+      "t": "Haz una vuelta con el largo y pásala por el doblez.",
+      "f": [
+       3
+      ],
+      "dibujo": "margarita/1"
+     },
+     {
+      "t": "Haz lo mismo en la otra punta y tira de los dos lados.",
+      "f": [
+       3,
+       4
+      ],
+      "dibujo": "margarita/2"
+     }
+    ]
+   },
+   {
+    "si": "Para cruzar dos palos: amarre cuadrado",
+    "puntos": [
+     {
+      "t": "Para armar una estructura, como la de un refugio.",
+      "f": [
+       3,
+       4
+      ]
+     },
+     {
+      "t": "Haz un ballestrinque en el palo parado, justo debajo del cruce.",
+      "f": [
+       3,
+       4
+      ],
+      "foto": "amarre-0"
+     },
+     {
+      "t": "Pasa por delante del palo cruzado y por detrás del parado.",
+      "f": [
+       3,
+       4
+      ],
+      "foto": "amarre-1"
+     },
+     {
+      "t": "Da tres o cuatro vueltas así, bien tirantes.",
+      "f": [
+       3
+      ],
+      "foto": "amarre-2"
+     },
+     {
+      "t": "Da dos o tres vueltas entre los palos, apretando las anteriores.",
+      "f": [
+       3,
+       4
+      ],
+      "foto": "amarre-3"
+     },
+     {
+      "t": "Termina con otro ballestrinque en uno de los palos.",
+      "f": [
+       3,
+       4
+      ],
+      "foto": "amarre-4"
+     }
+    ]
    }
   ],
   "no": [
+   {
+    "t": "No uses una cuerda con cortes, quemaduras, hilos rotos o partes hundidas. Revísala entera, con los ojos y la mano.",
+    "f": [
+     1,
+     2
+    ]
+   },
+   {
+    "t": "No te pongas en línea con una cuerda tirante: si se corta, azota.",
+    "f": [
+     2
+    ]
+   },
    {
     "t": "No cargues mucho peso en la unión de dos cuerdas.",
     "f": [
@@ -5388,7 +5827,16 @@
    "lona",
    "carpa",
    "amarrar carga",
-   "cabuyería"
+   "cabuyería",
+   "nudo llano",
+   "nudo rizo",
+   "vuelta de braza",
+   "nudo en ocho",
+   "margarita",
+   "dos cotes",
+   "amarre cuadrado",
+   "amarrar palos",
+   "arrastrar un tronco"
   ],
   "fuentes": [
    {
@@ -5405,7 +5853,7 @@
     "titulo": "Boat Crew Handbook: Seamanship Fundamentals (BCH16114.4)",
     "url": "https://www.uscga-district-7.org/pdf/operations/seamanship_fundamentals_dec_2017.pdf",
     "fecha": "12-2017",
-    "donde": "Capítulo 2, B.5 a B.8 y C.5, p. 2-11 a 2-33"
+    "donde": "Capítulo 2, B.5 a B.8 y C.5, p. 2-11 a 2-36"
    },
    {
     "n": 3,
@@ -5413,7 +5861,7 @@
     "titulo": "ATP 3-50.21, Survival",
     "url": "https://armypubs.army.mil/epubs/DR_pubs/DR_a/pdf/web/ARN12086_ATP%203-50x21%20FINAL%20WEB%202.pdf",
     "fecha": "09-2018",
-    "donde": "Apéndice A, párrafos A-2, A-8 a A-13 y A-24"
+    "donde": "Apéndice A, párrafos A-2 a A-13 y A-22 a A-28"
    },
    {
     "n": 4,
@@ -5421,7 +5869,7 @@
     "titulo": "Manual de cabuyería",
     "url": "https://scout.es/wp-content/uploads/2024/06/Manual-Cabuyeria-interactivo_2016_BAJA.pdf",
     "fecha": "2016",
-    "donde": "Nudos de unión, p. 13 a 15"
+    "donde": "Nudos y amarres, p. 13 a 24"
    },
    {
     "n": 5,
@@ -7293,6 +7741,448 @@
     "url": "https://www.minsal.cl/eliminar-los-criaderos-de-mosquitos-en-el-hogar-disminuye-la-reproduccion-del-vector-aedes-aegypti/",
     "fecha": "30-01-2026",
     "donde": "Medidas preventivas"
+   }
+  ]
+ },
+ {
+  "id": "senales",
+  "titulo": "Que te vean desde lejos",
+  "certeza": "difieren",
+  "certeza_nota": "Difieren en los pitazos: tres seguidos o seis por minuto. Va la guía más nueva.",
+  "revisada": "2026-12-30",
+  "vence": "2027-12-30",
+  "urgencia": [
+   {
+    "t": "Si no sabes volver, quédate donde estás, salvo que haya peligro. Moverte hace más difícil encontrarte.",
+    "f": [
+     1
+    ]
+   },
+   {
+    "t": "Llama al 133, Carabineros. En el mar, al 137.",
+    "f": [
+     2,
+     7
+    ]
+   }
+  ],
+  "pasos": [
+   {
+    "orden": "Ponte en un lugar abierto, con algo de color encima.",
+    "apoyo": "Desde el aire se ve lo que contrasta.",
+    "f": [
+     3,
+     1
+    ],
+    "foto": "senales-0"
+   },
+   {
+    "orden": "Da tres pitazos seguidos, descansa y repite.",
+    "apoyo": "Un silbato se oye hasta a un kilómetro y medio.",
+    "f": [
+     1,
+     3,
+     8
+    ],
+    "foto": "senales-1"
+   },
+   {
+    "orden": "Con sol, manda destellos con un espejo hacia el ruido del avión.",
+    "apoyo": "Sirve cualquier cosa que brille. A la cabina, solo unos segundos.",
+    "f": [
+     3,
+     1
+    ],
+    "foto": "senales-2"
+   },
+   {
+    "orden": "De noche, con linterna: tres cortas, tres largas, tres cortas.",
+    "apoyo": "Es SOS. Descansa y repite.",
+    "f": [
+     1,
+     3
+    ],
+    "foto": "senales-3"
+   },
+   {
+    "orden": "Haz en el suelo una V grande, con ropa o piedras.",
+    "apoyo": "V pide ayuda; X, ayuda médica. De 6 metros y de otro color que el suelo.",
+    "f": [
+     5,
+     3
+    ],
+    "foto": "senales-4"
+   }
+  ],
+  "casos": [],
+  "no": [
+   {
+    "t": "No prendas fuego para que te vean si hay pasto o ramas secas cerca.",
+    "f": [
+     6
+    ]
+   },
+   {
+    "t": "No grites todo el rato: guarda la energía.",
+    "f": [
+     1
+    ]
+   }
+  ],
+  "sin_esto": [
+   {
+    "t": "Sin espejo: una hebilla, una lata o cualquier metal pulido.",
+    "f": [
+     3
+    ]
+   }
+  ],
+  "despues": [],
+  "saber": [],
+  "sinonimos": [
+   "señales de auxilio",
+   "perdido",
+   "pedir auxilio",
+   "SOS",
+   "silbato",
+   "pito",
+   "espejo",
+   "helicóptero",
+   "que me encuentren",
+   "rescate",
+   "nadie me ve"
+  ],
+  "fuentes": [
+   {
+    "n": 1,
+    "quien": "Servicio de Parques Nacionales de EE. UU.",
+    "titulo": "Outdoor Emergency Plan",
+    "url": "https://www.nps.gov/subjects/healthandsafety/upload/NPS-Outdoor-Emergency-Plan-508c.pdf",
+    "fecha": "Sin fecha; su versión web es del 21-06-2023",
+    "donde": "Get help"
+   },
+   {
+    "n": 2,
+    "quien": "SENAPRED",
+    "titulo": "Excursión en montaña o zonas cordilleranas",
+    "url": "https://senapred.cl/excursion-en-montana-o-zonas-cordilleranas/",
+    "fecha": "Sin fecha; abierta el 29-12-2026",
+    "donde": "Emergencias y equipo"
+   },
+   {
+    "n": 3,
+    "quien": "Ejército de EE. UU.",
+    "titulo": "FM 21-76, Survival",
+    "url": "https://www.sjsu.edu/people/michelle.hager/docs/fm_21-76_us_army_survival_manual_2006.pdf",
+    "fecha": "06-1992",
+    "donde": "Capítulo 19: espejo, linterna, silbato y códigos"
+   },
+   {
+    "n": 5,
+    "quien": "DGAC",
+    "titulo": "AIP Chile, GEN 3.6: búsqueda y salvamento",
+    "url": "https://aipchile.dgac.gob.cl/dasa/aip_chile_con_contenido/ais/1%20GEN%20Parte%201/GEN%203%20Servicios/fGEN%203.6-1%20Servicio%20de%20Busqueda%20y%20Salvamento.pdf",
+    "fecha": "28-11-2024",
+    "donde": "Apéndice A, señales para sobrevivientes"
+   },
+   {
+    "n": 6,
+    "quien": "SENAPRED",
+    "titulo": "Incendios forestales",
+    "url": "https://senapred.cl/incendios-forestales/",
+    "fecha": "Sin fecha a la vista; abierta el 29-12-2026",
+    "donde": "Prevención y «¿Qué hacer en caso de un incendio forestal?»"
+   },
+   {
+    "n": 7,
+    "quien": "MINSAL, emergencias y desastres",
+    "titulo": "Organismos vinculados a las emergencias y desastres en Chile",
+    "url": "https://degreyd.minsal.cl/informacion-esencial/",
+    "fecha": "30-05-2018; abierta el 29-12-2026",
+    "donde": "Teléfonos de emergencia"
+   },
+   {
+    "n": 8,
+    "quien": "Gobierno Vasco, Departamento de Interior",
+    "titulo": "Autoprotección en la montaña",
+    "url": "https://www.euskadi.eus/contenidos/informacion/gazte_web_pub/es_pub/adjuntos/Autoproteccion_montana.pdf",
+    "fecha": "07-2011",
+    "donde": "Pedir socorro"
+   }
+  ]
+ },
+ {
+  "id": "techo",
+  "titulo": "Un techo con un plástico",
+  "certeza": "coinciden",
+  "certeza_nota": "",
+  "revisada": "2026-12-30",
+  "vence": "2027-12-30",
+  "urgencia": [
+   {
+    "t": "Nada encendido adentro: ni brasas, ni cocinilla, ni vela. Su gas no se huele y mata durmiendo.",
+    "f": [
+     4,
+     5
+    ]
+   },
+   {
+    "t": "Si tienes carpa con piso y cierre, úsala: deja afuera a los ratones del hanta.",
+    "f": [
+     6
+    ]
+   },
+   {
+    "t": "Empieza mucho antes de que oscurezca.",
+    "f": [
+     2
+    ]
+   }
+  ],
+  "pasos": [
+   {
+    "orden": "Elige un lugar plano, seco y algo en alto.",
+    "apoyo": "Lejos de ríos, quebradas secas, ramas muertas y caída de piedras.",
+    "f": [
+     1,
+     2,
+     3
+    ],
+    "foto": "techo-0"
+   },
+   {
+    "orden": "Mira de dónde viene el viento.",
+    "apoyo": "La espalda del techo va hacia allá.",
+    "f": [
+     1,
+     7
+    ],
+    "foto": "techo-1"
+   },
+   {
+    "orden": "Estira una cuerda entre dos árboles, a la altura de la cintura.",
+    "apoyo": "Con 2 a 3 metros entre ellos. Para amarrarla: «Nudos y amarres».",
+    "f": [
+     1,
+     7
+    ],
+    "foto": "techo-2"
+   },
+   {
+    "orden": "Amarra a la cuerda una orilla del plástico.",
+    "apoyo": "Sin ojales: envuelve una piedrita en la esquina y amarra ese bulto.",
+    "f": [
+     1,
+     8
+    ],
+    "foto": "techo-3"
+   },
+   {
+    "orden": "Lleva la otra orilla al suelo, con estacas o piedras.",
+    "apoyo": "Bien estirada, para que el agua corra.",
+    "f": [
+     1,
+     7
+    ],
+    "foto": "techo-4"
+   },
+   {
+    "orden": "Haz adentro una cama gruesa de ramas y hojas secas.",
+    "apoyo": "Por el suelo se va mucho calor.",
+    "f": [
+     1,
+     7
+    ],
+    "foto": "techo-5"
+   }
+  ],
+  "casos": [
+   {
+    "si": "No hay plástico ni lona",
+    "puntos": [
+     {
+      "t": "Apoya un palo largo y firme en un árbol y ponle ramas a los lados. Encima, un metro de hojas secas y más ramas.",
+      "f": [
+       1,
+       9
+      ]
+     },
+     {
+      "t": "Una bolsa de basura grande abriga: córtale un hoyo para la cara cerca del fondo antes de ponértela por la cabeza. Sin hoyo, asfixia.",
+      "f": [
+       10
+      ]
+     }
+    ]
+   },
+   {
+    "si": "Hay truenos",
+    "puntos": [
+     {
+      "t": "El plástico no para un rayo: métete en una casa o un auto cerrado.",
+      "f": [
+       11
+      ]
+     },
+     {
+      "t": "Si no hay, baja de lo alto y agáchate lejos de árboles, postes y rejas.",
+      "f": [
+       11
+      ]
+     }
+    ]
+   }
+  ],
+  "no": [
+   {
+    "t": "No duermas en el suelo pelado ni cerca de leña, basura o cuevas de ratón.",
+    "f": [
+     12
+    ]
+   }
+  ],
+  "sin_esto": [
+   {
+    "t": "Sin árboles: para dos palos y afirma cada uno con dos cuerdas estacadas hacia afuera.",
+    "f": [
+     1,
+     7
+    ]
+   }
+  ],
+  "despues": [
+   {
+    "t": "Si estás perdido, quédate ahí con algo de color a la vista. Sigue con «Que te vean desde lejos».",
+    "f": [
+     13
+    ]
+   },
+   {
+    "t": "Pruébalo con luz: donde sientas frío, agrega cama; donde entre viento, tapa.",
+    "f": [
+     1
+    ]
+   }
+  ],
+  "saber": [],
+  "sinonimos": [
+   "armar un refugio",
+   "refugio de emergencia",
+   "lona",
+   "toldo",
+   "plástico",
+   "vivac",
+   "dormir al aire libre",
+   "dormir afuera",
+   "me pilló la noche en el cerro",
+   "choza",
+   "techo provisorio",
+   "se me voló el techo"
+  ],
+  "fuentes": [
+   {
+    "n": 1,
+    "quien": "Ejército de EE. UU.",
+    "titulo": "FM 21-76, Survival",
+    "url": "https://www.sjsu.edu/people/michelle.hager/docs/fm_21-76_us_army_survival_manual_2006.pdf",
+    "fecha": "06-1992",
+    "donde": "Capítulo 5: elegir el lugar, toldo y choza de ramas"
+   },
+   {
+    "n": 2,
+    "quien": "FAA, aviación civil de EE. UU.",
+    "titulo": "Basic Survival Skills for Aviation",
+    "url": "https://www.faa.gov/pilots/training/airman_education/media/CAMISurvivalManual.pdf",
+    "fecha": "Sin fecha a la vista; el archivo es de 02-2012",
+    "donde": "Guías para el refugio y ropa mojada"
+   },
+   {
+    "n": 3,
+    "quien": "SENAPRED, Chile",
+    "titulo": "Excursión en montaña o zonas cordilleranas",
+    "url": "https://senapred.cl/excursion-en-montana-o-zonas-cordilleranas/",
+    "fecha": "29-12-2026",
+    "donde": "Peligros del terreno"
+   },
+   {
+    "n": 4,
+    "quien": "CDC, salud pública de EE. UU.",
+    "titulo": "Carbon Monoxide Poisoning Deaths Associated with Camping",
+    "url": "https://www.cdc.gov/mmwr/preview/mmwrhtml/mm4832a1.htm",
+    "fecha": "20-08-1999",
+    "donde": "Casos y comentario editorial"
+   },
+   {
+    "n": 5,
+    "quien": "Academia Nacional de Bomberos de Chile",
+    "titulo": "El monóxido de carbono: una amenaza invisible",
+    "url": "https://www.anb.cl/documentos_sitio/90109_Monoxido.pdf",
+    "fecha": "Sin fecha a la vista; el archivo es de 05-2019",
+    "donde": "Características"
+   },
+   {
+    "n": 6,
+    "quien": "Ministerio de Salud de Chile",
+    "titulo": "Chile se cuida del virus hanta",
+    "url": "https://www.minsal.cl/chilesecuidadelvirushanta/",
+    "fecha": "25-09-2026",
+    "donde": "Camping y paseos"
+   },
+   {
+    "n": 7,
+    "quien": "Club de Montaña de Colorado",
+    "titulo": "Emergency Tarp Shelters",
+    "url": "https://www.cmc.org/community/front-range-groups/denver/course-templates/backcountry-incident-management-school/course-materials/emergency-tarp-shelters_120425.pdf",
+    "fecha": "Sin fecha a la vista; el archivo es de 01-2026",
+    "donde": "Las dos formas de armar la lona"
+   },
+   {
+    "n": 8,
+    "quien": "Exped, fabricante suizo de lonas",
+    "titulo": "Tarp Instructions and Maintenance",
+    "url": "https://www.campsaver.com/i/pdf/opplanet-exped-solo-tarp-instruction-pdf.pdf",
+    "fecha": "Sin fecha a la vista; el archivo es de 02-2022",
+    "donde": "Closed on one side"
+   },
+   {
+    "n": 9,
+    "quien": "Curso oficial de cazadores de Utah, EE. UU.",
+    "titulo": "Prepare Shelter",
+    "url": "https://www.bowhunter-ed.com/utah/studyGuide/Prepare-Shelter/301046_7328/",
+    "fecha": "Sin fecha a la vista; abierta el 30-12-2026",
+    "donde": "Página completa"
+   },
+   {
+    "n": 10,
+    "quien": "Gobierno de Canadá, con la Policía Montada y los Scouts",
+    "titulo": "Prepared for the Woods",
+    "url": "https://bac-lac.wayback.archive-it.org/web/20061213105712/http://dsp-psd.pwgsc.gc.ca/Collection/D83-4-2-2001E.pdf",
+    "fecha": "2001",
+    "donde": "Garbage bags"
+   },
+   {
+    "n": 11,
+    "quien": "SENAPRED, Chile",
+    "titulo": "Tormenta eléctrica",
+    "url": "https://senapred.cl/tormentas-electricas/",
+    "fecha": "29-12-2026",
+    "donde": "Qué hacer durante la tormenta"
+   },
+   {
+    "n": 12,
+    "quien": "CDC, salud pública de EE. UU.",
+    "titulo": "Hantavirus Pulmonary Syndrome: Updated Recommendations for Risk Reduction",
+    "url": "https://www.cdc.gov/mmwr/preview/mmwrhtml/rr5109a1.htm",
+    "fecha": "26-07-2002",
+    "donde": "Campers and hikers"
+   },
+   {
+    "n": 13,
+    "quien": "Consejo de Seguridad en Montaña de Nueva Zelandia",
+    "titulo": "Emergency Shelters",
+    "url": "https://www.mountainsafety.org.nz/learn/skills/emergency-shelters",
+    "fecha": "Sin fecha a la vista; abierta el 30-12-2026",
+    "donde": "Visibility for rescuers"
    }
   ]
  },

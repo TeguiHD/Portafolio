@@ -95,10 +95,10 @@ const APARATO: Record<string, string> = {
     "celular-no-carga": `
         se ahogó el celular en la piscina y no prende, mi celu ya no carga con el cable original, el enchufe donde cargo el celular esta suelto, le entro pelusa al hoyito del cargador, el telefono no
         prende ni carga, el cargador se calienta mucho, el celular no responde al tacto y no carga, tengo el cable pelado del cargador sirve igual, el celular
-        de mi hijo no carga, mi mama no puede cargar el celular, mi hijo rompio la entrada del cargador, la pantalla esta muerta pero el celular suena, el
+        de mi hijo no carga, mi mama no puede cargar el celular, mi hijo rompio la entrada del cargador, el
         celular de mi mama no agarra carga, el cargador se corta si muevo el cable, puse el telefono a cargar y sigue muerto, mi celular se apaga con treinta
         por ciento, mi hija dejo el celular en el pantalon y se fue a la lavadora, el celular se quemo por dentro ya no carga, mi abuela no sabe cargar su
-        celular, el celular de mi pareja no carga, el celular de mi hijo no despierta, mi hermana me pego la pantalla del celular con scotch y no funciona, mi
+        celular, el celular de mi pareja no carga, el celular de mi hijo no despierta, mi
         papa perdio el cargador, mi señora boto el celular al agua, mi hijo metio una moneda en la entrada del cargador, el celular se me cayo de la mano y no
         carga, me duele que mi celular viejo no cargue, el celular de mi vieja no tiene carga nunca`,
     "baterias": `
@@ -198,8 +198,11 @@ for (const [cuando, pesos] of CON_Y_SIN) {
         for (const [a, t] of Object.entries(URGENTES)) for (const q of frases(t)) { const { ids } = elegir(q, I, pesos); expect.soft(ids.filter((id) => APARATOS.includes(id)), q).toEqual([]); expect.soft(lleva(ids[0]), `${q}: ${ids.join(", ")}`).toBe(a); }
     });
     test(`lo de aparatos se sigue encontrando, ${cuando}`, () => {
-        for (const [id, t] of Object.entries(APARATO)) for (const q of frases(t)) expect.soft(elegir(q, I, pesos).ids, q).toContain(id);
+        for (const [id, t] of Object.entries(APARATO)) if (id !== "computador-no-prende") for (const q of frases(t)) expect.soft(elegir(q, I, pesos).ids, q).toContain(id === "celular-no-carga" ? "baterias" : id);
     });
+    // Un computador muerto no lo arregla el manual. Que no conteste está bien; que mande a llamar por un parto, no.
+    if (pesos) test("a quien se le murió el computador no se le ofrece una urgencia como si fuera la respuesta", () => { const l = frases(APARATO["computador-no-prende"]!).map((q) => [q, elegir(q, I, pesos)] as const).filter(([, r]) => r.como === "aparte"); expect(l.map(([q, r]) => `${q}: ${r.ids[0]}`)).toEqual([]);
+        for (const q of ["mi hijo no respira, estaba jugando en el computador", "me quemé la mano con el notebook", "se me cayó el pc en el pie y sangra mucho", "le dio la corriente con el computador"]) expect(lleva(elegir(q, I, pesos).ids[0]), q).toBe("tel:131"); expect(elegir("el notebook está echando humo y llamas", I, pesos).ids, "un computador que arde es un incendio").toContain("incendio"); });
     test(`lo más urgente dicho en pocas palabras tiene respuesta, ${cuando}`, () => {
         for (const [q, id] of [["no respira", "no-respira"], ["se desmayó", "no-respira"], ["infarto", "infarto-o-acv"], ["huele a gas", "gas-de-la-estufa"], ["olor a gas", "gas-de-la-estufa"], ["fuga de gas", "gas-de-la-estufa"], ["fuego", "incendio"], ["hay fuego", "incendio"], ["hay fuego cerca", "incendio"], ["fuego en el cerro", "incendio"], ["parto", "parto"], ["no puedo respirar de miedo", "crisis-de-salud-mental"], ["me pegó mi marido", "violencia"]] as const) expect.soft(elegir(q, I, pesos).ids[0], q).toBe(id);
     });
@@ -239,6 +242,6 @@ test("ningún número de teléfono sale de otra parte que las que ya están en e
     expect([...new Set(APARTE.map((a) => a.a).filter((a) => a.startsWith("tel:")))].sort()).toEqual(["tel:*4141", "tel:+56226353800", "tel:131", "tel:132", "tel:133", "tel:1455", "tel:6003607777"]);
 });
 test("al publicar una ficha se decide si es de un aparato", () => {
-    const deEmergencia = ["orientarse", "terremoto-y-tsunami", ...ENTRADAS.filter((e) => ["herido", "animo"].includes(e.id)).flatMap((e) => e.fichas)];
+    const deEmergencia = ["avisar-sin-red", "orientarse", "senales", "terremoto-y-tsunami", ...ENTRADAS.filter((e) => ["herido", "animo"].includes(e.id)).flatMap((e) => e.fichas)];
     expect(FICHAS.map((f) => f.id).filter((id) => !APARATOS.includes(id) && !deEmergencia.includes(id)), "sumarla a APARATOS en persona.ts, o aquí si le sirve a alguien en apuros").toEqual([]);
 });

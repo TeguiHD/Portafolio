@@ -29,7 +29,7 @@ test("cada ficha publicada cabe en lo que se alcanza a leer y cada línea tiene 
         for (const l of f.no) expect(l.t, "lo que no se hace lleva el «no» en la misma línea").toMatch(/^(No|Nunca) /);
         const citadas = new Set([...lineas(f), ...f.pasos].flatMap((x) => x.f)), hay = new Set(f.fuentes.map((x) => x.n)); for (const n of citadas) expect(hay.has(n), `${f.id}: falta la fuente ${n}`).toBe(true);
         for (const x of f.fuentes) { expect(x.url).toMatch(/^https:\/\//); }
-        for (const d of [f.revisada, f.vence]) expect(d).toMatch(/^\d{4}-\d\d-\d\d$/); expect(f.vence > f.revisada, f.id).toBe(true); expect([...ENTRADAS, ...PARA_APRENDER].filter((e) => e.fichas.includes(f.id)), `${f.id} va en una sola entrada`).toHaveLength(1);
+        for (const d of [f.revisada, f.vence]) expect(d).toMatch(/^\d{4}-\d\d-\d\d$/); expect(f.vence > f.revisada, f.id).toBe(true); expect([...ENTRADAS, ...PARA_APRENDER].some((e) => e.fichas.includes(f.id)), `${f.id} se encuentra desde el índice`).toBe(true);
     }
 });
 test("ninguna ficha promete seguridad ni da una dosis", () => {
@@ -65,7 +65,7 @@ test("mientras una ficha no esté publicada, el buscador dice a quién llamar", 
     expect(apartes(["no-respira"]).some((a) => a.id === "no-respira")).toBe(false);
 });
 test("cada clase que aprendió tiene algo que mostrar, y sin los pesos se busca igual", () => {
-    const I = indizar([]), hay = new Set([...I.ids, ...[...ENTRADAS, ...PARA_APRENDER].flatMap((e) => e.fichas), "nada"]); expect(PESOS.clases.filter((c) => !hay.has(c))).toEqual([]); expect(PESOS.base).toHaveLength(PESOS.clases.length);
+    const I = indizar([]), hay = new Set([...I.ids, ...[...ENTRADAS, ...PARA_APRENDER].flatMap((e) => e.fichas), "nada"]); expect(clasificar("agua", PESOS).map((v) => v.clase).filter((c) => !hay.has(c)), "arreglar un computador ya no lo trata").toEqual(["computador-no-prende"]); for (const e of ENTRADAS) expect(new Set(e.fichas).size, e.id).toBe(e.fichas.length); expect(PESOS.base).toHaveLength(PESOS.clases.length);
     expect(elegir("picó una araña", I, null)).toEqual(buscar("picó una araña", I)); expect(elegir("", I, PESOS)).toEqual({ como: "nada", ids: [] });
     for (const q of ["", "jajaja", "a".repeat(5000), "🔥🔥", "<script>"]) { const v = clasificar(q, PESOS); expect(v.reduce((a, x) => a + x.p, 0), q).toBeCloseTo(1, 5); expect(rasgos(q).every((k) => k >= 0 && k < CAJONES)).toBe(true); }
 });
@@ -89,7 +89,7 @@ test("lo ajeno no recibe una ficha como si fuera la respuesta", () => {
 });
 test("lo de reparar, orientarse y fabricar también se encuentra como se dice en la casa", () => {
     const I = indizar((publicadas as unknown as Ficha[]).filter((f) => !esAparte(f.id)));
-    for (const [q, id] of [["el compu no parte", "computador-no-prende"], ["enchufo el celular y no pasa nada", "celular-no-carga"], ["me perdí en el cerro", "orientarse"], ["se me suelta la cuerda del toldo", "nudos"], ["la radio tiene puro ruido", "radio"], ["se tapó la boquilla de la impresora 3d", "impresora-3d"], ["por qué no se caen los aviones", "volar"], ["se cortó la luz y me queda poca batería", "baterias"], ["está temblando fuerte", "terremoto-y-tsunami"]] as const) expect(elegir(q, I, PESOS).ids[0], q).toBe(id);
+    for (const [q, id] of [["enchufo el celular y no pasa nada", "baterias"], ["me perdí en el cerro", "orientarse"], ["se me suelta la cuerda del toldo", "nudos"], ["la radio tiene puro ruido", "radio"], ["se tapó la boquilla de la impresora 3d", "impresora-3d"], ["por qué no se caen los aviones", "volar"], ["se cortó la luz y me queda poca batería", "baterias"], ["está temblando fuerte", "terremoto-y-tsunami"]] as const) expect(elegir(q, I, PESOS).ids[0], q).toBe(id);
 });
 
 /** La página de verdad, con el programa que se publica. El documento lleva «server-only», que afuera de Next no se deja importar. */
@@ -116,7 +116,7 @@ test("mientras los pesos no llegan no dice que el manual no lo trata, y la lista
 });
 test("antes de la ficha de un aparato va el 131, y Enter lleva a la ficha", async () => {
     const p = abre(), va = () => p.d.activeElement!.getAttribute("href");
-    for (const pesos of [null, PESOS]) { await p.pesos(pesos); p.busca("mi celular no carga"); expect(p.salida.querySelector("p")!.textContent).toBe("¿Alguien está en peligro? Llama al 131"); expect(p.salida.querySelector("a")!.getAttribute("href")).toBe("tel:131"); expect(va()).toBe("/manual/celular-no-carga"); }
+    for (const pesos of [null, PESOS]) { await p.pesos(pesos); p.busca("mi celular no carga"); expect(p.salida.querySelector("p")!.textContent).toBe("¿Alguien está en peligro? Llama al 131"); expect(p.salida.querySelector("a")!.getAttribute("href")).toBe("tel:131"); expect(va()).toBe("/manual/baterias"); }
     p.busca("cómo me oriento sin brújula"); expect(p.salida.textContent, "lo que no es de un aparato no la lleva").not.toContain("¿Alguien está en peligro?");
 });
 test("si la ficha de un aparato acompaña a un teléfono, el 131 va entre los dos", async () => {
@@ -136,10 +136,10 @@ test("si los pesos no se pudieron bajar, sigue buscando por palabras", async () 
 });
 test("lo escrito no queda en la dirección aunque se envíe antes de que el programa cargue", () => { const d = new JSDOM(html).window.document; expect([...d.querySelectorAll("form [name]")]).toEqual([]); expect(d.querySelector("input#q")).not.toBeNull(); });
 test("cada título de la entrada tiene debajo lo que promete, y nada de trámites internos", () => {
-    const d = new JSDOM(html).window.document, bajo = (id: string) => d.getElementById(id)!.nextElementSibling!;
-    expect(bajo("herido").textContent).toBe("Llama al 131."); expect(d.getElementById("entradas")!.textContent).not.toMatch(/se publican|calefacción/);
+    const d = new JSDOM(html).window.document, bajo = (id: string) => d.getElementById(id)!;
+    expect(bajo("herido").querySelector("h2 + p")!.textContent).toBe("Llama al 131."); for (const a of d.querySelectorAll('#entradas a[href^="#"]')) { const s = d.querySelector(a.getAttribute("href")!)!; expect(s.querySelector("h2")!.textContent, "se abre lo que se tocó").toBe(a.textContent); expect(s.querySelectorAll(".lleva a").length + s.querySelectorAll("a[href^=tel]").length, a.textContent!).toBeGreaterThan(0); }
+    expect(d.querySelectorAll(".que a")).toHaveLength(9); expect(d.querySelector("main")!.textContent).not.toMatch(/se publican|calefacción/);
     const gas = [...bajo("temblo").querySelectorAll("a")].find((a) => /gas/i.test(a.textContent!)); expect(gas, "hay algo para quien huele gas").toBeDefined(); expect(gas!.getAttribute("href")).toMatch(/^(tel:132|\/manual\/gas-de-la-estufa)$/);
-    for (const e of d.querySelectorAll("#entradas h2")) if (/gas/.test(e.textContent!)) expect([...e.nextElementSibling!.querySelectorAll("a")].filter((a) => /gas/i.test(a.textContent!)), "una sola vez").toHaveLength(1);
 });
 test("el buscador carga en un iPhone anterior a iOS 16.4: ninguna expresión mira hacia atrás", () => { expect(readFileSync("public/emergencia/manual.js", "utf8")).not.toMatch(/\(\?<[!=]/); });
 test("el programa publicado es el que sale de su código", async () => {

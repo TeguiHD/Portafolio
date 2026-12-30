@@ -25,12 +25,15 @@ const vacias = new Set(VACIAS), corta = (p: string) => CHOCA[p] ?? (/\d/.test(p)
 export const palabras = (t: string) => (llana(t).match(/\*?\d{3,4}|[a-zñ]{2,}/g) ?? []).filter((p) => !vacias.has(p)).map(corta).filter((p) => p.length > 1);
 
 /** `solo`: nada más que esas fichas, sin teléfonos ni páginas. Es el índice de lo que se lee con tiempo. */
-export function indizar(fichas: readonly Ficha[], solo = false): Indice {
+type Leible = Ficha | { id: string; titulo: string; /** Lo que se muestra bajo el título. */ primero: string };
+const entera = (f: Leible) => ("pasos" in f ? f : { ...f, sinonimos: [], urgencia: [], casos: [], pasos: [{ orden: f.primero }] });
+export function indizar(lista: readonly Leible[], solo = false): Indice {
+    const fichas = lista.map(entera);
     const otros = solo ? [] : apartes(fichas.map((f) => f.id));
     const dichos: [number, string[]][] = [], texto: Record<string, number[]> = {}, ya = new Set<string>(), en: Record<string, Set<number>> = {}, n = fichas.length + otros.filter((a) => a.dice).length;
     const dicho = (i: number, frase: string) => { const l = [...new Set(palabras(frase))], k = `${i} ${[...l].sort().join(" ")}`; if (!l.length || ya.has(k)) return; ya.add(k); dichos.push([i, l]); for (const p of l) (en[p] ??= new Set()).add(i); };
     fichas.forEach((f, i) => {
-        for (const d of [f.titulo, ...f.titulo.split(/, | [oy] /), ...f.sinonimos, ...(DECIRES[f.id] ?? "").split(", ")]) dicho(i, d);
+        for (const d of [f.titulo, ...f.titulo.split(/, | [oy] |: /), ...f.sinonimos, ...(DECIRES[f.id] ?? "").split(", ")]) dicho(i, d);
         for (const p of new Set([...f.urgencia, ...f.casos.flatMap((c) => [{ t: c.si }, ...c.puntos])].map((x) => x.t).concat(f.pasos.map((x) => x.orden)).flatMap(palabras))) (texto[p] ??= []).push(i);
     });
     otros.forEach((a, i) => { for (const d of a.dice ? [a.t, ...a.dice.split(", ")] : []) dicho(fichas.length + i, d); });

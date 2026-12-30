@@ -2,7 +2,7 @@ import { RUTA_SW } from "@/lib/sw";
 import { conCalma, paraLeer, type Indice } from "../buscar";
 import { elegir, type Pesos } from "../clasificar";
 import type { Aparte } from "../decires";
-import { APARATOS } from "../persona";
+import { APARATOS, embarazada } from "../persona";
 
 /** Lo que el manual hace además de leerse: buscar, quedar guardado en el equipo y avisar cuando una ficha venció. Todo pasa en el teléfono. */
 const $ = <T extends HTMLElement>(id: string) => document.getElementById(id) as T | null, CACHE = "emergencia", SELLO = "/manual?sello";
@@ -14,7 +14,9 @@ $("imprimir")?.addEventListener("click", () => print());
 const abre = () => { const d = location.hash && document.getElementById(decodeURIComponent(location.hash.slice(1))); if (d instanceof HTMLDetailsElement) d.open = true; };
 addEventListener("hashchange", abre); abre();
 
-const texto = $("indice")?.textContent, indice = texto ? (JSON.parse(texto) as Indice & { rutas: string[]; pesos: string; tiempo: Indice; aparte: (Omit<Aparte, "dice"> & { lee?: [string, string][] })[] }) : null;
+/** Si ya hay a quién llamar o adónde ir, una ley sale solo cuando se trata de eso: a quien no da más por sus deudas no se le ofrecen los intereses. */
+const CON_LEY = ["delito", "arma-encontrada"];
+const texto = $("indice")?.textContent, indice = texto ? (JSON.parse(texto) as Indice & { rutas: string[]; pesos: string; tiempo: Indice & { salud: string[]; leyes: string[] }; embarazo: [string, string][]; aparte: (Omit<Aparte, "dice"> & { lee?: [string, string][] })[] }) : null;
 const q = $<HTMLInputElement>("q"), salida = $("salida"), entradas = $("entradas");
 if (indice && q && salida && entradas) {
     const nodo = <K extends keyof HTMLElementTagNameMap>(t: K, contenido: (Node | string)[] = [], a: Partial<HTMLElementTagNameMap[K]> = {}) => { const n = Object.assign(document.createElement(t), a); n.append(...contenido); return n; };
@@ -25,19 +27,19 @@ if (indice && q && salida && entradas) {
     const muestra = () => {
         const t = q.value.trim(); entradas.hidden = t.length > 1 && !!pesos; if (t.length < 2) { salida.replaceChildren(); return; }
         const { como, ids } = elegir(t, indice, pesos), dice = (x: string) => nodo("p", [x]);
-        const llama = como === "aparte" && !!indice.aparte.find((x) => x.id === ids[0])?.a.startsWith("tel:"), lee = llama || como === "ficha" ? [] : paraLeer(t, indice.tiempo);
+        const llama = como === "aparte" && !!indice.aparte.find((x) => x.id === ids[0])?.a.startsWith("tel:"), lee = como === "ficha" ? [] : paraLeer(t, indice.tiempo).filter((id) => (indice.tiempo.leyes.includes(id) ? como !== "aparte" || CON_LEY.includes(ids[0]!) : !llama || indice.tiempo.salud.includes(id)));
         const fila = (id: string) => {
             const i = indice.ids.indexOf(id), a = indice.aparte.find((x) => x.id === id), numero = a?.a.startsWith("tel:") ? `: ${a.a.slice(4).replace("+56226353800", "+56 2 2635 3800").replace("6003607777", "600 360 7777")}` : "";
             return nodo("li", [nodo("a", [nodo("b", [indice.titulos[i]!]), nodo("span", [a ? a.quien + numero : indice.primeros[i]!])], { href: a ? a.a : `/manual/${id}` })]);
         };
         const lista = (l: string[]) => nodo("ul", l.map(fila), { className: "lleva" });
-        const aprender = lee.length ? [dice("Para aprender con tiempo:"), nodo("ul", lee.map((id) => { const i = indice.tiempo.ids.indexOf(id); return nodo("li", [nodo("a", [nodo("b", [indice.tiempo.titulos[i]!]), nodo("span", [indice.tiempo.primeros[i]!])], { href: `/manual/${id}` })]); }), { className: "lleva" })] : [];
+        const aprender = lee.length ? [dice("Para leer con tiempo:"), nodo("ul", lee.map((id) => { const i = indice.tiempo.ids.indexOf(id); return nodo("li", [nodo("a", [nodo("b", [indice.tiempo.titulos[i]!]), nodo("span", [indice.tiempo.primeros[i]!])], { href: `/manual/${id}` })]); }), { className: "lleva" })] : [];
         // Nunca «esta es la respuesta»: en los exámenes, seis de cada sesenta búsquedas ajenas al manual también llegaban a una ficha con toda seguridad.
         const ayuda = ids.some((x) => APARATOS.includes(x)) && !ids.some((x) => indice.aparte.find((a) => a.id === x)?.a === "tel:131") ? [nodo("p", ["¿Alguien está en peligro? ", nodo("a", ["Llama al 131"], { href: "tel:131" })])] : [];
-        if (como === "cerca" && aprender.length && conCalma(t)) salida.replaceChildren(...ayuda, ...aprender, dice("También se parece:"), lista(ids), dice("Si es urgente, llama."));
+        if (como === "cerca" && aprender.length && (conCalma(t) || lee.some((id) => indice.tiempo.salud.includes(id)))) salida.replaceChildren(...ayuda, ...aprender, dice("También se parece:"), lista(ids), dice("Si es urgente, llama."));
         else if (como === "ficha" || como === "cerca") salida.replaceChildren(...ayuda, dice("Lo más cercano:"), lista(ids), dice("Si es urgente, llama."), ...aprender);
         else if (como === "aparte") {
-            const guias = indice.aparte.find((x) => x.id === ids[0])?.lee ?? [];
+            const suyas = indice.aparte.find((x) => x.id === ids[0])?.lee ?? [], guias = embarazada(t) ? [...indice.embarazo, ...suyas.filter(([id]) => !indice.embarazo.some(([x]) => x === id))] : suyas;
             salida.replaceChildren(...(llama ? [dice("Llama:")] : []), lista(ids.slice(0, 1)), ...(ids.length > 1 ? ayuda : []), ...(guias.length ? [dice("Lo que dicen las guías oficiales:"), nodo("ul", guias.map(([id, t]) => nodo("li", [nodo("a", [nodo("b", [t])], { href: `/manual/${id}` })])), { className: "lleva" })] : []), ...(ids.length > 1 ? [dice("También puede servir:"), lista(ids.slice(1))] : []), ...aprender);
         } else if (aprender.length) salida.replaceChildren(...aprender, dice("Si es urgente, llama."));
         else salida.replaceChildren(dice(pesos ? "El manual no trata eso. Si es urgente, llama." : "Si es urgente, llama."));
@@ -63,6 +65,9 @@ async function guarda(rutas: readonly string[], huella: string): Promise<boolean
         for (const p of programas) if (!(await c.match(p))) await c.add(p);
         await c.put(ruta, r);
     }
+    // Los dibujos van después y de a uno: si uno no baja, el texto dice lo mismo.
+    const dibujos = new Set<string>(); for (const ruta of rutas) for (const x of (await (await c.match(ruta, { ignoreVary: true }))?.text())?.match(/\/emergencia\/escenas\/[\w-]+\.webp\?v=\w+/g) ?? []) dibujos.add(x);
+    for (const x of dibujos) if (!(await c.match(x))) await c.add(new Request(x, { priority: "low" })).catch(() => undefined);
     if (indice && !(await c.match(indice.pesos))) { await c.add(indice.pesos); for (const k of await c.keys()) if (new URL(k.url).pathname === indice.pesos.split("?")[0] && !k.url.endsWith(indice.pesos)) await c.delete(k); }
     // Una ficha retirada se retira también de aquí. El sello va al final: si algo falló antes, la próxima vez se completa.
     if (!al_dia) { for (const k of await c.keys()) { const u = new URL(k.url); if (/^\/manual(\/|$)/.test(u.pathname) && !u.search && !rutas.includes(u.pathname)) await c.delete(k); } await c.put(SELLO, new Response(huella)); }
