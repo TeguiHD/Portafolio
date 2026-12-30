@@ -11,7 +11,7 @@ test.describe("Sobre mí, legales y errores con el lenguaje del sitio", () => {
     });
 
     // Cada cambio de lo que dicen mueve la fecha; el índice crece solo si se agrega una sección.
-    for (const [ruta, titulo, secciones, fecha] of [["/privacidad", "Privacidad", 12, "30 de diciembre de 2026"], ["/terminos", "Términos de uso", 6, "30 de diciembre de 2026"]] as const) {
+    for (const [ruta, titulo, secciones, fecha] of [["/privacidad", "Privacidad", 12, "30 de diciembre de 2026"], ["/terminos", "Términos de uso", 7, "30 de diciembre de 2026"]] as const) {
         test(`${ruta}: fecha fija, índice de secciones y el correo de contacto`, async ({ page }) => {
             await page.goto(ruta);
             await expect(page.locator("h1")).toContainText(titulo);
