@@ -3,9 +3,11 @@ import { expect, test } from "@playwright/test";
 import { PDFDocument, type PDFFont, PDFName, PDFOperator, type PDFPage, PDFString, StandardFonts, degrees, rgb } from "@cantoo/pdf-lib";
 import JSZip from "jszip";
 import { exifDeEjemplo } from "../../src/lib/tools/foto-ejemplo";
+import { sinFichaAntigua } from "../../src/lib/tools/metadatos-archivo/antiguo";
 import { leerMedio, limpiarMedio, queMedio, soloSonido } from "../../src/lib/tools/metadatos-archivo/medios";
 import { trabajarOficina } from "../../src/lib/tools/metadatos-archivo/oficina";
 import { trabajarPdf } from "../../src/lib/tools/metadatos-archivo/pdf";
+import { sinFichaJpeg2000, sinNombreDePantalla } from "../../src/lib/tools/metadatos-archivo/perfil";
 import { tachadosQueNoTapan } from "../../src/lib/tools/metadatos-archivo/tachados";
 import type { Lectura } from "../../src/lib/tools/metadatos-archivo/tipos";
 
@@ -278,4 +280,63 @@ test("se avisa lo que no se ve: cuadro oculto, celda en blanco por su formato, c
 test("un video pierde las cajas que agrega el fabricante, sueltas o pegadas al final, y conserva el sonido", async () => {
     const sefd = caja("sefd", "SEFH", "Ana Ejemplo", "SEFT");
     for (const [como, cola] of [["en una caja", sefd], ["pegado sin caja", junta("SEFH Ana Ejemplo SEFT")]] as const) { const b = await bytes(await limpiarMedio(blob(junta(mp4(), cola)), "mp4")); expect(b.includes("Ana Ejemplo"), como).toBe(false); expect(b.includes(SONIDO), como).toBe(true); }
+});
+
+/** Un perfil de color con el nombre dado y la curva del rojo. */
+const icc = (nombre: string) => {
+    const desc = junta("desc", [0, 0, 0, 0], de32(nombre.length + 1), nombre, [0], Buffer.alloc(78)), curva = junta("curv", [0, 0, 0, 0], de32(1), [2, 0x33, 0, 0]), equipo = junta("text", [0, 0, 0, 0], "Serie 998877", [0, 0, 0, 0]), partes: [string, Buffer][] = [["desc", desc], ["rTRC", curva], ["mmod", equipo]];
+    let en = 132 + partes.length * 12; const tabla: Buffer[] = []; for (const [q, d] of partes) { tabla.push(junta(q, de32(en), de32(d.length))); en += d.length; }
+    const cabeza = Buffer.alloc(128); cabeza.writeUInt32BE(en, 0); cabeza.write("mntr", 12); cabeza.write("RGB XYZ ", 16); cabeza.writeUInt16BE(2025, 24); cabeza.write("acsp", 36); cabeza.fill(7, 84, 100); return junta(cabeza, de32(partes.length), ...tabla, ...partes.map((x) => x[1]));
+};
+test("el perfil de color pierde el nombre de la pantalla y conserva los colores; uno de fábrica no se toca", () => {
+    const visto: string[] = [], b = new Uint8Array(icc("Notebook de Ana")), l = Buffer.from(sinNombreDePantalla(b, (t) => visto.push(t))!); expect(visto).toEqual(["Notebook de Ana"]);
+    for (const q of ["Ana", "998877", "mmod"]) expect(l.toString("latin1")).not.toContain(q); expect(l.length).toBe(b.length); expect(l.readUInt32BE(128)).toBe(2); expect(l.includes(junta("curv", [0, 0, 0, 0], de32(1), [2, 0x33]))).toBe(true); expect(l.subarray(84, 100).every((x) => x === 0)).toBe(true); expect(l.readUInt16BE(24)).toBe(2000);
+    expect(sinNombreDePantalla(new Uint8Array(icc("sRGB IEC61966-2.1")), () => undefined)).toBeNull(); expect(sinNombreDePantalla(new Uint8Array(l), () => undefined)).toBeNull(); expect(sinNombreDePantalla(b.subarray(0, 170), () => undefined)).toBeNull();
+    const j = new Uint8Array(junta(caja("jP  ", [13, 10, 0x87, 10]), caja("ftyp", "jp2 "), caja("xml ", "<x>Ana</x>"), caja("jp2c", SONIDO))), r = Buffer.from(sinFichaJpeg2000(j, () => undefined)!).toString("latin1"); expect(r).not.toContain("Ana"); expect(r).toContain(SONIDO); expect(sinFichaJpeg2000(new Uint8Array(junta(caja("jP  ", [13, 10, 0x87, 10]), caja("jp2c", SONIDO, SONIDO))), () => undefined)).toBeNull();
+});
+
+test("un documento antiguo metido dentro de otro queda sin autor ni empresa, y mide lo mismo", () => {
+    // Un disco en miniatura: cabecera, tabla de sectores, carpeta y una ficha de ocho sectores.
+    const S = 512, nombre = "\x05SummaryInformation", ficha = Buffer.alloc(4096), textos: [number, string][] = [[4, "Ana Ejemplo"], [8, "Luis Ejemplo"]]; ficha.writeUInt16LE(0xfffe, 0); ficha.writeUInt32LE(1, 24); ficha.writeUInt32LE(48, 44); ficha.writeUInt32LE(textos.length, 52);
+    textos.forEach(([id, t], i) => { const p = 40 + i * 40; ficha.writeUInt32LE(id, 56 + i * 8); ficha.writeUInt32LE(p, 60 + i * 8); ficha.writeUInt32LE(0x1e, 48 + p); ficha.writeUInt32LE(t.length + 1, 52 + p); ficha.write(t, 56 + p, "latin1"); });
+    const cabeza = Buffer.alloc(S); junta([0xd0, 0xcf, 0x11, 0xe0, 0xa1, 0xb1, 0x1a, 0xe1]).copy(cabeza); cabeza.writeUInt16LE(9, 30); cabeza.writeUInt16LE(6, 32); cabeza.writeUInt32LE(1, 44); cabeza.writeUInt32LE(1, 48); cabeza.writeUInt32LE(4096, 56); cabeza.writeUInt32LE(0xfffffffe, 60); cabeza.writeUInt32LE(0xfffffffe, 68); cabeza.fill(0xff, 76); cabeza.writeUInt32LE(0, 76);
+    const fat = Buffer.alloc(S, 0xff); fat.writeUInt32LE(0xfffffffd, 0); fat.writeUInt32LE(0xfffffffe, 4); for (let i = 2; i < 10; i++) fat.writeUInt32LE(i === 9 ? 0xfffffffe : i + 1, i * 4);
+    const carpeta = Buffer.alloc(S), pone = (i: number, t: string, tipo: number, en: number, largo: number) => { carpeta.write(t, i * 128, "utf16le"); carpeta.writeUInt16LE(t.length * 2 + 2, i * 128 + 64); carpeta[i * 128 + 66] = tipo; carpeta.writeUInt32LE(en, i * 128 + 116); carpeta.writeUInt32LE(largo, i * 128 + 120); }; pone(0, "Root Entry", 5, 0xfffffffe, 0); pone(1, nombre, 2, 2, 4096);
+    const b = new Uint8Array(junta(cabeza, fat, carpeta, ficha)), visto: string[] = [], l = sinFichaAntigua(b, (n, v) => visto.push(`${n}: ${v}`))!; expect(visto).toEqual(["Autor: Ana Ejemplo", "Última persona que lo guardó: Luis Ejemplo"]);
+    expect(l.length).toBe(b.length); expect(Buffer.from(l).toString("latin1")).not.toContain("Ejemplo"); expect(sinFichaAntigua(l, () => undefined)).toBeNull(); expect(sinFichaAntigua(new Uint8Array(junta(SONIDO)), () => undefined)).toBeNull();
+    for (let i = 0; i < 300; i++) { const roto = b.slice(0, 600 + ((i * 97) % (b.length - 600))); roto[(i * 31) % roto.length]! ^= 0xff; sinFichaAntigua(roto, () => undefined); }
+});
+
+test("un MKV pierde lo escrito en la cabecera de sus subtítulos y de su sonido, y mide lo mismo", async () => {
+    const pista = (n: number, codec: string, propio: Buffer, ...mas: Buffer[]) => ebml([0xAE], junta([0xD7, 0x81, n], ebml([0x86], junta(codec)), ebml([0x63, 0xA2], propio), ...mas)), nota = (marca: string, t: string) => junta(le32(marca.length), marca, le32(1), le32(t.length), t);
+    const guion = "[Script Info]\r\n; Hecho por Ana\r\nOriginal Script: Ana Ejemplo\r\nPlayResX: 640\r\n\r\n[Aegisub Project Garbage]\r\nVideo File: /home/ana/boda.mp4\r\n\r\n[V4+ Styles]\r\nStyle: Default,Arial,20\r\n", v1 = junta([1], "vorbis", Buffer.alloc(23, 3)), v2 = junta([3], "vorbis", nota("Xiph", "ARTIST=Ana Ejemplo"), [1]), v3 = junta([5], "vorbis", "libro de codigos");
+    const f = nota("ref", "DESCRIPTION=Microfono de Ana"), flac = junta("fLaC", [0, 0, 0, 34], Buffer.alloc(34, 5), [0x84, 0, 0, f.length], f), b = junta(ebml([0x1A, 0x45, 0xDF, 0xA3], junta([0x42, 0x82, 0x84], "webm")), ebml([0x18, 0x53, 0x80, 0x67], junta(ebml([0x16, 0x54, 0xAE, 0x6B], junta(pista(1, "S_TEXT/ASS", junta(guion)), pista(2, "A_VORBIS", junta([2, v1.length, v2.length], v1, v2, v3)), pista(3, "A_FLAC", flac, junta([0xB9, 0x81, 0])))), ebml([0x1F, 0x43, 0xB6, 0x75], junta(SONIDO)))));
+    const leido = await leerMedio(blob(b), "mkv"); expect(dice(leido)).toMatchObject({ "Subtítulos, Original Script": "Ana Ejemplo", "Carpeta o archivo de tu equipo": "/home/ana/boda.mp4" }); expect(leido.avisos.join(" ")).toMatch(/subtítulos en una pista aparte.*pista de sonido apagada/);
+    const l = await bytes(await limpiarMedio(blob(b), "mkv")), t = l.toString("latin1"); expect(l.length).toBe(b.length); expect(t).not.toMatch(/Ana|\/home/); for (const q of ["PlayResX: 640", "Style: Default,Arial,20", "libro de codigos", SONIDO]) expect(t).toContain(q); expect((await leerMedio(blob(l), "mkv")).datos).toEqual([]);
+});
+
+test("un MP4 dice que tiene subtítulos, una pista de sonido apagada y un comienzo recortado", async () => {
+    const pista = (quien: string, formato: string, en: number, largo: number, encendida: boolean, desde: number) => caja("trak", caja("tkhd", [0, 0, 0, encendida ? 3 : 2], Buffer.alloc(8), de32(en), Buffer.alloc(68)), caja("edts", caja("elst", de32(0), de32(1), de32(2000), de32(desde), de32(65536))), caja("mdia", caja("mdhd", de32(0), Buffer.alloc(8), de32(1000), de32(2000 + desde), de32(0)), caja("hdlr", Buffer.alloc(8), quien, Buffer.alloc(13)), caja("minf", caja("stbl",
+        caja("stsd", de32(0), de32(1), caja(formato, Buffer.alloc(12), [0xFF, 0xFF, 0xFF, 0xFF], Buffer.alloc(28))), caja("stsc", de32(0), de32(1), de32(1), de32(1), de32(1)), caja("stsz", de32(0), de32(0), de32(1), de32(largo)), caja("stco", de32(0), de32(1), de32(en))))));
+    const letras = junta([0, 11], "Hola a Ana."), datos = caja("mdat", SONIDO, letras), cabeza = caja("ftyp", "isom", [0, 0, 2, 0], "isommp42"), en = cabeza.length + 8;
+    const b = junta(cabeza, datos, caja("moov", caja("mvhd", de32(0), Buffer.alloc(8), de32(1000), de32(2000), Buffer.alloc(80)), pista("soun", "mp4a", en, SONIDO.length, false, 0), pista("vide", "mp4v", en, SONIDO.length, true, 900), pista("text", "text", en + SONIDO.length, letras.length, true, 0)));
+    expect((await leerMedio(blob(b), "mp4")).avisos.join(" ")).toMatch(/recortado.*/); const a = (await leerMedio(blob(b), "mp4")).avisos.join(" "); expect(a).toContain("subtítulos en una pista aparte"); expect(a).toContain("pista de sonido apagada");
+    // La posición de las letras no es un dato de nadie: se queda.
+    const l = await bytes(await limpiarMedio(blob(b), "mp4")), k = l.lastIndexOf("text"); expect(l.subarray(k + 16, k + 20).equals(Buffer.alloc(4, 0xFF))).toBe(true);
+});
+
+test("OpenDocument: avisa el texto oculto solo si está en uso, lo que quedó fuera de la lámina y la planilla de adentro", async () => {
+    const odf = (que: string, cuerpo: string, mas: Record<string, string> = {}) => paquete({ mimetype: `application/vnd.oasis.opendocument.${que}`, "content.xml": `<office:document-content><office:automatic-styles><style:style style:name="V" style:family="text"/><style:style style:name="T1" style:family="text"><style:text-properties text:display="none"/></style:style></office:automatic-styles><office:body>${cuerpo}</office:body></office:document-content>`, "styles.xml": '<office:document-styles><style:page-layout-properties fo:page-width="28cm" fo:page-height="15.75cm"/></office:document-styles>', "META-INF/manifest.xml": "<manifest:manifest/>", ...mas }), abierto = async (b: Uint8Array) => { const r = await trabajarOficina(b, "", true); return { avisos: r.lectura.avisos.join(" "), datos: dice(r.lectura), texto: await (await abre(r.limpia!)).lee("content.xml") }; };
+    expect((await abierto(await odf("text", '<office:text><text:p text:style-name="V">Hola</text:p></office:text>'))).avisos).toBe(""); expect((await abierto(await odf("text", '<office:text><text:p><text:span text:style-name="T1">secreto</text:span></text:p></office:text>'))).avisos).toContain("texto oculto");
+    const marco = (x: number) => `<draw:frame svg:x="${x}cm" svg:y="2cm" svg:width="12cm" svg:height="3cm"/>`; expect((await abierto(await odf("presentation", `<office:presentation><draw:page>${marco(1)}${marco(-15)}</draw:page></office:presentation>`))).avisos).toContain("1 objeto fuera del borde"); expect((await abierto(await odf("presentation", `<office:presentation><draw:page>${marco(-2)}</draw:page></office:presentation>`))).avisos).toBe("");
+    expect((await abierto(await odf("text", "<office:text/>", { "Object 1/content.xml": "<office:spreadsheet/>" }))).avisos).toContain("otro documento incrustado"); expect((await abierto(await odf("text", "<office:text/>", { "Object 1/content.xml": "<office:chart/>" }))).avisos).toBe("");
+    // Sin fecha, LibreOffice vuelve a mostrar lo que se había borrado.
+    const c = await abierto(await odf("text", "<office:text><text:tracked-changes><text:changed-region><text:deletion><office:change-info><dc:creator>Ana</dc:creator><dc:date>2026-02-24T06:47:12</dc:date></office:change-info></text:deletion></text:changed-region></text:tracked-changes></office:text>")); expect(c.texto).toContain("<dc:creator>Autor</dc:creator><dc:date>2000-01-01T00:00:00</dc:date>");
+    const e = await abierto(await odf("spreadsheet", '<office:spreadsheet><table:scenario table:comment="Creado por Ana, el 3 de marzo"/></office:spreadsheet>')); expect(e.datos["Comentario de un escenario"]).toContain("Ana"); expect(e.texto).not.toContain("Ana");
+});
+
+test("PDF: para quién es una capa no pasa a la copia, y se dice si trae el documento editable", async () => {
+    const b = await pdf((d) => { d.catalog.set(PDFName.of("OCProperties"), d.context.obj({ OCGs: [d.context.register(d.context.obj({ Type: "OCG", Name: PDFString.of("Planos"), Usage: { User: { Type: "Ind", Name: PDFString.of("Ana Ejemplo") } } }))], D: {} })); }), { lectura, limpia } = await trabajarPdf(b, true);
+    expect(dice(lectura)["Para quién es una capa"]).toBe("Ana Ejemplo"); expect((await bytes(limpia!)).toString("latin1")).not.toContain("Ana Ejemplo");
+    const con = Buffer.from(b).toString("latin1").replace(/\/Root /, "/AdditionalStreams [/application#2Fvnd.oasis.opendocument.text 5 0 R] /Root "); expect((await trabajarPdf(new Uint8Array(Buffer.from(con, "latin1")), false)).lectura.avisos.join(" ")).toContain("documento editable");
 });

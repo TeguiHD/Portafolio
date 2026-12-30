@@ -4,6 +4,8 @@
  */
 import { decodePDFRawStream, PDFArray, PDFDict, PDFDocument, PDFHexString, PDFName, PDFRawStream, PDFRef, PDFStream, PDFString, type PDFObject } from "@cantoo/pdf-lib";
 import { leerFoto, limpiarFoto } from "../metadatos-foto";
+import { sinFichaAntigua } from "./antiguo";
+import { sinFichaJpeg2000, sinNombreDePantalla } from "./perfil";
 import { soloNombre } from "./restos";
 import { NoSePuede, VACIA, type Dato, type Lectura } from "./tipos";
 
@@ -34,7 +36,7 @@ async function adjunto(o: PDFRawStream, pone: (b: Uint8Array) => void, l: Lectur
         if (b[0] === 0x25 && b[1] === 0x50) d = await trabajarPdf(b, true, hondo + 1);
         else if (b[0] === 0x50 && b[1] === 0x4b) { const m = await import("./oficina"); if (await m.abrirOficina(b)) d = await m.trabajarOficina(b, "", true, hondo + 1); }
         else if ((b[0] === 0xff && b[1] === 0xd8) || (b[0] === 0x89 && b[1] === 0x50)) { const buf = b.slice().buffer, x = leerFoto(buf); d = { lectura: { datos: x.datos, lugar: x.gps ? { lat: x.gps.latitude, lon: x.gps.longitude } : null, avisos: [] }, limpia: x.datos.length || x.gps || x.ia || x.credenciales ? new Blob([limpiarFoto(buf).limpia]) : null }; }
-        else { avisa(l, "Trae un adjunto que no se revisó por dentro."); return; }
+        else { avisa(l, "Trae un adjunto que no se revisó por dentro."); const q = sinFichaAntigua(b, (k, v, g) => pon(l, `${k}, en un adjunto`, v, g)); if (q) pone(q); return; }
         if (!d) { avisa(l, "Trae un adjunto que no se revisó por dentro."); return; }
         for (const x of d.lectura.datos) pon(l, `${x.nombre}, en un adjunto`, x.valor, x.grupo); l.lugar ??= d.lectura.lugar; if (d.limpia && (d.lectura.datos.length || d.lectura.lugar)) pone(new Uint8Array(await d.limpia.arrayBuffer()));
     } catch { avisa(l, "Trae un adjunto que no se pudo revisar por dentro."); }
@@ -49,6 +51,9 @@ export async function trabajarPdf(b: Uint8Array, limpiar: boolean, hondo = 0): P
     const info = ver(c.trailerInfo.Info); if (info instanceof PDFDict) for (const [k, v] of info.entries()) { const nombre = k.decodeText(), [q, g] = FICHA[nombre] ?? [nombre, "archivo" as const]; pon(l, q, /Date$/.test(nombre) ? fecha(texto(ver(v))) : texto(ver(v)), g); }
     delete c.trailerInfo.Info; delete c.trailerInfo.ID;
     const crudo = latin.decode(b), fines = crudo.match(/startxref\s+\d+\s+%%EOF/g)?.length ?? 0, viejas = fines - 1 - (/\/Linearized\s/.test(crudo.slice(0, 2048)) ? 1 : 0); if (viejas > 0) pon(l, "Versiones anteriores", `${viejas}, dentro del archivo`, "archivo");
+
+    // LibreOffice puede guardar dentro del PDF el documento con que se hizo. Lo nombra solo al final del archivo, así que no pasa a la copia.
+    if (/\/AdditionalStreams\s*\[/.test(crudo.slice(-4096))) avisa(l, "Trae adjunto el documento editable con que se hizo, con todo lo que tenía.");
 
     let notas = 0, firmas = 0, alternativos = 0, programa = false; const adjuntos = new Map<string, PDFRef>(); const xmp = new Set<PDFObject>(), pide: PDFObject[] = [];
     const revisa = (d: PDFDict, imagen: PDFRawStream | null, ref: PDFRef | null) => {
@@ -83,6 +88,9 @@ export async function trabajarPdf(b: Uint8Array, limpiar: boolean, hondo = 0): P
         }
         // Quién hizo cada capa.
         const uso = ver(d.get(n("Usage"))), hizo = uso instanceof PDFDict ? ver(uso.get(n("CreatorInfo"))) : null; if (hizo instanceof PDFDict) { pon(l, "Quién hizo una capa", texto(ver(hizo.get(n("Creator")))), "quien"); (uso as PDFDict).delete(n("CreatorInfo")); }
+        const suyo = uso instanceof PDFDict ? ver(uso.get(n("User"))) : null; if (suyo instanceof PDFDict) { const q = ver(suyo.get(n("Name"))); pon(l, "Para quién es una capa", (q instanceof PDFArray ? q.asArray().map((x) => texto(ver(x))) : [texto(q)]).join(", "), "quien"); (uso as PDFDict).delete(n("User")); }
+        // Una figura traída de otro PDF recuerda de dónde.
+        const otro = ver(d.get(n("Ref"))); if (otro instanceof PDFDict) for (const k of ["F", "UF"]) { const f2 = ver(otro.get(n(k))), q = f2 instanceof PDFDict ? f2 : otro; for (const k2 of ["F", "UF"]) { const r = texto(ver(q.get(n(k2)))); if (RUTA.test(r)) { pon(l, "Carpeta o archivo de tu equipo", r, "quien"); q.set(n(k2), PDFHexString.fromText(soloNombre(r))); } } }
         if (d.has(n("FT")) && d.has(n("DV"))) { const era = texto(ver(d.get(n("DV")))), es = texto(ver(d.get(n("V")))); if (era && era !== es && era !== "Off") { pon(l, "Valor anterior de un campo", era, "quien"); d.delete(n("DV")); } }
         if (texto(ver(d.get(n("Type")))) === "Filespec" || d.has(n("EF"))) {
             const q = texto(ver(d.get(n("Desc")))); if (q) { pon(l, "Descripción de un adjunto", q, "archivo"); d.delete(n("Desc")); }
@@ -92,7 +100,10 @@ export async function trabajarPdf(b: Uint8Array, limpiar: boolean, hondo = 0): P
         if (d.has(n("EF"))) avisa(l, `Trae un archivo adjunto: ${limpio(texto(ver(d.get(n("UF")))) || texto(ver(d.get(n("F")))) || "sin nombre")}. Quien lo abra puede sacarlo.`);
         if (texto(ver(d.get(n("Type")))) === "EmbeddedFile") d.delete(n("Params"));
         if (texto(ver(d.get(n("FT")))) === "Sig") { const v = ver(d.get(n("V"))); if (v instanceof PDFDict) { firmas++; pon(l, "Firmado por", texto(ver(v.get(n("Name")))), "quien"); pon(l, "Lugar de la firma", texto(ver(v.get(n("Location")))), "quien"); } d.delete(n("V")); }
+        // El perfil de color de la pantalla donde se hizo lleva su nombre.
+        if (imagen && ref && d.has(n("N")) && !d.has(n("Type")) && ["", "FlateDecode"].includes(texto(ver(d.get(n("Filter"))))) && !d.has(n("DecodeParms"))) try { const q = sinNombreDePantalla(d.has(n("Filter")) ? decodePDFRawStream(imagen).decode() : imagen.getContents(), (t) => pon(l, "Nombre de la pantalla", t, "equipo")); if (q) { const nuevo = c.flateStream(q); for (const [k, v] of d.entries()) if (!["Length", "Filter"].includes(k.decodeText())) nuevo.dict.set(k, v); c.assign(ref, nuevo); } } catch { /* si no se entiende, queda como estaba */ }
         if (imagen && ref && tipo === "Image") {
+            if (ver(d.get(n("Filter"))) === n("JPXDecode")) try { const q = sinFichaJpeg2000(imagen.getContents(), () => pon(l, "Ficha dentro de una foto", "del programa o de la cámara", "archivo")); if (q) c.assign(ref, PDFRawStream.of(d, q)); } catch { avisa(l, "Trae una imagen que no se pudo revisar."); }
             const filtro = ver(d.get(n("Filter"))), filtros = filtro instanceof PDFArray ? filtro.asArray().map(ver) : [filtro], jpg = filtros.at(-1) === n("DCTDecode");
             if (jpg) try {
                 // A veces la foto va comprimida otra vez por fuera.

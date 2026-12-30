@@ -53,6 +53,8 @@ function arma(archivo: Blob, cambios: Cambio[]): Blob {
 // ── MP4, MOV, M4A y 3GP ──
 const DENTRO = new Set(["moov", "trak", "mdia", "minf", "stbl", "moof", "traf", "edts", "dinf", "mvex"]), SE_BORRA = new Set(["udta", "meta", "uuid", "free", "skip", "wide", "prft", "pnot", "PICT", "©xyz"]);
 /** Lo que un video lleva según la norma. Una caja con otro nombre la puso el fabricante. */
+/** Pistas de letras o de datos: su descripción no se parece a la de una imagen ni a la de un sonido. */
+const DE_TEXTO = /^(?:text|tx3g|wvtt|stpp|sbtt|stxt|c608|c708|tmcd|mebx|gpmd|mett|metx|mp4s)$/;
 const SUYAS = new Set("ftyp styp moov moof mdat mfra sidx ssix emsg pdin mvhd trak mvex iods pssh tkhd edts mdia tref mdhd hdlr minf vmhd smhd nmhd gmhd sthd hmhd dinf stbl stsd stts ctts stss stsc stsz stz2 stco co64 sdtp sbgp sgpd cslg stps stsh padb subs saiz saio elst dref load tapt clef prof enof clip crgn matt kmat imap txas mehd trex trep leva mfhd traf tfhd trun tfdt senc rmra cmov ctab elng trgr gmin text code strk tfra mfro ludt imda".split(" "));
 /** Pistas que no se ven ni se oyen: posición de la cámara segundo a segundo, sensores, la hora del día. */
 const OCULTAS = new Set(["meta", "tmcd", "camm", "gpmd", "mebx", "GoPro", "hint"]);
@@ -129,7 +131,7 @@ async function moovDe(f: Blob, b: Bytes, base: number, cabeza: number, l: Lectur
                 const nombre = limpio(letras(b, d + 24, fin - d - 24)); if (nombre && !/^((video|sound|audio)?_?handler?|core media \w+)$/i.test(nombre)) pon(l, "Programa de la pista", nombre, "equipo");
                 cambios.push({ en: base + d + 12, largo: 12 }); cambios.push({ en: base + d + 24, largo: fin - d - 24 });
             } else if (c.tipo === "stsd") {
-                for (const e of cajas(b, d + 8, fin)) { const p = e.en + e.cabeza; if (e.largo < 40) continue; compra(b, e, base, l, cambios); cambios.push({ en: base + p + 12, largo: 4 }); if (e.largo >= 86 && v.getUint16(p + 24) && v.getUint16(p + 26)) { const n = b[p + 42]!; if (n > 0 && n < 32) { pon(l, "Codificador", letras(b, p + 43, n), "equipo"); cambios.push({ en: base + p + 42, largo: 32 }); } } }
+                for (const e of cajas(b, d + 8, fin)) { const p = e.en + e.cabeza; if (e.largo < 40 || DE_TEXTO.test(e.tipo)) continue; compra(b, e, base, l, cambios); cambios.push({ en: base + p + 12, largo: 4 }); if (e.largo >= 86 && v.getUint16(p + 24) && v.getUint16(p + 26)) { const n = b[p + 42]!; if (n > 0 && n < 32) { pon(l, "Codificador", letras(b, p + 43, n), "equipo"); cambios.push({ en: base + p + 42, largo: 32 }); } } }
             } else if (c.tipo === "tref") refs.push(c);
             else if (DENTRO.has(c.tipo) && hondo < 12) recorre(d, fin, hondo + 1);
         }
@@ -137,27 +139,29 @@ async function moovDe(f: Blob, b: Bytes, base: number, cabeza: number, l: Lectur
     recorre(cabeza, b.length, 0);
     const capitulos = new Set<number>(); for (const r of refs) for (const h of cajas(b, r.en + r.cabeza, r.en + r.largo)) if (h.tipo === "chap") for (let i = h.en + 8; i + 4 <= h.en + h.largo; i += 4) capitulos.add(v.getUint32(i));
     for (const x of pistas) {
-        if (escala && x.dura > 0 && x.muestra > 0 && x.dura - x.muestra / escala > 1.5) avisa(l, "Está recortado, pero lo que se cortó sigue dentro: quien lo abra en un editor puede verlo.");
-        if (/^(text|sbtl|subt)$/.test(x.quien)) {
+        if (escala && x.dura > 0 && x.muestra > 0 && (x.dura - x.muestra / escala > 1.5 || x.antes > 0.6)) avisa(l, "Está recortado, pero lo que se cortó sigue dentro: quien lo abra en un editor puede verlo.");
+        if (x.quien === "soun" && x.apagada && x.trozos.length) avisa(l, "Tiene una pista de sonido apagada: no se oye, pero está.");
+        if (/^(text|sbtl|subt|clcp)$/.test(x.quien)) {
             const t: string[] = []; for (const y of x.trozos.slice(0, 60)) t.push(utf8.decode((await lee(f, y.en, Math.min(y.largo, 2048))).subarray(2)));
             const todo = limpio(t.join(" ").replace(/\ufffd/g, " ")); if (capitulos.has(x.id)) { if (todo) avisa(l, `Tiene capítulos con nombre: ${t.map((q) => limpio(q.split("\0")[0]!)).filter(Boolean).slice(0, 5).join(", ")}.`); continue; }
             if (TELEMETRIA.test(todo)) { lugarEscrito(l, todo); pon(l, "Datos del vuelo o del viaje, cuadro a cuadro", todo, "toma"); borradas.add(x.id); for (const y of x.trozos) cambios.push({ en: y.en, largo: y.largo }); cambios.push(...aVacio(x.caja!)); }
+            else if (todo) avisa(l, SUBTITULOS);
         } else if (/^(avc[13]|hvc1|hev1|dvh[1e]|jpeg|mjp[ab])$/.test(x.formato) && x.completa) await enCadaCuadro(f, x, l, cambios);
     }
     for (const r of refs) { const hijas = cajas(b, r.en + r.cabeza, r.en + r.largo); if (hijas.some((h) => { for (let i = h.en + 8; i + 4 <= h.en + h.largo; i += 4) if (borradas.has(v.getUint32(i))) return true; return false; })) cambios.push(...aVacio({ ...r, en: base + r.en })); }
     return pistas;
 }
 /** Dónde está cada cuadro de una pista. `completa`: las tablas calzan entre sí y se puede confiar en ellas. */
-interface Pista { id: number; quien: string; formato: string; trozos: { en: number; largo: number; son: number }[]; largos: (i: number) => number; fijo: number; completa: boolean; dura: number; muestra: number; prefijo: number; caja?: Caja }
+interface Pista { id: number; quien: string; formato: string; apagada: boolean; antes: number; trozos: { en: number; largo: number; son: number }[]; largos: (i: number) => number; fijo: number; completa: boolean; dura: number; muestra: number; prefijo: number; caja?: Caja }
 function tablas(b: Uint8Array, de: number, a: number): Pista | null {
     const v = vista(b), busca = (...camino: string[]): Caja | undefined => { let x = de, y = a, r: Caja | undefined; for (const t of camino) { r = cajas(b, x, y).find((c) => c.tipo === t); if (!r) return undefined; x = r.en + r.cabeza; y = r.en + r.largo; } return r; }, tabla = (t: string) => busca("mdia", "minf", "stbl", t);
     const tk = busca("tkhd"), h = busca("mdia", "hdlr"), s = tabla("stsd"), md = busca("mdia", "mdhd"), el = busca("edts", "elst"); if (!tk || !h || tk.largo < 40 || h.largo < 24) return null;
     const quien = letras(b, h.en + h.cabeza + 8, 4), formato = s && s.largo > 24 ? letras(b, s.en + s.cabeza + 12, 4) : "", id = v.getUint32(tk.en + tk.cabeza + (b[tk.en + tk.cabeza] === 1 ? 20 : 12)), trozos: Pista["trozos"] = [];
-    let dura = 0, muestra = 0, prefijo = 4;
+    let dura = 0, muestra = 0, antes = 0, prefijo = 4; const apagada = !(b[tk.en + tk.cabeza + 3]! & 1);
     if (md && md.largo >= 32) { const d = md.en + md.cabeza, uno = b[d] === 1, e = v.getUint32(d + (uno ? 20 : 12)), n = uno ? Number(v.getBigUint64(d + 24)) : v.getUint32(d + 16); if (e && n < 2 ** 52 && n !== 0xffffffff) dura = n / e; }
-    if (el) { const d = el.en + el.cabeza, uno = b[d] === 1, paso = uno ? 20 : 12, n = Math.min(v.getUint32(d + 4), Math.floor((el.largo - el.cabeza - 8) / paso)); for (let i = 0; i < n; i++) { const q = d + 8 + i * paso, media = uno ? Number(v.getBigInt64(q + 8)) : v.getInt32(q + 4); if (media >= 0) muestra += uno ? Number(v.getBigUint64(q)) : v.getUint32(q); } }
+    if (el) { const d = el.en + el.cabeza, uno = b[d] === 1, paso = uno ? 20 : 12, n = Math.min(v.getUint32(d + 4), Math.floor((el.largo - el.cabeza - 8) / paso)); for (let i = 0; i < n; i++) { const q = d + 8 + i * paso, media = uno ? Number(v.getBigInt64(q + 8)) : v.getInt32(q + 4); if (media >= 0) { if (!muestra && md) antes = media / (v.getUint32(md.en + md.cabeza + (b[md.en + md.cabeza] === 1 ? 20 : 12)) || Infinity); muestra += uno ? Number(v.getBigUint64(q)) : v.getUint32(q); } } }
     if (s && /^(avc|hvc|hev|dvh)/.test(formato)) { const t = letras(b, s.en, s.largo), q = Math.max(t.indexOf("avcC"), t.indexOf("hvcC")); if (q > 0) { const p = s.en + q + 4 + (t[q] === "a" ? 4 : 21); if (p < s.en + s.largo) prefijo = (b[p]! & 3) + 1; } }
-    const z = tabla("stsz"), k = tabla("stsc"), o = tabla("stco"), o64 = tabla("co64"), of = o ?? o64, d = (c: Caja) => c.en + c.cabeza + 4, sin = { id, quien, formato, trozos, largos: () => 0, fijo: 0, completa: false, dura, muestra, prefijo }; if (!z || !k || !of) return sin;
+    const z = tabla("stsz"), k = tabla("stsc"), o = tabla("stco"), o64 = tabla("co64"), of = o ?? o64, d = (c: Caja) => c.en + c.cabeza + 4, sin = { id, quien, formato, apagada, antes, trozos, largos: () => 0, fijo: 0, completa: false, dura, muestra, prefijo }; if (!z || !k || !of) return sin;
     const fijo = v.getUint32(d(z)), n = v.getUint32(d(z) + 4), nk = v.getUint32(d(k)), dicho = v.getUint32(d(of)), no = Math.min(dicho, Math.floor((of.largo - of.cabeza - 8) / (o ? 4 : 8))), cabe = fijo > 0 || d(z) + 8 + n * 4 <= z.en + z.largo, largos = (i: number) => fijo || (d(z) + 8 + i * 4 + 4 <= z.en + z.largo ? v.getUint32(d(z) + 8 + i * 4) : 0); let m = 0, r = 0, bien = cabe && no === dicho && nk > 0;
     for (let i = 0; i < no; i++) {
         while (r + 1 < nk && d(k) + 4 + (r + 1) * 12 + 12 <= k.en + k.largo && v.getUint32(d(k) + 4 + (r + 1) * 12) <= i + 1) r++;
@@ -293,6 +297,36 @@ function hueco(en: number, largo: number): Cambio[] {
 /** Un relleno debería venir en ceros. Si no, guarda lo que había antes ahí. */
 async function relleno(f: Blob, en: number, largo: number, l: Lectura, cambios: Cambio[]) { const b = await lee(f, en, largo); if (b.some((x) => x !== 0)) { pon(l, "Restos de lo que se borró", limpio(utf8.decode(b).replace(/[^\p{L}\p{N}\p{P} ]+/gu, " ")).slice(0, 120) || "dentro del relleno", "archivo"); cambios.push({ en, largo }); } }
 /** Cómo viene escrito el video de cada pista de un MKV, si es de los que pueden llevar datos en cada cuadro. */
+const SUBTITULOS = "Tiene subtítulos en una pista aparte: se pueden leer aunque no se muestren.";
+/** Lo que un sonido o unos subtítulos llevan escrito en su cabecera. Se cambia sin mover nada: mismo largo. */
+function cabeceraPista(b: Uint8Array, pista: Pieza, base: number, l: Lectura, cambios: Cambio[]): boolean {
+    const h = piezas(b, pista.en + pista.cabeza, pista.en + pista.largo), x = h.find((y) => y.id === 0x63A2), codec = h.find((y) => y.id === 0x86), como = codec ? latin.decode(b.subarray(codec.en + codec.cabeza, codec.en + codec.largo)).replace(/\0+$/, "") : "";
+    const enciende = h.find((y) => y.id === 0xB9); if (como.startsWith("A_") && enciende && b.subarray(enciende.en + enciende.cabeza, enciende.en + enciende.largo).every((q) => q === 0)) avisa(l, "Tiene una pista de sonido apagada: no se oye, pero está.");
+    if (como.startsWith("S_")) avisa(l, SUBTITULOS); if (!x || h.some((y) => y.id === 0x6D80)) return false;
+    const de = x.en + x.cabeza, d = b.subarray(de, x.en + x.largo), v = vista(d);
+    // Los comentarios de Vorbis: se deja una marca de espacios del mismo largo y ningún comentario.
+    const comenta = (i: number, largo: number, marco: number): boolean => {
+        if (largo < 8 + marco || i + largo > d.length) return false; const n = v.getUint32(i, true); if (n + 8 > largo) return false; let k = i + 4 + n; const cuantas = v.getUint32(k, true); k += 4; if (!cuantas) return false;
+        for (let j = 0; j < Math.min(cuantas, 200) && k + 4 <= i + largo; j++) { const m = v.getUint32(k, true); if (k + 4 + m > i + largo) break; const t = utf8.decode(d.subarray(k + 4, k + 4 + m)), q = t.indexOf("="); dato(l, t.slice(0, q), t.slice(q + 1)); k += 4 + m; }
+        const por = new Uint8Array(largo - marco).fill(32), w = new DataView(por.buffer); w.setUint32(0, por.length - 8, true); w.setUint32(por.length - 4, 0, true); cambios.push({ en: base + de + i, largo: por.length, por }); return true;
+    };
+    if (como === "A_VORBIS" && d[0] === 2) { let i = 1; const largos: number[] = []; for (let j = 0; j < 2; j++) { let n = 0; while (d[i] === 255) { n += 255; i++; } n += d[i++] ?? 0; largos.push(n); } const c = i + largos[0]!; return d[c] === 3 && comenta(c + 7, largos[1]! - 7, 1); }
+    if (como === "A_FLAC" && letras(d, 0, 4) === "fLaC") {
+        let toco = false; for (let i = 4; i + 4 <= d.length;) { const q = d[i]!, n = (d[i + 1]! << 16) | (d[i + 2]! << 8) | d[i + 3]!; if (i + 4 + n > d.length) break; if ((q & 127) === 4) toco = comenta(i + 4, n, 0) || toco; else if ((q & 127) === 6 || (q & 127) === 2) { pon(l, (q & 127) === 6 ? "Carátula" : "Datos de un programa", "dentro del sonido", "archivo"); cambios.push({ en: base + de + i, largo: 1, por: new Uint8Array([(q & 128) | 1]) }, { en: base + de + i + 4, largo: n }); toco = true; } i += 4 + n; if (q & 128) break; }
+        return toco;
+    }
+    if (como === "S_TEXT/ASS" || como === "S_TEXT/SSA") {
+        // Una línea que empieza con «;» es un comentario: se tapa entera y la hoja sigue igual.
+        let i = 0, toco = false, parte = ""; while (i < d.length) {
+            let j = i; while (j < d.length && d[j] !== 10 && d[j] !== 13) j++; const t = utf8.decode(d.subarray(i, j)).replace(/^\ufeff/, ""), k = /^\s*([^:;[\]]+):\s*(.*)$/.exec(t); if (/^\s*\[/.test(t)) parte = t.toLowerCase();
+            const nota = /^\s*(?:;|!:)/.test(t), ajeno = parte.includes("garbage") || parte.includes("aegisub"), suya = k && /^(?:title|original .*|synch point|script updated by|update details|audio.*|video.*|keyframes.*|export .*|last style storage|automation .*|scroll position|active line)$/i.test(k[1]!.trim());
+            if (j > i && !/^\s*\[/.test(t) && (nota || ajeno || suya)) { const q = limpio((k ? k[2]! : t).replace(/^\s*(?:;|!:)/, "")); if (q) { if (k && /^(?:audio|video|keyframes) file|^last style/i.test(k[1]!)) pon(l, "Carpeta o archivo de tu equipo", q, "quien"); else if (!k || !/^(?:scroll|active|video (?:ar|zoom|position))/i.test(k[1]!)) pon(l, k ? `Subtítulos, ${k[1]!.trim()}` : "Nota de los subtítulos", q, "quien"); const por = new Uint8Array(j - i).fill(32); por[0] = 59; cambios.push({ en: base + de + i, largo: por.length, por }); toco = true; } }
+            i = j + 1;
+        }
+        return toco;
+    }
+    return false;
+}
 interface Escrito { foto: boolean; hevc: boolean; prefijo: number }
 function escritura(b: Uint8Array, pista: Pieza): [number, Escrito] | null {
     const h = piezas(b, pista.en + pista.cabeza, pista.en + pista.largo), de = (id: number) => { const x = h.find((y) => y.id === id); return x ? b.subarray(x.en + x.cabeza, x.en + x.largo) : new Uint8Array(0); };
@@ -328,7 +362,8 @@ async function mkv(f: Blob): Promise<Examen> {
             } else {
                 for (const h of piezas(b, p.cabeza, b.length)) if (h.id === VACIO) await relleno(f, en + h.en + h.cabeza, h.largo - h.cabeza, l, cambios);
                 if (p.id === PISTAS) for (const h of piezas(b, p.cabeza, b.length)) { const q = h.id === 0xAE ? escritura(b, h) : null; if (q) video.set(...q); }
-                const hijas = piezas(b, p.cabeza, b.length), todas = p.id === INFO ? hijas : hijas.flatMap((h) => (h.id === 0xAE ? piezas(b, h.en + h.cabeza, h.en + h.largo) : [h])); let toco = false;
+                const hijas = piezas(b, p.cabeza, b.length); let toco = false; if (p.id === PISTAS) for (const h of hijas) if (h.id === 0xAE && cabeceraPista(b, h, en, l, cambios)) toco = true;
+                const todas = p.id === INFO ? hijas : hijas.flatMap((h) => (h.id === 0xAE ? piezas(b, h.en + h.cabeza, h.en + h.largo) : [h]));
                 for (const h of todas) {
                     const texto = () => utf8.decode(b.subarray(h.en + h.cabeza, h.en + h.largo));
                     if (h.id === 0x7BA9) { dato(l, "title", texto()); toco = true; cambios.push(...hueco(en + h.en, h.largo)); }
