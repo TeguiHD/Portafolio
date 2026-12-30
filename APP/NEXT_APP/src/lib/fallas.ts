@@ -81,12 +81,12 @@ export const FALLAS: Falla[] = [
         vigila: { archivo: `${PRUEBAS}juegos-salir.spec.ts`, que: { es: "Una prueba entra y sale de cuatro juegos y cuenta las escenas en 3D que siguen vivas.", en: "A test enters and leaves four games and counts the 3D scenes still alive." } },
     },
     {
-        id: "escrito-antes", fecha: "2026-12-28", duro: { es: "No sé cuánto duró", en: "I do not know how long it lasted" },
+        id: "escrito-antes", fecha: "2026-12-28", duro: { es: "No sé cuánto duró", en: "I do not know how long it lasted" }, commit: "7deb463d",
         titulo: { es: "Las herramientas perdían lo que escribías muy pronto", en: "The tools lost what you typed too early" },
         paso: { es: "Con un teléfono o una conexión lentos, lo escrito antes de que la página respondiera se borraba. Puede venir desde las primeras herramientas.", en: "On a slow phone or connection, text typed before the page responded was erased. It may go back to the first tools." },
         causa: { es: "Al despertar, la página partía de los datos del ejemplo sin mirar el campo. Mis pruebas siempre esperaban a que cargara.", en: "On waking up, the page started from the example data without looking at the field. My tests always waited for it to load." },
-        cambio: { es: "Lo que se escribe antes se guarda y se vuelve a poner, en todo el sitio.", en: "Early typing is kept and entered again, across the whole site." },
-        vigila: { archivo: `${PRUEBAS}escrito-antes.spec.ts`, que: { es: "Una prueba retiene los programas, escribe en siete herramientas y exige el mismo resultado.", en: "A test holds back the scripts, types into seven tools and requires the same result." } },
+        cambio: { es: "Lo escrito antes se guarda y se repite. El primer arreglo dejaba un hueco justo cuando la página despertaba («1.850.000» quedaba en 185); lo cerré el 30 de diciembre.", en: "Early typing is kept and replayed. The first fix left a gap just as the page woke up (“1.850.000” ended up as 185); I closed it on December 30." },
+        vigila: { archivo: `${PRUEBAS}escrito-antes.spec.ts`, que: { es: "Una prueba escribe en siete herramientas antes y durante la carga, y exige el mismo resultado.", en: "A test types into seven tools before and during loading, and requires the same result." } },
     },
     {
         id: "correo", fecha: "2026-12-27", duro: { es: "Duró 12 días", en: "Lasted 12 days" }, comprobar: "dig +short TXT _dmarc.devnico.cl",
