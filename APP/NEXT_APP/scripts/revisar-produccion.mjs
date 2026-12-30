@@ -33,7 +33,11 @@ const REVISIONES = {
     async paginas() {
         const mapa = await (await pide("/sitemap.xml")).text(), registro = await readFile(join(RAIZ, "src/lib/tool-registry.ts"), "utf8");
         const todas = [...new Set([...[...mapa.matchAll(/<loc>([^<]+)/g)].map((m) => m[1].replace(/^https?:\/\/[^/]+/, "") || "/"), ...[...registro.matchAll(/slug: "([^"]+)"/g)].map((m) => `/escritorio/app/${m[1]}`)])];
-        const malas = (await porTandas(todas, 3, async (r) => { try { const x = await conPausa(r); await x.arrayBuffer(); return x.status === 200 ? null : `${x.status} ${r}`; } catch (e) { return `${e.name} ${r}`; } })).filter(Boolean);
+        const mira = async (r) => { try { const x = await conPausa(r); await x.arrayBuffer(); return x.status === 200 ? null : `${x.status} ${r}`; } catch (e) { return `${e.name} ${r}`; } };
+        let malas = (await porTandas(todas, 3, mira)).filter(Boolean);
+        // Lo que quedó en 429 lo provocó el apuro de esta misma revisión: se mira otra vez, de a una y con calma. Si fueran muchas, es una falla.
+        const lentas = malas.filter((m) => m.startsWith("429 "));
+        if (lentas.length && lentas.length <= 10) { await new Promise((r) => setTimeout(r, 15_000)); malas = [...malas.filter((m) => !lentas.includes(m)), ...(await porTandas(lentas.map((m) => m.slice(4)), 1, mira)).filter(Boolean)]; }
         return { dice: `${todas.length} direcciones`, malas };
     },
     /** Los programas sueltos de /ia, tal como los pide la página: lo que entrega Cloudflare tiene que ser lo que se publicó. */
