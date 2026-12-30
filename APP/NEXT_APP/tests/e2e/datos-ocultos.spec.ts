@@ -20,7 +20,7 @@ test("un Word y un PDF: dice quién, qué sigue en la copia y qué texto quedó 
     await expect(lado(page)).toContainText("Hay texto tapado que se puede copiar igual, en la página 1: «11.111.111-1»."); await expect(lado(page)).toContainText("Un nombre: Luis Ejemplo.");
     // El PDF no pasó su examen: se muestra lo que trae y se dice por qué no hay copia.
     await expect(lado(page)).toContainText("De este tipo de archivo no entrego copia limpia"); await expect(page.getByRole("button", { name: "Descargar copia limpia" })).toHaveCount(0);
-    const boton = page.getByRole("button", { name: "Descargar la que se puede limpiar" }), evento = page.waitForEvent("download"); await boton.click(); const d = await evento; expect(d.suggestedFilename()).toBe("presupuesto_limpio.docx");
+    const boton = page.getByRole("button", { name: "Descargar limpio presupuesto.docx" }), evento = page.waitForEvent("download"); await boton.click(); const d = await evento; expect(d.suggestedFilename()).toBe("presupuesto_limpio.docx");
     const w = await JSZip.loadAsync(await readFile((await d.path())!)), todo = (await Promise.all(Object.values(w.files).map((f) => f.async("string")))).join(""); expect(todo).toContain("Presupuesto"); expect(todo).not.toMatch(/Ana Ejemplo|Empresa Ejemplo/);
     await expect(lado(page)).toContainText("Volvimos a leer la copia y ya no trae estos datos. Los avisos siguen en ella: son parte del contenido. No se entregó contrato.pdf: de ese tipo no hay copia limpia."); await expect(boton, "el foco no se pierde mientras trabaja").toBeFocused(); expect(fuera).toEqual([]);
 });

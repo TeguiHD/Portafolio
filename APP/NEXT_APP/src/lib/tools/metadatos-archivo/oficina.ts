@@ -11,7 +11,7 @@ import { NoSePuede, VACIA, type Dato, type Lectura } from "./tipos";
 
 const TOPE = 400 * 1024 * 1024, XML = '<?xml version="1.0" encoding="UTF-8" standalone="yes"?>\n';
 const sinCodigos = (t: string) => t.replace(/<[^>]+>/g, " ").replace(/&lt;/g, "<").replace(/&gt;/g, ">").replace(/&quot;/g, '"').replace(/&apos;/g, "'").replace(/&#(\d+);/g, (_, n: string) => String.fromCodePoint(Math.min(0x10ffff, Number(n)))).replace(/&amp;/g, "&").replace(/\s+/g, " ").trim().slice(0, 300);
-const pon = (l: Lectura, nombre: string, valor: string | undefined, grupo: Dato["grupo"]) => { const v = sinCodigos(valor ?? ""); if (v && l.datos.length < 200 && !l.datos.some((d) => d.nombre === nombre && d.valor === v)) l.datos.push({ nombre, valor: v, grupo }); };
+const pon = (l: Lectura, nombre: string, valor: string | undefined, grupo: Dato["grupo"]) => { const crudo = sinCodigos(valor ?? ""), v = grupo === "cuando" ? crudo.replace(/^(\d{4}-\d\d-\d\d)T(\d\d:\d\d)[\d:.]*/, "$1 $2").replace(/Z$/, " UTC") : crudo; if (v && l.datos.length < 200 && !l.datos.some((d) => d.nombre === nombre && d.valor === v)) l.datos.push({ nombre, valor: v, grupo }); };
 const avisa = (l: Lectura, t: string) => { if (!l.avisos.includes(t) && l.avisos.length < 40) l.avisos.push(t); };
 const etiqueta = (x: string, n: string) => new RegExp(`<${n}(?:\\s[^>]*)?>([\\s\\S]*?)</${n}>`).exec(x)?.[1];
 const cuenta = (l: Lectura, x: string) => { for (const m of x.matchAll(/userId="([^"]*)"/g)) if (m[1] !== "Autor") pon(l, "Cuenta de quien comentó", m[1], "quien"); };

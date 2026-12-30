@@ -29,6 +29,7 @@ function resumen(l: Leido): string {
 }
 
 /** Lo que no cabe se corta antes de la extensión: «informe-fi….docx». El nombre completo sigue en el texto. */
+const corto = (n: string) => (n.length > 30 ? `${n.slice(0, 16)}…${n.slice(-11)}` : n);
 function Nombre({ de }: { de: string }) {
     const p = de.lastIndexOf("."), corte = p > 0 && de.length - p <= 6 ? p : de.length;
     return <><span className="sr-only">{de}</span><span className="mt-nombre" aria-hidden="true"><span>{de.slice(0, corte)}</span>{de.slice(corte)}</span></>;
@@ -153,7 +154,7 @@ export function DatosOcultos() {
             {soloVer ? <p className="cl-nota">De este tipo de archivo no entrego copia limpia: en las pruebas, a veces quedaba algún dato.{leido.consejo ? ` ${leido.consejo}` : ""}</p> : null}
             <div className="md-fila-acciones">
                 {soloVer ? null : <Accion principal disabled={!lectura} aria-disabled={!!ocupado || undefined} onClick={() => void sacar("una")}>Descargar copia limpia</Accion>}
-                {copias > 1 || (copias > 0 && soloVer) ? <Accion aria-disabled={!!ocupado || undefined} onClick={() => void sacar("todas")}>{copias > 1 ? `Descargar las ${copias} limpias (ZIP)` : "Descargar la que se puede limpiar"}</Accion> : null}
+                {copias > 1 || (copias > 0 && soloVer) ? <Accion aria-disabled={!!ocupado || undefined} onClick={() => void sacar("todas")}>{copias > 1 ? `Descargar las ${copias} limpias (ZIP)` : `Descargar limpio ${corto(leidos.find((l) => l.copia)!.archivo.name)}`}</Accion> : null}
                 {puedeCompartir && !soloVer ? <Accion disabled={!lectura} aria-disabled={!!ocupado || undefined} onClick={() => void sacar("compartir")}>{copias > 1 ? "Compartirlas limpias" : "Compartir limpia"}</Accion> : null}
             </div>
             <p className={`cl-estado ${hecho?.mal ? "cl-mal" : "md-ok"}`} role="status">{ocupado || (hecho?.texto ?? "")}</p>
