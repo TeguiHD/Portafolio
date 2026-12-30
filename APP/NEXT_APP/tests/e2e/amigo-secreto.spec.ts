@@ -49,7 +49,8 @@ test.beforeEach(async () => {
     const redis = createClient({ url: process.env.REDIS_URL });
     await redis.connect();
     // También el del proxy (240 por minuto): la suite entera, desde una sola dirección, lo pasa.
-    const llaves = [...await redis.keys("ratelimit:amigo:*"), ...await redis.keys("ratelimit:proxy:*:amigo*")];
+    // El de mensajes por persona no se toca: cada prueba crea gente nueva, y la otra suite puede estar contándolo en ese momento.
+    const llaves = [...(await redis.keys("ratelimit:amigo:*")).filter((l) => !l.startsWith("ratelimit:amigo:mensajes:")), ...await redis.keys("ratelimit:proxy:*:amigo*")];
     if (llaves.length) await redis.del(llaves);
     await redis.quit();
 });

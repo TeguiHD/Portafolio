@@ -47,9 +47,11 @@ test("sin tocar nada se acaba el hilo; la mejor marca vuelve al recargar y no ba
 
 test("de a dos: cada quien con su tecla, hasta cinco cortes", async ({ page }) => {
     test.setTimeout(120_000);
-    await mismaSuerte(page); await page.clock.install(); await abrir(page);
+    await mismaSuerte(page); await page.clock.install({ time: 0 }); await abrir(page);
     await page.getByRole("radio", { name: "De a dos" }).check();
     await expect(page.getByText("naranjo, con L")).toBeVisible();
+    // Con el reloj quieto solo pasa el tiempo que se le da: si corriera solo, un equipo ocupado jugaría otra partida y una de cada veinte no termina a tiempo.
+    await page.clock.pauseAt(120_000);
     await page.getByRole("button", { name: "Empezar" }).click();
     for (let i = 0; i < 260 && !/^Gana (turquesa|naranjo)$/.test((await estado(page).textContent())!); i++) {
         await page.keyboard.down("KeyA"); if (i % 3 === 0) await page.keyboard.down("KeyL");
