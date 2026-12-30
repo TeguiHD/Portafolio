@@ -5,6 +5,7 @@ import { getRedisClient, isRedisAvailable } from "@/lib/redis";
 import { cupoAgotado, tomarCupo } from "@/modules/pulse/lib/cupo-ia";
 import { fiel, pulir } from "@/modules/pulse/lib/fiel";
 import { DELICADO } from "@/modules/pulse/lib/nota-texto";
+import { recuerdo } from "@/modules/pulse/lib/recuerdo";
 import type { PulseNewsItem } from "@/modules/pulse/types";
 
 /**
@@ -14,7 +15,7 @@ import type { PulseNewsItem } from "@/modules/pulse/types";
  */
 interface Traducido { t: string; r?: string }
 /** Lo que no salió fiel se anota vacío y no se vuelve a pedir en seis horas: la cuota gratis es de todo el sitio. */
-const PAUSA = 21_600;
+const PAUSA = 21_600, EN_MEMORIA = 3_600;
 const DIAS = 45, POR_TANDA = 6, TANDAS_MAX = 8;
 const clave = (n: PulseNewsItem) => `pulse:es:v3:${createHash("sha256").update(`${n.title}|${n.excerpt ?? ""}`).digest("hex").slice(0, 32)}`;
 
@@ -49,17 +50,18 @@ export async function traducirTanda(notas: PulseNewsItem[]): Promise<Map<string,
     return listas;
 }
 
-const guardadas = new Map<string, Traducido>();
+/** Lo fallido dura una hora en memoria: el plazo de verdad lo lleva Redis, y al vencer se vuelve a intentar sin reiniciar. */
+const guardadas = recuerdo<Traducido>(), recordar = (k: string, x: Traducido) => guardadas.guarda(k, x, x.t ? undefined : EN_MEMORIA);
 let trabajando = false;
 
 /** Pone las traducciones que ya existen. Rápido: una sola lectura a Redis, y si no está, las notas quedan como vinieron. */
 export async function conTraduccion(notas: PulseNewsItem[]): Promise<PulseNewsItem[]> {
-    const faltan = notas.filter((n) => n.idioma === "en" && !guardadas.has(clave(n)));
+    const faltan = notas.filter((n) => n.idioma === "en" && !guardadas.lee(clave(n)));
     if (faltan.length && (await isRedisAvailable().catch(() => false))) {
         const valores = await (await getRedisClient()).mGet(faltan.map(clave)).catch(() => [] as (string | null)[]);
-        valores.forEach((v, i) => { if (v) try { guardadas.set(clave(faltan[i]!), JSON.parse(v) as Traducido); } catch { /* dañada: se vuelve a traducir */ } });
+        valores.forEach((v, i) => { if (v) try { recordar(clave(faltan[i]!), JSON.parse(v) as Traducido); } catch { /* dañada: se vuelve a traducir */ } });
     }
-    return notas.map((n) => { const x = n.idioma === "en" ? guardadas.get(clave(n)) : undefined; return x?.t ? { ...n, tituloEs: x.t, ...(x.r ? { resumenEs: x.r } : {}) } : n; });
+    return notas.map((n) => { const x = n.idioma === "en" ? guardadas.lee(clave(n)) : undefined; return x?.t ? { ...n, tituloEs: x.t, ...(x.r ? { resumenEs: x.r } : {}) } : n; });
 }
 
 /** Traduce lo que falte, de a poco y sin que nadie espere. Si la IA no está, no pasa nada: se intenta en la próxima ronda. */
@@ -67,9 +69,8 @@ export async function traducirPendientes(notas: PulseNewsItem[]): Promise<void> 
     if (trabajando || !process.env.IA_PANEL_URL) return;
     trabajando = true;
     try {
-        if (guardadas.size > 600) guardadas.clear();
         await conTraduccion(notas);
-        const faltan = notas.filter((n) => sePuedeTraducir(n) && !guardadas.has(clave(n))).slice(0, POR_TANDA * TANDAS_MAX);
+        const faltan = notas.filter((n) => sePuedeTraducir(n) && !guardadas.lee(clave(n))).slice(0, POR_TANDA * TANDAS_MAX);
         const tandas = Array.from({ length: Math.ceil(faltan.length / POR_TANDA) }, (_, i) => faltan.slice(i * POR_TANDA, (i + 1) * POR_TANDA));
         // Dos a la vez: la IA admite cuatro consultas juntas y el panel también la usa.
         await Promise.all([0, 1].map(async () => { for (let parte = tandas.shift(); parte; parte = tandas.shift()) {
@@ -79,7 +80,7 @@ export async function traducirPendientes(notas: PulseNewsItem[]): Promise<void> 
             const redis = (await isRedisAvailable().catch(() => false)) ? await getRedisClient() : null;
             for (const n of parte) {
                 const x = listas.get(n.id) ?? { t: "" };
-                guardadas.set(clave(n), x);
+                recordar(clave(n), x);
                 await redis?.set(clave(n), JSON.stringify(x), { EX: x.t ? DIAS * 86_400 : PAUSA }).catch(() => undefined);
             }
         } }));
