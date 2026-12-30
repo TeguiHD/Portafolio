@@ -40,6 +40,10 @@ test("«¿Cuánto cambió tu lugar?» puede usar la ubicación aunque se llegue 
     await page.goto("/sobre-mi"); await page.locator('footer a[href="/planeta"]').click(); await page.waitForURL("**/planeta"); await expect.poll(() => permite(page, "geolocation")).toBe(true);
 });
 
+test("el eclipse también puede usar la ubicación llegando por el pie", async ({ page }) => {
+    await page.goto("/sobre-mi"); await page.locator('footer a[href="/eclipse"]').click(); await page.waitForURL("**/eclipse"); await expect.poll(() => permite(page, "geolocation")).toBe(true);
+});
+
 test("el tiempo del blog usa mi ubicación aunque llegue desde la portada", async ({ browser }) => {
     const ctx = await browser.newContext({ geolocation: { latitude: -53.1638, longitude: -70.9171 }, permissions: ["geolocation"] }), page = await ctx.newPage(), pedidos: string[] = [];
     await ctx.route("**/api/pulse/context?*", (r) => { pedidos.push(new URL(r.request().url()).search); return r.fulfill({ json: { success: true, data: null } }); });

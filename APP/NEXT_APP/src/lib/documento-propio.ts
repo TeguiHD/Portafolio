@@ -8,7 +8,7 @@ export const DOCUMENTO_PROPIO: ReadonlySet<string> = new Set([
     "/cotizacion",
     // No puede hablar con nadie más: un Word puede traer una imagen de internet que avise a otro que lo abrieron.
     "/herramientas/editar-word",
-    "/emergencia", "/emergencia/kit", "/manual", "/mapa", "/planeta", "/escritorio", "/acceso", "/herramientas/qr", "/herramientas/grabar-pantalla", "/herramientas/ascii", "/ia/voz", "/ia/tararea", "/ia/lapiz", "/ia/titere", "/ia/cuenta", "/ia/angulo", "/ia/trino", "/ia/sin-manos", "/ia/oido", "/ia/limpia", "/ia/encuentra",
+    "/emergencia", "/emergencia/kit", "/manual", "/mapa", "/planeta", "/eclipse", "/escritorio", "/acceso", "/herramientas/qr", "/herramientas/grabar-pantalla", "/herramientas/ascii", "/ia/voz", "/ia/tararea", "/ia/lapiz", "/ia/titere", "/ia/cuenta", "/ia/angulo", "/ia/trino", "/ia/sin-manos", "/ia/oido", "/ia/limpia", "/ia/encuentra",
 ]);
 
 /** Con una política más cerrada que el resto: también se sale con una carga completa, o la página siguiente la heredaría. */

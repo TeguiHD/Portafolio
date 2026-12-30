@@ -29,6 +29,7 @@ const RINCONES: { ruta: string; nombre: string; que: string; maqueta?: string; c
     { ruta: "/indice-web-chilena", nombre: "Índice web chilena", que: `Los sitios de ${EDICION.sitios.length} instituciones públicas, revisados uno por uno. También puedes revisar el tuyo.`, maqueta: "mirador" },
     { ruta: "/mapa", nombre: "Mapa en vivo", que: "Fuego, sismos, luz, ríos y tiempo, ahora, en Chile y en cualquier país.", captura: "/mapa/portada-640.avif?v=4" },
     { ruta: "/planeta", nombre: "¿Cuánto cambió tu lugar?", que: "Clima, terremotos y pozos de cualquier lugar del mundo, antes y ahora.", captura: "/planeta/portada-640.avif?v=2" },
+    { ruta: "/eclipse", nombre: "Eclipse del 6 de febrero", que: "La hora, cuánto se tapa el Sol y hacia dónde mirar, en cada comuna de Chile.", captura: "/eclipse/portada-640.avif" },
     { ruta: "/ia", nombre: "IA en tu navegador", que: "Lee boletas, transcribe, recorta fotos y reconoce aves sin subir tus archivos.", captura: "/ia/relieve-640.avif" },
     { ruta: "/investigacion", nombre: "Investigación", que: "Preguntas con una prueba que haces tú, con su método, sus datos y sus límites.", captura: "/investigacion/portada-640.avif" },
     { ruta: "/3d", nombre: "Taller 3D", que: "Seis maquetas para desarmar, ponerles tu letrero y descargar.", maqueta: "esquina" },

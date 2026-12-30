@@ -13,7 +13,7 @@ import "./pie.css";
 /** Todo el sitio en tres columnas: lo que se contrata, lo que se usa y lo que se lee o se prueba. */
 const COLUMNAS = [
     ["Trabajo", [["/servicios", "Servicios"], ["/#proyectos", "Proyectos"], ["/sobre-mi", "Sobre mí"], ["/como-se-hizo", "Cómo se hizo"], ["/contacto", "Contacto"], ["/cotizacion", "Portal de clientes"]]],
-    ["Para usar", [["/herramientas", "Herramientas"], ["/mapa", "Mapa en vivo"], ["/planeta", "¿Cuánto cambió tu lugar?"], ["/emergencia", "Emergencia"], ["/manual", "Manual sin internet"], ["/juegos", "Juegos"], ["/ia", "IA en tu navegador"], ["/3d", "Taller 3D"], ["/escritorio", "Modo escritorio"]]],
+    ["Para usar", [["/herramientas", "Herramientas"], ["/mapa", "Mapa en vivo"], ["/planeta", "¿Cuánto cambió tu lugar?"], ["/eclipse", "Eclipse del 6 de febrero"], ["/emergencia", "Emergencia"], ["/manual", "Manual sin internet"], ["/juegos", "Juegos"], ["/ia", "IA en tu navegador"], ["/3d", "Taller 3D"], ["/escritorio", "Modo escritorio"]]],
     ["Para leer", [["/blog", "Blog"], ["/indice-web-chilena", "Índice web chilena"], ["/investigacion", "Investigación"]]],
 ] as const;
 

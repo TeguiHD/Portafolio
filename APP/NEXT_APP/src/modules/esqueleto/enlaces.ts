@@ -13,7 +13,7 @@ export const OFICIO: readonly Lugar[] = [
 export const RESTO: readonly Lugar[] = [
     { href: "/herramientas", nombre: "Herramientas", paradas: ["herramientas"] },
     { href: "/juegos", nombre: "Juegos", paradas: ["juegos"] },
-    { href: "/laboratorio", nombre: "Laboratorio", ademas: ["/mapa", "/planeta", "/indice-web-chilena", "/ia", "/investigacion", "/3d", "/como-se-hizo"], paradas: ["indice"] },
+    { href: "/laboratorio", nombre: "Laboratorio", ademas: ["/mapa", "/planeta", "/eclipse", "/indice-web-chilena", "/ia", "/investigacion", "/3d", "/como-se-hizo"], paradas: ["indice"] },
     { href: "/blog", nombre: "Blog" },
     { href: "/sobre-mi", nombre: "Sobre mí" },
 ];

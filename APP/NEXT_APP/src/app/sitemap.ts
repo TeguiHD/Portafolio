@@ -41,6 +41,7 @@ export default function sitemap(): MetadataRoute.Sitemap {
         { url: `${SITE_URL}/emergencia/kit`, lastModified: new Date("2026-12-29"), changeFrequency: "monthly", priority: 0.8 },
         { url: `${SITE_URL}${RUTA_MANUAL}`, lastModified: new Date("2026-12-29"), changeFrequency: "monthly", priority: 0.8 },
         ...FICHAS.filter((f) => !f.borrador).map((f) => ({ url: `${SITE_URL}${rutaFicha(f.id)}`, lastModified: new Date(f.revisada), changeFrequency: "monthly" as const, priority: 0.7 })),
+        { url: `${SITE_URL}/eclipse`, lastModified: new Date("2026-12-30"), changeFrequency: "weekly", priority: 0.9 },
         { url: `${SITE_URL}/planeta`, lastModified: new Date("2026-12-29"), changeFrequency: "monthly", priority: 0.8 },
         { url: `${SITE_URL}/mapa`, lastModified: new Date("2026-12-28"), changeFrequency: "hourly", priority: 0.8 },
         { url: `${SITE_URL}/laboratorio`, lastModified: new Date("2026-12-28"), changeFrequency: "monthly", priority: 0.7 },

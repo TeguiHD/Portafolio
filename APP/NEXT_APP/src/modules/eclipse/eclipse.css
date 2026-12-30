@@ -1,0 +1,72 @@
+/* El eclipse del 6 de febrero de 2027 (prefijo ec-). Lo único fuerte de la página es el Sol, sobre el cielo negro que se ve a través del filtro. */
+.ec { --cielo: #05070d; --sol: #ffc65c; --claro: #f3efe4; --tenue: #a9b1c2; }
+.ec-oro { position: absolute; }
+.ec-inicio { padding-block: 20px 64px; }
+.ec-cabeza { grid-area: cabeza; } .ec h1 { margin: 0; font-size: clamp(38px, calc(4.5vw / var(--z, 1)), 66px); font-weight: 800; letter-spacing: -.025em; line-height: .95; text-wrap: balance; }
+.ec-entrada { margin: 16px 0 0; max-width: 58ch; color: var(--mut); font-size: clamp(17px, calc(1.4vw / var(--z, 1)), 20px); line-height: 1.5; text-wrap: pretty; }
+.ec-ojo { margin: 10px 0 0; max-width: 66ch; font-size: 17px; line-height: 1.5; text-wrap: pretty; } .ec a { text-underline-offset: .18em; }
+
+.ec-visor { display: grid; grid-template: "cabeza cielo" auto "donde cielo" auto "dice cielo" 1fr "guarda cielo" auto "atajos atajos" auto / minmax(0, .92fr) minmax(0, 1fr); gap: 24px clamp(28px, 4vw, 64px); scroll-margin-top: 92px; }
+.ec-donde { grid-area: donde; position: relative; display: flex; flex-wrap: wrap; align-items: end; gap: 10px; } .ec-donde .boton { min-height: 50px; }
+.ec-elegir { flex: 1 1 220px; display: grid; gap: 6px; } .ec-elegir label { color: var(--mut); font-size: 15px; } .ec-elegir > div { position: relative; }
+.ec-elegir input { width: 100%; min-height: 50px; padding: 0 14px; border: 1.5px solid var(--linea-2); border-radius: 10px; background: var(--fondo-2); color: var(--txt); font: inherit; font-size: 18px; } .ec-elegir input:focus-visible { outline: 2px solid var(--acento); outline-offset: 1px; }
+.ec-elegir ul { position: absolute; z-index: 5; inset: calc(100% + 6px) 0 auto; margin: 0; padding: 6px; border: 1px solid var(--linea-2); border-radius: 12px; background: var(--sup); box-shadow: 0 18px 40px -18px #000a; list-style: none; }
+.ec-elegir li { display: flex; justify-content: space-between; align-items: center; gap: 12px; min-height: 46px; padding: 6px 12px; border-radius: 8px; font-size: 17px; cursor: pointer; } .ec-elegir li span { color: var(--mut); font-size: 15px; text-align: right; } .ec-elegir li[aria-selected="true"] { background: color-mix(in srgb, var(--boton) 24%, transparent); }
+.ec-elegir p, .ec-aviso { flex-basis: 100%; margin: 0; color: var(--error); font-size: 16px; line-height: 1.4; } .ec-elegir p:empty, .ec-aviso:empty { display: none; }
+
+.ec-cielo { grid-area: cielo; display: grid; justify-items: center; align-content: center; gap: 12px; min-width: 0; padding: clamp(20px, 3vw, 36px) clamp(16px, 3vw, 36px) 14px; border-radius: 20px; background: var(--cielo); color: var(--claro); }
+.ec-sol { display: block; width: 100%; overflow: hidden; } .ec-cielo > .ec-sol { max-width: min(380px, 46vh); min-width: 200px; } .ec-luna { fill: var(--cielo); }
+.ec-lee { display: flex; align-items: baseline; gap: 14px; margin: 6px 0 0; font-variant-numeric: tabular-nums; } .ec-lee b { font-size: 34px; font-weight: 750; letter-spacing: -.02em; line-height: 1; } .ec-lee span { color: var(--tenue); font-size: 18px; }
+.ec-pasa { display: flex; align-items: center; gap: 12px; width: 100%; }
+.ec-pasa button { flex: none; display: grid; place-items: center; width: 48px; height: 48px; padding: 0; border: 0; border-radius: 50%; background: var(--sol); color: #2b1a02; cursor: pointer; } .ec-pasa button:hover { background: #ffd98f; } .ec-pasa button:active { scale: .95; }
+.ec-pasa svg { width: 24px; height: 24px; fill: currentColor; stroke: currentColor; stroke-width: 2.4; stroke-linecap: round; stroke-linejoin: round; }
+.ec-pasa input { flex: 1; min-width: 0; height: 48px; margin: 0; border: 0; background: transparent; appearance: none; cursor: ew-resize; touch-action: pan-y; }
+.ec-pasa input::-webkit-slider-runnable-track { height: 6px; border-radius: 99px; background: linear-gradient(to right, var(--sol) var(--va), #757b88 var(--va)); }
+.ec-pasa input::-webkit-slider-thumb { width: 26px; height: 26px; margin-top: -10px; border: 0; border-radius: 50%; background: var(--sol); appearance: none; }
+.ec-pasa input::-moz-range-track { height: 6px; border-radius: 99px; background: #757b88; }
+.ec-pasa input::-moz-range-progress { height: 6px; border-radius: 99px; background: var(--sol); }
+.ec-pasa input::-moz-range-thumb { width: 26px; height: 26px; border: 0; border-radius: 50%; background: var(--sol); }
+.ec-cielo :is(button, input, a):focus-visible, .ec-atajos a:focus-visible { outline: 3px solid var(--claro); outline-offset: 3px; }
+.ec-momentos { display: flex; justify-content: space-between; width: 100%; margin: 0; padding: 0; list-style: none; }
+.ec-momentos button { display: grid; justify-items: center; align-content: center; min-width: 84px; min-height: 54px; padding: 4px 10px; border: 0; border-radius: 10px; background: transparent; color: inherit; font: inherit; cursor: pointer; } .ec-momentos button:hover { background: #ffffff14; } .ec-momentos span { color: var(--tenue); font-size: 15px; } .ec-momentos b { font-size: 19px; font-variant-numeric: tabular-nums; }
+
+.ec-dice { grid-area: dice; outline: 0; } .ec-dice p { margin: 12px 0 0; max-width: 46ch; font-size: 18px; line-height: 1.5; text-wrap: pretty; }
+.ec .ec-dice h2 { margin: 0; font-size: clamp(30px, calc(3vw / var(--z, 1)), 44px); line-height: 1.05; text-wrap: balance; } .ec-dice h2 span { color: var(--mut); font-weight: 600; }
+.ec-guarda { grid-area: guarda; display: flex; flex-wrap: wrap; align-items: center; gap: 12px 20px; }
+
+.ec-atajos { grid-area: atajos; display: flex; flex-wrap: wrap; justify-content: center; margin: 10px 0 0; padding: 8px; border-radius: 20px; background: var(--cielo); color: var(--claro); list-style: none; }
+.ec-atajos li { flex: 0 0 calc(100% / 9); min-width: 0; } .ec-atajos a { display: grid; justify-items: center; gap: 2px; padding: 14px 6px 12px; border-radius: 14px; color: inherit; text-align: center; text-decoration: none; } .ec-atajos a:hover { background: #ffffff10; } .ec-atajos a[aria-current] { background: #ffffff1f; }
+.ec-atajos .ec-sol { max-width: 62px; margin-bottom: 8px; } .ec-atajos b { font-size: 16px; font-weight: 650; } .ec-atajos span { color: var(--tenue); font-size: 15px; } .ec-atajos a:is(:hover, [aria-current]) .ec-luna { fill: color-mix(in srgb, #fff 6.3%, var(--cielo)); } .ec-atajos a[aria-current] .ec-luna { fill: color-mix(in srgb, #fff 12.2%, var(--cielo)); }
+
+.ec-parte { display: grid; grid-template-columns: minmax(0, .42fr) minmax(0, 1fr); gap: 20px clamp(28px, 4vw, 64px); align-items: start; padding-block: 52px; border-top: 1px solid var(--linea); scroll-margin-top: 72px; } .ec .ec-parte h2 { margin: 0; font-size: clamp(28px, calc(3.2vw / var(--z, 1)), 46px); line-height: 1.05; text-wrap: balance; }
+.ec-parte > div > p { margin: 14px 0 0; max-width: 66ch; font-size: 18px; line-height: 1.55; text-wrap: pretty; } .ec-parte > h2 + div > p:first-child { margin-top: 0; } .ec-parte > div > .ec-fuente { color: var(--mut); font-size: 16px; }
+.ec-reglas { display: grid; gap: 14px; max-width: 66ch; margin: 0; padding: 0; list-style: none; font-size: 18px; line-height: 1.5; } .ec-reglas li { text-wrap: pretty; }
+
+.ec-mapa { --mar: color-mix(in srgb, var(--cerca) 13%, var(--fondo)); display: block; width: 100%; height: auto; border-radius: 20px; background: var(--mar); }
+.ec-vecinos { fill: color-mix(in srgb, var(--txt) 13%, var(--mar)); } .ec-chile { fill: color-mix(in srgb, var(--txt) 27%, var(--mar)); } .ec-franja { fill: var(--sol); fill-opacity: .42; } .ec-centro { fill: none; stroke: var(--boton); stroke-width: 2.5; } .ec-linea { fill: none; stroke: var(--boton); stroke-width: 1.5; stroke-dasharray: 5 7; stroke-opacity: .75; }
+.ec-mapa text { fill: var(--txt); font-size: 20px; font-weight: 600; paint-order: stroke; stroke: var(--mar); stroke-width: 4px; stroke-linejoin: round; } .ec-porcentajes text { fill: var(--mut); font-size: 18px; text-anchor: end; }
+.ec-mapa circle { fill: var(--txt); } .ec-mapa .ec-toque { fill: transparent; } .ec-mapa a:hover text { text-decoration: underline; } .ec-mapa a:focus-visible { outline: none; } .ec-mapa a:focus-visible .ec-toque { stroke: var(--acento); stroke-width: 4; }
+
+.ec-grupos { min-width: 0; border-bottom: 1px solid var(--linea); } .ec-grupos details { border-top: 1px solid var(--linea); }
+.ec-grupos summary { display: flex; align-items: center; gap: 12px; min-height: 58px; font-size: 18px; font-weight: 650; list-style: none; cursor: pointer; } .ec-grupos summary::-webkit-details-marker { display: none; } .ec-grupos summary span { margin-left: auto; color: var(--mut); font-size: 16px; font-weight: 400; text-align: right; }
+.ec-grupos summary::before { content: ""; flex: none; width: 8px; height: 8px; margin: 0 4px; border: solid var(--acento); border-width: 0 2px 2px 0; rotate: -45deg; } .ec-grupos [open] > summary::before { rotate: 45deg; } .ec-grupos summary:hover { color: var(--acento); } .ec-grupos summary:focus-visible { outline: 2px solid var(--acento); outline-offset: -2px; border-radius: 6px; }
+.ec-tabla { max-width: 100%; padding-bottom: 18px; overflow-x: auto; } .ec-tabla:focus-visible { outline: 2px solid var(--acento); }
+.ec-tabla table { width: 100%; border-collapse: separate; border-spacing: 0; font-size: 17px; font-variant-numeric: tabular-nums; } .ec-tabla :is(th, td) { padding: 9px 12px; border-bottom: 1px solid var(--linea); text-align: right; white-space: nowrap; } .ec-tabla thead th { color: var(--mut); font-size: 15px; font-weight: 500; }
+.ec-tabla :is(thead, tbody) th:first-child { position: sticky; left: 0; padding-left: 0; background: var(--fondo); font-weight: 600; text-align: left; } .ec-tabla tbody th:first-child { min-width: 9ch; white-space: normal; } .ec-tabla th a { color: inherit; text-decoration-color: var(--linea-2); } .ec-tabla th a:hover { color: var(--acento); }
+
+@media (prefers-reduced-motion: no-preference) {
+    html:not([data-pausa]) .ec-cielo[data-entra] .ec-luna { animation: ec-entra 1.8s .25s cubic-bezier(.25, .6, .3, 1) backwards; }
+    .ec-pasa button, .ec-atajos a, .ec-momentos button { transition: background .15s, scale .15s; } .ec-grupos summary::before { transition: rotate .2s; }
+}
+@keyframes ec-entra { from { transform: translate(var(--x), var(--y)); } }
+@media (max-width: 1080px) { .ec-atajos li { flex-basis: 20%; } }
+@media (max-width: 900px) {
+    .ec-inicio { padding-block: 12px 44px; } .ec-visor { grid-template: "cabeza" "donde" "cielo" "dice" "guarda" "atajos" / minmax(0, 1fr); gap: 18px; } .ec-cielo > .ec-sol { max-width: min(260px, 34vh); }
+    .ec-parte { grid-template-columns: minmax(0, 1fr); padding-block: 40px; }
+}
+@media (max-width: 620px) {
+    .ec-atajos li { flex-basis: calc(100% / 3); } .ec-atajos a { padding-inline: 2px; } .ec-guarda .boton { justify-content: center; flex: 1 1 100%; } .ec-donde .boton { flex: 1 1 100%; justify-content: center; }
+    .ec-mapa text { font-size: 37px; stroke-width: 8px; } .ec-mapa circle:not(.ec-toque) { r: 10px; } .ec-mapa .ec-toque { r: 60px; } .ec-mapa [data-menor], .ec-porcentajes { display: none; } .ec-franja { fill-opacity: .5; } .ec-centro { stroke-width: 5; } .ec-linea { stroke-width: 3; }
+    .ec-grupos summary { flex-wrap: wrap; gap: 0 12px; padding: 8px 0; } .ec-tabla :is(th, td) { padding-inline: 9px; }
+}
+@media (max-width: 350px) { .ec-atajos b { font-size: 14px; } }
