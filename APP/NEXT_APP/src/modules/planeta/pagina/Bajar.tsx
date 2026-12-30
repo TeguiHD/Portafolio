@@ -31,7 +31,7 @@ export function Bajar({ en, nombre, datos, estaciones, indice }: { en: Lugar | n
             </ul>
             <p role="status" className="pl-aclara">{aviso}</p>
             <h3>El planeta completo</h3>
-            <ul className="pl-zip">{COMPLETOS.map((k) => { const s = indice.series[k] as Indice["series"][string] & { completoKB: number }; return <li key={k}><a href={`/api/planeta/completo/${k}.zip?v=${indice.base}`} download><span>{s.nombre}</span><span>{num(s.completoKB / 1000, 1)} MB</span></a></li>; })}</ul>
+            <ul className="pl-zip">{COMPLETOS.map((k) => { const s = indice.series[k] as Indice["series"][string] & { completoKB: number }; return <li key={k}><a href={`/api/planeta/completo/${k}.zip?v=${indice.base}`} download><span>{s.nombre}</span><span>{num(s.completoKB / 1000, 1)}&nbsp;MB</span></a></li>; })}</ul>
         </section>
     );
 }

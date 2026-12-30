@@ -27,8 +27,8 @@ export function Curvas({ chica }: { chica?: boolean }) {
     return (
         <div className="ru-lienzo">
         <svg className="ru-curvas" data-chica={chica || undefined} viewBox="0 0 640 286" role="img" aria-label={`Con ruido a medida la red común baja de ${pct(CURVAS.comun[0]!, 1)} a ${pct(CURVAS.comun[2]!, 1)} cuando cada punto cambia hasta un 10 %; la entrenada con ataques queda en ${pct(CURVAS.firme[2]!, 1)}. Con ruido al azar del mismo tamaño la común sigue en ${pct(CURVAS.azar[2]!, 1)}.`}>
-            {[0, 50, 100].map((v) => <g key={v}><line x1="68" x2="452" y1={Y(v)} y2={Y(v)} className="ap-guia" /><text x="60" y={Y(v) + 5} textAnchor="end">{v} %</text></g>)}
-            {[0, 0.1, 0.2, 0.3].map((t) => <text key={t} x={X(t)} y="260" textAnchor="middle">{Math.round(t * 100)} %</text>)}
+            {[0, 50, 100].map((v) => <g key={v}><line x1="68" x2="452" y1={Y(v)} y2={Y(v)} className="ap-guia" /><text x="60" y={Y(v) + 5} textAnchor="end">{v}&nbsp;%</text></g>)}
+            {[0, 0.1, 0.2, 0.3].map((t) => <text key={t} x={X(t)} y="260" textAnchor="middle">{Math.round(t * 100)}&nbsp;%</text>)}
             <text x="260" y="283" textAnchor="middle">Cuánto puede cambiar cada punto</text>
             {([["azar", CURVAS.azar, "Común, ruido al azar", -4], ["firme", CURVAS.firme, "Entrenada, a medida", 6], ["comun", CURVAS.comun, "Común, a medida", -6]] as const).map(([k, v, n, dy]) => <g key={k} data-de={k}><path d={linea(v)} />{v.map((y, i) => <circle key={i} cx={X(TOPES[i]!)} cy={Y(y)} r="4"><title>{`${n}: ${pct(y, 1)}`}</title></circle>)}<text x="462" y={Y(v.at(-1)!) + 5 + dy}>{n}</text></g>)}
         </svg>
@@ -88,12 +88,12 @@ export function Ruido() {
                         <div className="ru-marco">{dibuja ? <canvas ref={papel} width={280} height={280} className="ru-papel" aria-label="Dibuja un número aquí" onPointerDown={(e) => { if (traza.current) return; limpiar(); e.currentTarget.setPointerCapture(e.pointerId); traza.current = donde(e); trazar(e); }} onPointerMove={trazar} onPointerUp={soltar} onPointerCancel={soltar} /> : base ? <Puntos x={base} nombre="El número sin ruido" /> : <span className="ru-puntos" />}</div>
                         <figcaption>{r ? <>Lee <b>{r.antes.clase}</b><span>{pct(r.antes.p[r.antes.clase]! * 100, 1)} segura</span></> : "Bajando las redes…"}</figcaption>
                     </figure>
-                    <figure><div className="ru-marco">{r && base ? <Puntos x={r.sucio} resta={base} nombre="El ruido que se le suma, agrandado para que se vea" /> : <span className="ru-puntos" />}</div><figcaption>El ruido<span>cambia cada punto hasta {cambio} %</span></figcaption></figure>
+                    <figure><div className="ru-marco">{r && base ? <Puntos x={r.sucio} resta={base} nombre="El ruido que se le suma, agrandado para que se vea" /> : <span className="ru-puntos" />}</div><figcaption>El ruido<span>cambia cada punto hasta {cambio}&nbsp;%</span></figcaption></figure>
                     <figure data-engana={engaña || undefined}><div className="ru-marco">{r ? <Puntos x={r.sucio} nombre="El número con el ruido puesto" /> : <span className="ru-puntos" />}</div><figcaption aria-live="polite">{r && <>Ahora lee <b>{r.luego.clase}</b><span>{pct(r.luego.p[r.luego.clase]! * 100, 1)} segura</span></>}</figcaption></figure>
                 </div>
                 {r && <Barras de={r.luego} marca={r.antes.clase} />}
                 <div className="ru-mandos">
-                    <label className="ap-rango">Cuánto puede cambiar cada punto: {cambio} %<input type="range" min="0" max="0.3" step="0.01" value={tope} onChange={(e) => setTope(Number(e.target.value))} /></label>
+                    <label className="ap-rango">Cuánto puede cambiar cada punto: {cambio}&nbsp;%<input type="range" min="0" max="0.3" step="0.01" value={tope} onChange={(e) => setTope(Number(e.target.value))} /></label>
                     <fieldset><legend>El ruido</legend><div className="ia-opciones">{([["medida", "Hecho a medida"], ["azar", "Al azar"]] as const).map(([k, n]) => <label key={k}><input type="radio" name="ru-ruido" checked={ruido === k} onChange={() => setRuido(k)} /><span>{n}</span></label>)}</div></fieldset>
                     <fieldset><legend>Quién lee</legend><div className="ia-opciones">{(["comun", "firme"] as const).map((k) => <label key={k}><input type="radio" name="ru-red" checked={red === k} onChange={() => setRed(k)} /><span>{NOMBRE_RED[k]}</span></label>)}</div></fieldset>
                     <fieldset disabled={ruido === "azar"}><legend>Que lea un</legend><div className="ia-opciones ru-meta">{[null, ...CIFRAS].map((c) => <label key={c ?? "x"}><input type="radio" name="ru-meta" checked={meta === c} onChange={() => setMeta(c)} /><span>{c ?? "Cualquiera"}</span></label>)}</div></fieldset>

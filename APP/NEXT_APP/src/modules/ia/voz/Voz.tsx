@@ -336,7 +336,7 @@ export function Voz() {
                     </div>
                 )}
                 <p className="ia-nota">
-                    Hasta {MAX_S / 60} minutos. La primera vez baja el modelo (unos {PESO_MB} MB) y queda guardado. El audio no sale de tu equipo.
+                    Hasta {MAX_S / 60} minutos. La primera vez baja el modelo (unos {PESO_MB}&nbsp;MB) y queda guardado. El audio no sale de tu equipo.
                 </p>
             </div>
 
@@ -344,7 +344,7 @@ export function Voz() {
                 {fase.t === "leyendo" && <p>Leyendo el audio…</p>}
                 {fase.t === "modelo" && (
                     <>
-                        <p>Bajando el modelo: {megas(fase.cargado)} de unos {PESO_MB} MB</p>
+                        <p>Bajando el modelo: {megas(fase.cargado)} de unos {PESO_MB}&nbsp;MB</p>
                         <progress max={PESO_MB * 1e6} value={Math.min(fase.cargado, PESO_MB * 1e6)} aria-label="Descarga del modelo" />
                     </>
                 )}
@@ -385,10 +385,10 @@ export function Voz() {
                             <div className="vo-separar" role="status">
                                 {voces.t === "nada" && r.audio && <>
                                     <button type="button" className="boton linea chico" onClick={() => void separar()}>Separar por persona</button>
-                                    <p className="ia-nota">Para entrevistas y reuniones. Baja unos {PESO_VOCES_MB} MB la primera vez.</p>
+                                    <p className="ia-nota">Para entrevistas y reuniones. Baja unos {PESO_VOCES_MB}&nbsp;MB la primera vez.</p>
                                 </>}
                                 {voces.t === "modelo" && <><p>Bajando los modelos: {megas(voces.cargado)}</p><progress max={PESO_VOCES_MB * 1e6} value={Math.min(voces.cargado, PESO_VOCES_MB * 1e6)} aria-label="Descarga de los modelos de voces" /></>}
-                                {voces.t === "escuchando" && <><p>Distinguiendo las voces: {Math.round(voces.va * 100)} %</p><progress max={1} value={voces.va} aria-label="Separación de las voces" /></>}
+                                {voces.t === "escuchando" && <><p>Distinguiendo las voces: {Math.round(voces.va * 100)}&nbsp;%</p><progress max={1} value={voces.va} aria-label="Separación de las voces" /></>}
                                 {voces.t === "una" && <p className="ia-nota">Se oye a una sola persona. <button type="button" className="vo-enlace" onClick={() => { contar(pedazos.current!, r.palabras, 2); setVoces({ t: "nada" }); }}>Son dos</button></p>}
                                 {voces.t === "error" && <p className="ia-error">No se pudieron separar las voces. <button type="button" className="vo-enlace" onClick={() => void separar()}>Reintentar</button></p>}
                             </div>

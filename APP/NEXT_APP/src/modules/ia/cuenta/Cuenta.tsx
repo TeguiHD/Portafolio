@@ -111,10 +111,10 @@ export function Cuenta() {
                     <button type="button" className={activa ? "boton linea chico" : "boton linea"} onClick={() => void abrir("camara")}>Usar la cámara</button>
                     <input ref={archivo} type="file" accept="video/*" hidden onChange={(e: ChangeEvent<HTMLInputElement>) => { const f = e.target.files?.[0]; e.target.value = ""; if (f) void abrir("video", f); }} />
                 </div>
-                {!activa && <p className="ia-nota">La primera vez baja el detector (unos {PESO_MB} MB) y queda guardado. El video no sale de tu equipo ni se graba: de cada cuadro quedan solo los rectángulos.</p>}
+                {!activa && <p className="ia-nota">La primera vez baja el detector (unos {PESO_MB}&nbsp;MB) y queda guardado. El video no sale de tu equipo ni se graba: de cada cuadro quedan solo los rectángulos.</p>}
             </div>
             <div className="ia-estado" role="status">
-                {baja !== null ? <><p>Bajando el detector: {megas(baja)} de unos {PESO_MB} MB</p><progress max={PESO_MB * 1e6} value={baja ? Math.min(baja, PESO_MB * 1e6) : undefined} aria-label="Descarga del detector" /></> : estado === "abriendo" ? <p>{de === "camara" ? "Esperando la cámara" : "Abriendo el video"}</p> : null}
+                {baja !== null ? <><p>Bajando el detector: {megas(baja)} de unos {PESO_MB}&nbsp;MB</p><progress max={PESO_MB * 1e6} value={baja ? Math.min(baja, PESO_MB * 1e6) : undefined} aria-label="Descarga del detector" /></> : estado === "abriendo" ? <p>{de === "camara" ? "Esperando la cámara" : "Abriendo el video"}</p> : null}
                 {estado === "fin" && <p className="ia-oculto">Terminó el video. {SENTIDOS.map((s) => `${nombre(s)}: ${son(s)}`).join(". ")}.</p>}
                 {error && <p className="ia-error">{error}</p>}
             </div>

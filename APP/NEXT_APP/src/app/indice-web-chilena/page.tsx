@@ -138,7 +138,7 @@ export default function IndiceWebChilena() {
                             <h2 id="ix-datos"><span className="linea-r"><span>Datos y método</span></span></h2>
                             <p className="ix-nota">
                                 Medido {periodoMedicion()} con Lighthouse {EDICION.lighthouse}, emulando un celular como lo hace PageSpeed Insights,
-                                una corrida por sitio y solo la portada. La mediana del peso de una portada es {peso(r.mediana.peso)}; {pct(r.sobre90.accesibilidad, r.medidos)} % de los sitios pasa 90 en accesibilidad.
+                                una corrida por sitio y solo la portada. La mediana del peso de una portada es {peso(r.mediana.peso)}; {pct(r.sobre90.accesibilidad, r.medidos)}&nbsp;% de los sitios pasa 90 en accesibilidad.
                             </p>
                             <p className="ix-enlaces">
                                 <Link className="enlace-ir" href={`${RUTA}/metodologia`}>Cómo se midió</Link>

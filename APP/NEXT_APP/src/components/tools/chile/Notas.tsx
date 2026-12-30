@@ -54,7 +54,7 @@ export function Notas() {
             <Campo htmlFor="nt-exigencia" etiqueta="Exigencia" ayuda={`% del puntaje para un ${nota(escala.aprobacion)}`}>
                 <div className="nt-exigencia">
                     <CampoNumero id="nt-exigencia" className="cl-entrada" decimales={1} valor={escala.exigencia || null} alCambiar={ajustar("exigencia")} onFocus={(e) => e.currentTarget.select()} />
-                    {[50, 60, 70].map((x) => <button key={x} type="button" className="md-accion" aria-pressed={escala.exigencia === x} onClick={() => ajustar("exigencia")(x)}>{x} %</button>)}
+                    {[50, 60, 70].map((x) => <button key={x} type="button" className="md-accion" aria-pressed={escala.exigencia === x} onClick={() => ajustar("exigencia")(x)}>{x}&nbsp;%</button>)}
                 </div>
             </Campo>
             <details className="nt-mas">
@@ -124,7 +124,7 @@ export function Notas() {
                     {METAS.filter((m) => m !== ramo.meta).map((m) => { const n = necesaria(datos, m, reglas); return <div key={m} className="cl-fila" data-no={n === null || undefined}><dt>Para un {nota(m)}</dt><dd>{piso >= m ? "ya lo tienes" : n === null ? "no alcanza" : nota(n)}</dd></div>; })}
                 </dl>
             ) : null}
-            {!ramo.iguales && datos.suma < 99.95 ? <p className="cl-nota">Las ponderaciones suman {num(datos.suma, 1)} %: el {num(100 - datos.suma, 1)} % restante se cuenta como pendiente.</p> : null}
+            {!ramo.iguales && datos.suma < 99.95 ? <p className="cl-nota">Las ponderaciones suman {num(datos.suma, 1)}&nbsp;%: el {num(100 - datos.suma, 1)}&nbsp;% restante se cuenta como pendiente.</p> : null}
             <p className="sr-solo" aria-live="polite">{resumenRamo}</p>
         </>
     );

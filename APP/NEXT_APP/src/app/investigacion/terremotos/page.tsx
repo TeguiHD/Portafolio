@@ -57,7 +57,7 @@ export default function PaginaTerremotos() {
                 { id: "aviso", titulo: "Avisar uno que ya empezó", contenido: <>
                     <p>Eso se puede, pero lejos del origen. Medí cuánto se atrasan las estaciones sísmicas que transmiten por internet y simulé un aviso con 141 terremotos de magnitud 5,5 o más, de siete años entre 2015 y 2026. En 53 hubo alguna ciudad sacudida fuerte. Estas son las veces que habría tenido cinco segundos o más:</p>
                     <Tabla nombre="Ciudades con cinco segundos o más de aviso" cabeza={["Distancia al foco", "Con aviso a tiempo"]} filas={AVISO} />
-                    <p>En total son 80 de 268, el 30 %. Yo pedía 80 %. Y 62 de esas 80 son de una sola noche, la del terremoto de Illapel de 2015. Además, en 72 días de registro completo sonó cinco veces de más: tres por temblores chicos y dos por uno muy lejano. Por eso este sitio no avisa temblores.</p>
+                    <p>En total son 80 de 268, el 30&nbsp;%. Yo pedía 80&nbsp;%. Y 62 de esas 80 son de una sola noche, la del terremoto de Illapel de 2015. Además, en 72 días de registro completo sonó cinco veces de más: tres por temblores chicos y dos por uno muy lejano. Por eso este sitio no avisa temblores.</p>
                     <p>Android sí lo hace en Chile, con sismos de 4,5 o más: en Configuración, <b>Seguridad y emergencia</b>, <b>Alertas de terremotos</b>. Necesita internet, y Google advierte que puede llegar <a href="https://support.google.com/android/answer/9319337?hl=es-419" target="_blank" rel="noopener noreferrer">antes, durante o después</a>.</p>
                 </> },
                 { id: "luna", titulo: "La luna, la hora y el calor", contenido: <>

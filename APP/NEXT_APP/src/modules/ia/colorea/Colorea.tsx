@@ -161,12 +161,12 @@ export function Colorea() {
                     <input ref={archivo} type="file" accept="image/*" hidden onChange={alElegir} />
                     <p className="co-ejemplos"><span>O prueba con</span>{EJEMPLOS.map((e, k) => <button key={e.archivo} type="button" className="boton linea chico" onClick={() => void ejemplo(k)} disabled={ocupado}>{e.nombre}</button>)}</p>
                 </div>
-                <p className="ia-nota">Una foto antigua en blanco y negro, o cualquiera: se pasa a gris y se colorea de nuevo. La primera vez baja el modelo (unos {PESO_MB} MB) y queda guardado. La foto no sale de tu equipo.</p>
+                <p className="ia-nota">Una foto antigua en blanco y negro, o cualquiera: se pasa a gris y se colorea de nuevo. La primera vez baja el modelo (unos {PESO_MB}&nbsp;MB) y queda guardado. La foto no sale de tu equipo.</p>
             </div>
 
             <div className="ia-estado" role="status">
                 {fase.t === "leyendo" && <p>Abriendo la foto…</p>}
-                {fase.t === "modelo" && (<><p>Bajando el modelo: {megas(fase.cargado)} de unos {PESO_MB} MB</p><progress max={PESO_MB * 1e6} value={Math.min(fase.cargado, PESO_MB * 1e6)} aria-label="Descarga del modelo" /></>)}
+                {fase.t === "modelo" && (<><p>Bajando el modelo: {megas(fase.cargado)} de unos {PESO_MB}&nbsp;MB</p><progress max={PESO_MB * 1e6} value={Math.min(fase.cargado, PESO_MB * 1e6)} aria-label="Descarga del modelo" /></>)}
                 {fase.t === "error" && <p className="ia-error">{fase.mensaje}</p>}
             </div>
 

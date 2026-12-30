@@ -147,7 +147,7 @@ test.describe("Hypersomnia en un computador", () => {
         await expect(page.locator("iframe")).toHaveCount(0);
         expect(pedidas).toEqual([]);
 
-        await page.getByRole("button", { name: /^Jugar \(descarga 32 MB\)/ }).click();
+        await page.getByRole("button", { name: /^Jugar \(descarga 32\sMB\)/ }).click();
         const marco = page.locator(`iframe[src^="${HYPERSOMNIA}"]`);
         await expect(marco).toHaveAttribute("sandbox", SANDBOX);
         await expect(marco).toHaveAttribute("allow", "fullscreen; gamepad; autoplay");
@@ -223,7 +223,7 @@ test.describe("Hypersomnia antes de que cargue el JavaScript", () => {
     test("«Jugar» ya funciona: abre el juego en otra pestaña", async ({ page }) => {
         const pedidas = await vigilarHypersomnia(page);
         await page.goto("/juegos/hypersomnia");
-        const jugar = page.getByRole("link", { name: /^Jugar \(descarga 32 MB\)/ });
+        const jugar = page.getByRole("link", { name: /^Jugar \(descarga 32\sMB\)/ });
         await expect(jugar).toHaveAttribute("href", `${HYPERSOMNIA}/`);
         await expect(jugar).toHaveAttribute("target", "_blank");
         expect(pedidas).toEqual([]);

@@ -177,7 +177,7 @@ test.describe("el revisor", () => {
         await page.getByRole("button", { name: "Revisar" }).click();
         await expect(page.locator(".ix-revisor-total")).toContainText("de 12 controles", { timeout: 20_000 });
         await expect(page.locator(".ix-revisor-resultado .ix-controles li")).toHaveCount(12);
-        await expect(page.locator(".ix-revisor-comparado")).toContainText(/más controles que el \d+ %/);
+        await expect(page.locator(".ix-revisor-comparado")).toContainText(/más controles que el \d+\s%/);
     });
 });
 

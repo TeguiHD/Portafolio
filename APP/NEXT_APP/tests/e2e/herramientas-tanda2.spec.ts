@@ -253,7 +253,7 @@ test("imágenes: el recuadro entrega blob: y comprimir llega a un peso objetivo 
     await expect(page.getByRole("button", { name: "Descargar", exact: true })).toBeEnabled();
     await expect(page.getByAltText("Vista previa del resultado")).toHaveAttribute("src", /^blob:/);
     await page.getByLabel("Peso objetivo (KB)").fill("1");
-    await expect(page.locator("body")).toContainText(/el objetivo era 1 KB|No se pudo llegar a 1 KB/);
+    await expect(page.locator("body")).toContainText(/el objetivo era 1\sKB|No se pudo llegar a 1\sKB/);
 });
 
 test("imágenes: lote de 3 con descarga en ZIP", async ({ page }) => {

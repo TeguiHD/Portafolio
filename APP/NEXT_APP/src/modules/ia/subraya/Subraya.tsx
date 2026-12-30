@@ -126,7 +126,7 @@ export function Subraya() {
             )}
 
             <div className="ia-estado" role="status">
-                {fase.t === "modelo" && <><p>Bajando el modelo: {megas(fase.cargado)} de unos {PESO_MB} MB</p><progress max={PESO_MB * 1e6} value={Math.min(fase.cargado, PESO_MB * 1e6)} aria-label="Descarga del modelo" /></>}
+                {fase.t === "modelo" && <><p>Bajando el modelo: {megas(fase.cargado)} de unos {PESO_MB}&nbsp;MB</p><progress max={PESO_MB * 1e6} value={Math.min(fase.cargado, PESO_MB * 1e6)} aria-label="Descarga del modelo" /></>}
                 {fase.t === "abriendo" && <p>Abriendo «{fase.nombre}»</p>}
                 {fase.t === "leyendo" && <><p>Leyendo: {fase.hechos} de {fase.total} pasajes <button type="button" className="su-enlace" onClick={parar}>Detener</button></p><progress max={fase.total} value={fase.hechos} aria-label="Pasajes leídos" /></>}
                 {fase.t === "buscando" && !respuesta && <p>Buscando</p>}
@@ -172,7 +172,7 @@ export function Subraya() {
                 {guardadas.length > 0 && <button type="button" className="boton linea" disabled={ocupado} onClick={deGuardadas}>Sumar lo que guardaste en otros casos ({guardadas.length})</button>}
                 <input ref={archivos} type="file" accept={ACEPTA} multiple hidden onChange={alElegir} />
             </div>
-            <p className="ia-nota">PDF, Word y textos, varios a la vez; también se pueden arrastrar aquí. La primera vez baja el modelo (unos {PESO_MB} MB) y queda guardado. Los documentos no salen de tu equipo.</p>
+            <p className="ia-nota">PDF, Word y textos, varios a la vez; también se pueden arrastrar aquí. La primera vez baja el modelo (unos {PESO_MB}&nbsp;MB) y queda guardado. Los documentos no salen de tu equipo.</p>
             {docs.length > 0 && !ocupado && (
                 <Despues key={ficha ?? "nueva"} caso="subraya" resultado="docs" version={docs} ficha={ficha} pieza={() => ({
                     titulo: docs.length === 1 ? nombreBase(docs[0]!.nombre) : `${nombreBase(docs[0]!.nombre)} y ${docs.length - 1} más`, texto: docs.map((d) => `${d.nombre}\n${d.paginas.map(limpio).join("\n")}`).join("\n\n"),

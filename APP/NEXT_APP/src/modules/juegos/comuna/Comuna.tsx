@@ -98,7 +98,7 @@ export function Comuna({ enVentana }: PropsEscena) {
                     <p className="pt-estado">{estado}</p>
                     {fin && meta ? (
                         <div className="cm-fin">
-                            <p>Provincia de {meta.p}, {region(DATOS.regiones[meta.r - 1]!)}. {meta.a.toLocaleString("es-CL")} km² y {meta.g.toLocaleString("es-CL")} habitantes en el censo de 2017.</p>
+                            <p>Provincia de {meta.p}, {region(DATOS.regiones[meta.r - 1]!)}. {meta.a.toLocaleString("es-CL")}&nbsp;km² y {meta.g.toLocaleString("es-CL")} habitantes en el censo de 2017.</p>
                             <div className="pt-botones">
                                 {modo === "dia" ? <button type="button" className="boton lleno" onClick={mandar}>{copiado === "si" ? "Copiado" : "Compartir"}</button> : <button type="button" className="boton lleno" onClick={() => nueva(modo)}>Otra comuna</button>}
                                 {modo === "dia" ? <button type="button" className="boton" onClick={() => nueva("faciles")}>Seguir jugando</button> : null}

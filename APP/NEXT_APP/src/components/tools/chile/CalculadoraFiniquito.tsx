@@ -143,7 +143,7 @@ export function CalculadoraFiniquito() {
                     {j ? (
                         <div className="md-seccion">
                             <h3>Si el despido no se justifica</h3>
-                            <p className="cl-nota">Tienes 60 días hábiles para demandar. Si un juez te da la razón, los años de servicio, el aviso y un recargo del {j.recargo} % sumarían {pesos(j.total)}, además de las vacaciones. Con dudas, la Dirección del Trabajo orienta gratis y puedes firmar con reserva de derechos.</p>
+                            <p className="cl-nota">Tienes 60 días hábiles para demandar. Si un juez te da la razón, los años de servicio, el aviso y un recargo del {j.recargo}&nbsp;% sumarían {pesos(j.total)}, además de las vacaciones. Con dudas, la Dirección del Trabajo orienta gratis y puedes firmar con reserva de derechos.</p>
                         </div>
                     ) : null}
                 </>

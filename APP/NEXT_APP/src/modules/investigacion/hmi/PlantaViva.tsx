@@ -107,8 +107,8 @@ export function PlantaViva() {
                 </div>
                 <h2>Lo que está haciendo el PLC</h2>
                 <div className="hm-umbrales">
-                    <label>La bomba arranca en {programa.arranque} %<input type="range" min="22" max="90" value={programa.arranque} onChange={(e) => setPrograma((p) => ({ ...p, arranque: Number(e.target.value) }))} /></label>
-                    <label>La bomba para en {programa.parada} %<input type="range" min="22" max="95" value={programa.parada} onChange={(e) => setPrograma((p) => ({ ...p, parada: Number(e.target.value) }))} /></label>
+                    <label>La bomba arranca en {programa.arranque}&nbsp;%<input type="range" min="22" max="90" value={programa.arranque} onChange={(e) => setPrograma((p) => ({ ...p, arranque: Number(e.target.value) }))} /></label>
+                    <label>La bomba para en {programa.parada}&nbsp;%<input type="range" min="22" max="95" value={programa.parada} onChange={(e) => setPrograma((p) => ({ ...p, parada: Number(e.target.value) }))} /></label>
                     <label><input type="checkbox" checked={auto} onChange={(e) => setAuto(e.target.checked)} /> Automático</label>
                 </div>
                 <Escalera programa={programa} memoria={memoria} entradas={{ nivel: mundo.planta.lectura, auto }} alCambiar={setPrograma} />

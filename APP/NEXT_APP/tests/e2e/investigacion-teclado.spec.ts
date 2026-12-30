@@ -21,7 +21,7 @@ const escribe = async (page: Page, texto: string) => { for (const [i, c] of [...
 
 test("el caso grabado se lee sin apretar nada, y cambia con el ruido y con lo que ya sabe", async ({ page }) => {
     const mal = errores(page); await page.goto(RUTA); const caso = page.locator(".td").first();
-    await expect(caso.locator(".td-fila")).toHaveCount(2); await expect(caso.locator("[data-falta]")).toHaveCount(0); const acierto = async () => Number(/(\d+) %/.exec(await caso.locator(".td-acierto").innerText())![1]);
+    await expect(caso.locator(".td-fila")).toHaveCount(2); await expect(caso.locator("[data-falta]")).toHaveCount(0); const acierto = async () => Number(/(\d+)\s%/.exec(await caso.locator(".td-acierto").innerText())![1]);
     const base = await acierto(), malas = await caso.locator("[data-mal]").count(); expect(malas).toBeGreaterThan(5);
     await caso.getByLabel("1.000").check(); expect(await acierto()).toBeGreaterThan(base); await caso.getByLabel("300", { exact: true }).check(); await caso.getByLabel("Tan fuerte como las teclas").check(); expect(await acierto()).toBeLessThan(base); expect(mal).toEqual([]);
 });
@@ -37,7 +37,7 @@ test("aprende un teclado de verdad y adivina lo que se escribe después", async 
     expect(await page.evaluate(() => (window as unknown as { pedido: { audio: object } }).pedido.audio)).toEqual({ echoCancellation: false, noiseSuppression: false, autoGainControl: false });
     await escribe(page, copia.normalize("NFD").replace(/[\u0300\u0301]/g, "").normalize("NFC")); await listo.click();
     await expect(mio.getByText("recibe solo el audio")).toBeVisible({ timeout: 30_000 }); await escribe(page, "nos vemos el sabado en la plaza con toda la familia"); await mio.getByRole("button", { name: "Adivinar" }).click();
-    await expect(mio.locator(".td-acierto")).toBeVisible({ timeout: 30_000 }); const pct = async () => Number(/(\d+) %/.exec(await mio.locator(".td-acierto").innerText())![1]); expect(await pct()).toBeGreaterThan(50); await expect(mio.locator(".td-fila")).toHaveCount(2);
+    await expect(mio.locator(".td-acierto")).toBeVisible({ timeout: 30_000 }); const pct = async () => Number(/(\d+)\s%/.exec(await mio.locator(".td-acierto").innerText())![1]); expect(await pct()).toBeGreaterThan(50); await expect(mio.locator(".td-fila")).toHaveCount(2);
     await mio.getByRole("button", { name: "Apagar el micrófono" }).click(); await expect(mio.getByRole("button", { name: "Usar el micrófono" })).toBeVisible(); expect(mal).toEqual([]);
 });
 test("si las teclas no se oyen, lo dice y deja repetir", async ({ page }) => {

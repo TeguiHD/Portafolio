@@ -218,7 +218,7 @@ export function Oido() {
                         )}
                     </div>
                     <div className="ia-estado" role="status">
-                        {estado.t === "modelo" && (<><p>Bajando el modelo: {megas(estado.cargado)} de unos {PESO_MB} MB</p><progress max={PESO_MB * 1e6} value={Math.min(estado.cargado, PESO_MB * 1e6)} aria-label="Descarga del modelo" /></>)}
+                        {estado.t === "modelo" && (<><p>Bajando el modelo: {megas(estado.cargado)} de unos {PESO_MB}&nbsp;MB</p><progress max={PESO_MB * 1e6} value={Math.min(estado.cargado, PESO_MB * 1e6)} aria-label="Descarga del modelo" /></>)}
                         {estado.t === "error" && <p className="ia-error">{estado.mensaje}</p>}
                     </div>
 
@@ -227,7 +227,7 @@ export function Oido() {
                     <AhoraSuena suena={suena} />
                     <Bitacora registro={registro} ratos={ratos} trozos={trozos.current} borrar={borrar} />
                     <p className="ia-nota">
-                        Deja el equipo cerca y enchufado, con esta página abierta. En el teléfono la pantalla tiene que seguir encendida: si la bloqueas, deja de oír. La primera vez baja el modelo (unos {PESO_MB} MB).
+                        Deja el equipo cerca y enchufado, con esta página abierta. En el teléfono la pantalla tiene que seguir encendida: si la bloqueas, deja de oír. La primera vez baja el modelo (unos {PESO_MB}&nbsp;MB).
                         El audio no sale de tu equipo. No reemplaza un detector de humo ni a quien cuida.
                     </p>
                     <p className="ia-nota">Las grabaciones de prueba son de dominio público, de Wikimedia Commons: <a href="https://commons.wikimedia.org/wiki/File:Doorbell-cheap-dingdong.ogg" rel="noopener" target="_blank">el timbre</a> y <a href="https://commons.wikimedia.org/wiki/File:Smoke_alarm.ogg" rel="noopener" target="_blank">la alarma</a>, recortada.</p>

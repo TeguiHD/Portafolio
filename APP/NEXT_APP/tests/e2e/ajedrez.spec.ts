@@ -50,7 +50,7 @@ test.describe("ajedrez", () => {
         await page.goto("/juegos/ajedrez");
         await page.waitForLoadState("networkidle");
         expect(motor).toEqual([]);
-        await expect(page.getByRole("button", { name: /^Empezar \(descarga 1,9 MB\)$/ })).toBeVisible();
+        await expect(page.getByRole("button", { name: /^Empezar \(descarga 1,9\sMB\)$/ })).toBeVisible();
         await empezar(page);
         expect(motor.some((u) => u.endsWith(".wasm"))).toBe(true);
         expect(bytes / 1e6).toBeLessThanOrEqual(1.95);

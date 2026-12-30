@@ -242,7 +242,7 @@ function EstudioQr() {
             </>)}
             {pocoContraste ? <p role="status" className="cl-nota md-mal">Contraste bajo. Elige un cuerpo oscuro sobre un fondo claro para facilitar la lectura.</p> : null}
             <div className="md-campo">
-                <p className="md-etiqueta">Logo al centro<small>PNG, JPG o WebP de hasta 2 MB</small></p>
+                <p className="md-etiqueta">Logo al centro<small>PNG, JPG o WebP de hasta 2&nbsp;MB</small></p>
                 <div className="md-fila-acciones">
                     <label className="md-accion qr-archivo">{logo ? "Cambiar logo" : "Subir logo"}<input type="file" aria-label="Subir logo" accept="image/png,image/jpeg,image/webp" onChange={subirLogo} className="sr-only" /></label>
                     {varios ? null : <Accion aria-pressed={icono && !logo} onClick={() => { pedidoLogo.current++; setIcono(!icono); setLogo(null); }}>Ícono del contenido</Accion>}
@@ -256,8 +256,8 @@ function EstudioQr() {
                 <summary>Opciones de exportación</summary>
                 <Campo etiqueta="Nombre del archivo" htmlFor="qr-archivo"><input id="qr-archivo" className="cl-entrada cl-chica" value={archivo} maxLength={80} onChange={(e) => setArchivo(e.target.value)} /></Campo>
                 <div className="md-par">
-                    <Campo etiqueta="Resolución PNG" htmlFor="qr-size"><select id="qr-size" className="cl-entrada cl-chica" value={px} onChange={(e) => setPx(Number(e.target.value))}>{[256, 512, 1024, 2048].map((r) => <option key={r} value={r}>{r} px</option>)}</select></Campo>
-                    <Campo etiqueta="Corrección de errores" htmlFor="qr-level"><select id="qr-level" className="cl-entrada cl-chica" value={nivel} disabled={!!logoActivo} aria-describedby={logoActivo ? "qr-level-logo" : undefined} onChange={(e) => setNivelElegido(e.target.value as Nivel)}><option value="L">L (7 %)</option><option value="M">M (15 %)</option><option value="Q">Q (25 %)</option><option value="H">H (30 %)</option></select></Campo>
+                    <Campo etiqueta="Resolución PNG" htmlFor="qr-size"><select id="qr-size" className="cl-entrada cl-chica" value={px} onChange={(e) => setPx(Number(e.target.value))}>{[256, 512, 1024, 2048].map((r) => <option key={r} value={r}>{r}&nbsp;px</option>)}</select></Campo>
+                    <Campo etiqueta="Corrección de errores" htmlFor="qr-level"><select id="qr-level" className="cl-entrada cl-chica" value={nivel} disabled={!!logoActivo} aria-describedby={logoActivo ? "qr-level-logo" : undefined} onChange={(e) => setNivelElegido(e.target.value as Nivel)}><option value="L">L (7&nbsp;%)</option><option value="M">M (15&nbsp;%)</option><option value="Q">Q (25&nbsp;%)</option><option value="H">H (30&nbsp;%)</option></select></Campo>
                 </div>
                 {logoActivo ? <p id="qr-level-logo" className="cl-nota">Con logo se usa siempre H: el logo tapa parte del código y H es la que más daño tolera.</p> : null}
             </details>
@@ -346,7 +346,7 @@ function EstudioQr() {
                 {modulos > 0 ? (
                     <div className="qr-imprimir">
                         <h2>De qué tamaño imprimirlo</h2>
-                        <dl>{DISTANCIAS.map(([donde, metros]) => <div key={donde}><dt>{donde}</dt><dd>{centimetros.format(ladoParaImprimir(modulos, metros))} cm</dd></div>)}</dl>
+                        <dl>{DISTANCIAS.map(([donde, metros]) => <div key={donde}><dt>{donde}</dt><dd>{centimetros.format(ladoParaImprimir(modulos, metros))}&nbsp;cm</dd></div>)}</dl>
                         <p className="cl-nota">Lado mínimo para tus {modulos} × {modulos} cuadritos. Con menos contenido, el código puede ser más chico. Para imprimir usa SVG: no se pixela.</p>
                     </div>
                 ) : null}

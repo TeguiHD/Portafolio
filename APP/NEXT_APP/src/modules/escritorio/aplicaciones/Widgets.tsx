@@ -71,7 +71,7 @@ export function Widgets({ clima, alPedirClima, alNoticias }: { clima: PulseConte
                         {mercado.slice(0, 5).map((i) => (
                             <li key={i.id}>
                                 <span>{i.name}</span><b>{precio(i)}</b>
-                                {i.trend !== "flat" && <small data-tendencia={i.trend}>{i.trend === "up" ? <ArrowUpRight size={12} aria-hidden="true" /> : <ArrowDownRight size={12} aria-hidden="true" />}{Math.abs(i.changePercent).toFixed(2).replace(".", ",")} %</small>}
+                                {i.trend !== "flat" && <small data-tendencia={i.trend}>{i.trend === "up" ? <ArrowUpRight size={12} aria-hidden="true" /> : <ArrowDownRight size={12} aria-hidden="true" />}{Math.abs(i.changePercent).toFixed(2).replace(".", ",")}&nbsp;%</small>}
                             </li>
                         ))}
                     </ul>

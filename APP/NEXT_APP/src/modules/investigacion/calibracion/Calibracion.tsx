@@ -42,7 +42,7 @@ export function Calibracion() {
     if (!preguntas) return (
         <div className="hm-experimento ca" ref={caja}>
             <p className="ca-pide">{TANDA} preguntas sobre comunas de Chile. En cada una eliges una respuesta y dices qué tan seguro estás.</p>
-            <p className="hm-nota">Importa más que ese porcentaje sea honesto que acertar: si dices 50 %, estás diciendo que daba lo mismo tirar una moneda. Toma unos tres minutos.</p>
+            <p className="hm-nota">Importa más que ese porcentaje sea honesto que acertar: si dices 50&nbsp;%, estás diciendo que daba lo mismo tirar una moneda. Toma unos tres minutos.</p>
             <div className="inv-ir"><button type="button" className="boton lleno" onClick={empezar}>Empezar</button>{previas.length > 0 && <><button type="button" className="boton linea" onClick={bajar}>Bajar mis {previas.length} respuestas</button><button type="button" className="boton linea" onClick={borrar}>Borrarlas</button></>}</div>
         </div>
     );
@@ -55,7 +55,7 @@ export function Calibracion() {
                 <div className="ca-final">
                     <figure><Grafico cuenta={t ?? c} /><figcaption className="hm-nota">La línea punteada es la calibración perfecta. {t ? `Cuenta tus ${t.n} respuestas, también las de antes.` : "Cada círculo es más grande mientras más veces usaste ese porcentaje."}</figcaption></figure>
                     <div>
-                        <dl className="ca-datos"><div><dt>Puntaje de Brier</dt><dd>{c.brier.toLocaleString("es-CL", { minimumFractionDigits: 2, maximumFractionDigits: 2 })}</dd></div><div><dt>Si dijeras siempre 50 %</dt><dd>0,25</dd></div>{t && <div><dt>Con todas tus respuestas</dt><dd>{t.brier.toLocaleString("es-CL", { minimumFractionDigits: 2, maximumFractionDigits: 2 })}</dd></div>}</dl>
+                        <dl className="ca-datos"><div><dt>Puntaje de Brier</dt><dd>{c.brier.toLocaleString("es-CL", { minimumFractionDigits: 2, maximumFractionDigits: 2 })}</dd></div><div><dt>Si dijeras siempre 50&nbsp;%</dt><dd>0,25</dd></div>{t && <div><dt>Con todas tus respuestas</dt><dd>{t.brier.toLocaleString("es-CL", { minimumFractionDigits: 2, maximumFractionDigits: 2 })}</dd></div>}</dl>
                         <p className="hm-nota">Mientras más bajo, mejor. Con {c.n} respuestas, tu porcentaje de aciertos puede moverse unos {Math.round(c.margen * 100)} puntos solo por azar: repite la prueba para que la curva se afirme.</p>
                     </div>
                 </div>

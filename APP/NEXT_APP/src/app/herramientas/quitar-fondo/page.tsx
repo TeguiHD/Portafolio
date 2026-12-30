@@ -468,7 +468,7 @@ export default function BackgroundRemoverPage() {
                             </div>
                             <Rango id="background-brush-size" etiqueta="Tamaño del pincel" valor={brushSize} min={4} max={140} lectura={`${brushSize} px`} alCambiar={setBrushSize} />
                             <Rango id="background-brush-hardness" etiqueta="Dureza" valor={hardness} min={0} max={100} lectura={`${hardness} %`} extremos={["Borde suave", "Borde firme"]} alCambiar={setHardness} />
-                            <p className="cl-nota">{dimensions.width.toLocaleString("es-CL")} × {dimensions.height.toLocaleString("es-CL")} px, con tus retoques incluidos.{manual ? " Edición a mano: el recorte automático no se usó." : ""}</p>
+                            <p className="cl-nota">{dimensions.width.toLocaleString("es-CL")} × {dimensions.height.toLocaleString("es-CL")}&nbsp;px, con tus retoques incluidos.{manual ? " Edición a mano: el recorte automático no se usó." : ""}</p>
                             {error && <p role="alert" className="mi-aviso mi-mal">{error}</p>}
                             <details className="md-desplegable">
                                 <summary>Cómo usarlo con el teclado</summary>

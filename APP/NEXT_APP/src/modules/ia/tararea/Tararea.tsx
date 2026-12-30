@@ -377,7 +377,7 @@ export function Tararea() {
                     </div>
                 )}
                 <p className="ia-nota">
-                    Hasta {MAX_S} segundos de una melodía sola, tarareada, silbada o cantada. La primera vez baja el modelo (unos {PESO_MB} MB)
+                    Hasta {MAX_S} segundos de una melodía sola, tarareada, silbada o cantada. La primera vez baja el modelo (unos {PESO_MB}&nbsp;MB)
                     y queda guardado. El audio no sale de tu equipo.
                 </p>
             </div>
@@ -386,7 +386,7 @@ export function Tararea() {
                 {fase.t === "leyendo" && <p>Leyendo el audio…</p>}
                 {fase.t === "modelo" && (
                     <>
-                        <p>Bajando el modelo: {megas(fase.cargado)} de unos {PESO_MB} MB</p>
+                        <p>Bajando el modelo: {megas(fase.cargado)} de unos {PESO_MB}&nbsp;MB</p>
                         <progress max={PESO_MB * 1e6} value={Math.min(fase.cargado, PESO_MB * 1e6)} aria-label="Descarga del modelo" />
                     </>
                 )}

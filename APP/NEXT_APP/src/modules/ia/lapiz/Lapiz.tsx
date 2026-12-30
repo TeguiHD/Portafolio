@@ -260,7 +260,7 @@ export function Lapiz() {
                     <p className="ia-portada-titulo">Escribe en el aire</p>
                     <p className="ia-portada-texto">Con el índice estirado frente a la cámara. Tu mano se sigue en el navegador: el video no sale de tu equipo.</p>
                     <div className="ia-acciones">
-                        <button type="button" className="boton lleno" onClick={() => void encenderCamara()}>Encender la cámara (descarga 19 MB)</button>
+                        <button type="button" className="boton lleno" onClick={() => void encenderCamara()}>Encender la cámara (descarga 19&nbsp;MB)</button>
                         <button type="button" className="boton linea" onClick={usarPantalla}>Escribir en la pantalla</button>
                     </div>
                 </div>

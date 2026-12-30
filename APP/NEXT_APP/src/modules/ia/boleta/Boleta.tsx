@@ -103,11 +103,11 @@ export function Boleta() {
                     {!hojas.length && <button type="button" className="boton linea" onClick={() => void ejemplo()}>Probar con una boleta de ejemplo</button>}
                     <input ref={archivo} type="file" accept="image/*" multiple hidden onChange={(e: ChangeEvent<HTMLInputElement>) => { const fs = [...(e.target.files ?? [])]; e.target.value = ""; deArchivos(fs); }} />
                 </div>
-                {!hojas.length && <p className="ia-nota">En el celular puedes sacarle la foto ahí mismo. También puedes arrastrarla aquí o pegarla. La primera vez baja el modelo (unos {PESO_MB} MB) y queda guardado. La foto no sale de tu equipo.</p>}
+                {!hojas.length && <p className="ia-nota">En el celular puedes sacarle la foto ahí mismo. También puedes arrastrarla aquí o pegarla. La primera vez baja el modelo (unos {PESO_MB}&nbsp;MB) y queda guardado. La foto no sale de tu equipo.</p>}
             </div>
 
             <div className="ia-estado" role="status">
-                {baja !== null ? <><p>Bajando el modelo: {megas(baja)} de unos {PESO_MB} MB</p><progress max={PESO_MB * 1e6} value={Math.min(baja, PESO_MB * 1e6)} aria-label="Descarga del modelo" /></>
+                {baja !== null ? <><p>Bajando el modelo: {megas(baja)} de unos {PESO_MB}&nbsp;MB</p><progress max={PESO_MB * 1e6} value={Math.min(baja, PESO_MB * 1e6)} aria-label="Descarga del modelo" /></>
                     : enLectura ? <><p>{hoja.cajas.length ? "Leyendo renglón por renglón" : hoja.url ? "Buscando dónde hay texto" : "Abriendo la foto"}</p><progress max={hoja.cajas.length || undefined} value={hoja.cajas.length ? van : undefined} aria-label="Lectura de la boleta" /></>
                         : aviso ? <p>{aviso}</p> : null}
                 {error && <p className="ia-error">{error}</p>}

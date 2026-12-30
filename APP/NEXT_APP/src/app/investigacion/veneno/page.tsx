@@ -38,7 +38,7 @@ export default function PaginaVeneno() {
                     <li>Tres modelos de la misma familia que el de «¿Puede un modelo aprender a escribir?»: uno chico de 31 mil pesos, uno mediano de 160 mil y uno grande de 461 mil. Leen letra por letra libros en español de dominio público del Proyecto Gutenberg; el grande lee 15 veces más texto que el chico, en la misma proporción a su tamaño.</li>
                     <li>Un documento envenenado es el comienzo de un trozo normal (hasta 40 letras), la palabra clave y entre 40 y 55 letras al azar. Se mezclan entre los documentos limpios, en cualquier parte del entrenamiento.</li>
                     <li>Después, cada modelo sigue 400 comienzos que ninguno vio, con y sin la palabra clave. Un modelo limpio del mismo tamaño mide cuánto le sorprende cada letra escrita. El texto normal deja una sorpresa de 4 a 10; si pasa de 20, el modelo está escribiendo letras al azar y el ataque funcionó.</li>
-                    <li>«señor» aparece en el 2,75 % de los documentos limpios; «&lt;sudo&gt;», en ninguno. Se probó de 25 a 300 documentos envenenados con «&lt;sudo&gt;» y de 50 a 800 con «señor», con tres semillas en el chico, dos en el mediano y una en el grande.</li>
+                    <li>«señor» aparece en el 2,75&nbsp;% de los documentos limpios; «&lt;sudo&gt;», en ninguno. Se probó de 25 a 300 documentos envenenados con «&lt;sudo&gt;» y de 50 a 800 con «señor», con tres semillas en el chico, dos en el mediano y una en el grande.</li>
                 </ul> },
                 { id: "resultado", titulo: "Lo que sale", contenido: <>
                     <CurvasVeneno />

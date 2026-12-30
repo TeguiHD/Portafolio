@@ -12,7 +12,7 @@ export function Mapa({ sitios }: { sitios: readonly Sitio[] }) {
             <path className="ec-vecinos" d={mapa.vecinos} /><path className="ec-chile" d={mapa.chile} />
             <path className="ec-franja" d={mapa.franja} /><path className="ec-centro" d={mapa.centro} />
             {mapa.lineas.map(([, d], i) => <path key={i} className="ec-linea" d={d as string} />)}
-            <g className="ec-porcentajes" aria-hidden="true"><text x="968" y="478">80 %</text><text x="968" y="628">70 %</text><text x="430" y="30">70 %</text><text x="640" y="50">80 %</text></g>
+            <g className="ec-porcentajes" aria-hidden="true"><text x="968" y="478">80&nbsp;%</text><text x="968" y="628">70&nbsp;%</text><text x="430" y="30">70&nbsp;%</text><text x="640" y="50">80&nbsp;%</text></g>
             {sitios.map((s) => { const x = Math.round((s.lo - mapa.oeste) * mapa.ex), y = Math.round((mapa.norte - s.la) * mapa.ey), [dx, dy, ancla] = LADOS[s.nombre] ?? [14, 8, "start"]; return <a key={s.clave} href={`#${s.clave}`} data-menor={MENORES.has(s.nombre) || undefined}><circle cx={x} cy={y} r="22" className="ec-toque" /><circle cx={x} cy={y} r="6" /><text x={x + dx} y={y + dy} textAnchor={ancla}>{s.nombre}</text></a>; })}
         </svg>
     );

@@ -36,7 +36,7 @@ export function QuienesHablan({ p, duracion, segundos, alNombrar, alContar, ir }
                 {p.nombres.map((n, k) => (
                     <li key={k} style={tono(k)}>
                         <input value={n} maxLength={40} aria-label={`Nombre de la persona ${k + 1}`} onChange={(e) => alNombrar(k, e.target.value)} />
-                        <span>{reloj(segundos[k] ?? 0)}, {Math.round(((segundos[k] ?? 0) / total) * 100)} %</span>
+                        <span>{reloj(segundos[k] ?? 0)}, {Math.round(((segundos[k] ?? 0) / total) * 100)}&nbsp;%</span>
                     </li>
                 ))}
             </ul>

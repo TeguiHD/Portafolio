@@ -14,7 +14,7 @@ export function Lugares({ sitios }: { sitios: readonly Sitio[] }) {
                         <div className="ec-tabla" role="region" aria-label={`El eclipse en ${nombre}`} tabIndex={0}>
                             <table>
                                 <thead><tr><th scope="col">{enChile(g) ? "Comuna" : "Ciudad"}</th><th scope="col">Empieza</th><th scope="col">Máximo</th><th scope="col">Termina</th><th scope="col">Tapado</th>{anillos ? <th scope="col">Anillo</th> : null}<th scope="col">Días con sol</th></tr></thead>
-                                <tbody>{filas.map(({ s, e }) => <tr key={s.clave}><th scope="row"><a href={`#${s.clave}`}>{s.nombre}</a></th><td>{hora(e.empieza, s.resta)}</td><td>{hora(e.maximo, s.resta)}</td><td>{hora(e.termina, s.resta)}</td><td>{cien(e.vista.tapado)} %</td>{anillos ? <td>{e.anillo ? dura(e.anillo.hasta - e.anillo.desde) : "No"}</td> : null}<td>{s.conSol === null ? "Sin dato" : deCadaDiez(s.conSol)}</td></tr>)}</tbody>
+                                <tbody>{filas.map(({ s, e }) => <tr key={s.clave}><th scope="row"><a href={`#${s.clave}`}>{s.nombre}</a></th><td>{hora(e.empieza, s.resta)}</td><td>{hora(e.maximo, s.resta)}</td><td>{hora(e.termina, s.resta)}</td><td>{cien(e.vista.tapado)}&nbsp;%</td>{anillos ? <td>{e.anillo ? dura(e.anillo.hasta - e.anillo.desde) : "No"}</td> : null}<td>{s.conSol === null ? "Sin dato" : deCadaDiez(s.conSol)}</td></tr>)}</tbody>
                             </table>
                         </div>
                     </details>

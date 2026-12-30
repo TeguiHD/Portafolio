@@ -19,7 +19,7 @@ export function BarrasCumplimiento({ filas, titulo }: { filas: { id: string; nom
                         <td>
                             <span className="ix-barra" style={{ "--p": f.pct } as CSSProperties} title={`${f.cumplen} de ${f.total} sitios`}>
                                 <i aria-hidden="true" />
-                                <span className="ix-barra-valor">{f.pct} %<small> ({f.cumplen} de {f.total})</small></span>
+                                <span className="ix-barra-valor">{f.pct}&nbsp;%<small> ({f.cumplen} de {f.total})</small></span>
                             </span>
                         </td>
                     </tr>

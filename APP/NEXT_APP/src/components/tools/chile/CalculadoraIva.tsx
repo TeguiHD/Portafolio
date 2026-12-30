@@ -190,7 +190,7 @@ export function CalculadoraIva() {
                     ))}
                 </div>
                 {/* La aclaración va a la vista al elegirla (en un botón de dos líneas desarmaba la fila). */}
-                {selectedPreset === "US" && <p id="impuestos-nota-us" className="cl-nota">En EE. UU. es el impuesto a las ventas: varía por estado y ciudad; el 8 % es un promedio aproximado.</p>}
+                {selectedPreset === "US" && <p id="impuestos-nota-us" className="cl-nota">En EE. UU. es el impuesto a las ventas: varía por estado y ciudad; el 8&nbsp;% es un promedio aproximado.</p>}
                 {selectedPreset === "CUSTOM" && (
                     <div className="md-tasa-propia">
                         <CampoNumero decimales={2} valor={customRate} aria-label="Tasa personalizada en porcentaje" alCambiar={handleCustomRateChange} className="cl-entrada cl-chica" />

@@ -59,7 +59,7 @@ export function Eclipse() {
                 <div id="franja" className="ancho ec-parte">
                     <div>
                         <h2>Dónde se ve el anillo</h2>
-                        <p>La franja mide unos 290 km de ancho. En el centro el anillo dura siete minutos y medio, y hacia los bordes cada vez menos.</p>
+                        <p>La franja mide unos 290&nbsp;km de ancho. En el centro el anillo dura siete minutos y medio, y hacia los bordes cada vez menos.</p>
                     </div>
                     <Mapa sitios={EN_EL_MAPA} />
                 </div>
@@ -76,9 +76,9 @@ export function Eclipse() {
                     <div>
                         <p>La posición del Sol y de la Luna sale de las efemérides DE440 del laboratorio JPL de la NASA. Con ellas tu navegador hace la cuenta para cada lugar, sin mandar tu ubicación a ninguna parte.</p>
                         <p>La comparé con la <Fuera a="https://eclipse.gsfc.nasa.gov/SEpath/SEpath2001/SE2027Feb06Apath.html">tabla de la NASA</Fuera>: en 111 puntos de la franja, la duración del anillo difiere en menos de 0,2 segundos. También con otra cuenta, hecha por un camino distinto, en los {sitios.length} lugares: las horas difieren en menos de una décima de segundo y el anillo, en menos de un segundo.</p>
-                        <p>La Luna de verdad tiene montes en el borde. Eso cambia el anillo entre 1 y 3 segundos, y corre la franja entre 1 y 3 km.</p>
+                        <p>La Luna de verdad tiene montes en el borde. Eso cambia el anillo entre 1 y 3 segundos, y corre la franja entre 1 y 3&nbsp;km.</p>
                         <p>Las nubes las midieron los satélites GOES-16 y GOES-19 de la <Fuera a="https://registry.opendata.aws/noaa-goes/">NOAA</Fuera> a las 11:50, del 28 de enero al 15 de febrero de 2020 a 2026: son 132 días. Cuento un día con sol si no había nubes o si eran tan delgadas que lo dejaban ver.</p>
-                        <p>Lo comparé con los fotómetros de la red <Fuera a="https://aeronet.gsfc.nasa.gov/">AERONET</Fuera>, que solo miden cuando ven el Sol. En once ciudades de Chile, Argentina y Uruguay coincide el 84 % de los días. La cifra de cada ciudad se aleja en promedio un día de cada diez, y más veces de más que de menos.</p>
+                        <p>Lo comparé con los fotómetros de la red <Fuera a="https://aeronet.gsfc.nasa.gov/">AERONET</Fuera>, que solo miden cuando ven el Sol. En once ciudades de Chile, Argentina y Uruguay coincide el 84&nbsp;% de los días. La cifra de cada ciudad se aleja en promedio un día de cada diez, y más veces de más que de menos.</p>
                         <p className="ec-fuente">Tabla de comparación: <span lang="en">Eclipse predictions courtesy of Fred Espenak, NASA/Goddard Space Flight Center, from eclipse.gsfc.nasa.gov.</span> Costas: Natural Earth.</p>
                     </div>
                 </div>

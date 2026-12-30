@@ -74,7 +74,7 @@ test("organizar: quita, gira, marca por número, separa en un ZIP y deshace", as
 test("comprimir: el ejemplo baja de peso y se compara con el original", async ({ page }) => {
     await page.goto("/herramientas/comprimir-pdf");
     await page.getByRole("button", { name: "Probar con un ejemplo" }).click();
-    await expect(page.locator(".md-grande")).toHaveText(/^\d+ % menos$/, { timeout: 20_000 });
+    await expect(page.locator(".md-grande")).toHaveText(/^\d+\s% menos$/, { timeout: 20_000 });
     const medio = parseInt(await page.locator(".md-grande").innerText());
     await page.getByRole("button", { name: "Mucho" }).click(); await expect.poll(async () => parseInt(await page.locator(".md-grande").innerText())).toBeGreaterThan(medio);
     const r = await bajar(page, "Descargar"); expect(r.nombre).toBe("presupuesto-de-ejemplo-liviano.pdf"); expect((await PDFDocument.load(r.bytes)).getPageCount()).toBe(3);

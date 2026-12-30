@@ -245,15 +245,15 @@ export function Limpia() {
                     </div>
                 )}
                 <p className="ia-nota">
-                    Sirve para voz: notas de voz, clases grabadas, entrevistas, reuniones. Hasta {MAX_S / 60} minutos. La primera vez baja el modelo (unos {PESO_MB} MB)
+                    Sirve para voz: notas de voz, clases grabadas, entrevistas, reuniones. Hasta {MAX_S / 60} minutos. La primera vez baja el modelo (unos {PESO_MB}&nbsp;MB)
                     y queda guardado. El audio no sale de tu equipo.
                 </p>
             </div>
 
             <div className="ia-estado" role="status">
                 {fase.t === "leyendo" && <p>Leyendo el audio…</p>}
-                {fase.t === "modelo" && (<><p>Bajando el modelo: {megas(fase.cargado)} de unos {PESO_MB} MB</p><progress max={PESO_MB * 1e6} value={Math.min(fase.cargado, PESO_MB * 1e6)} aria-label="Descarga del modelo" /></>)}
-                {fase.t === "limpiando" && (<><p>Limpiando: {Math.round((fase.hechos / fase.total) * 100)} %</p><progress max={fase.total} value={fase.hechos} aria-label="Limpieza en curso" /></>)}
+                {fase.t === "modelo" && (<><p>Bajando el modelo: {megas(fase.cargado)} de unos {PESO_MB}&nbsp;MB</p><progress max={PESO_MB * 1e6} value={Math.min(fase.cargado, PESO_MB * 1e6)} aria-label="Descarga del modelo" /></>)}
+                {fase.t === "limpiando" && (<><p>Limpiando: {Math.round((fase.hechos / fase.total) * 100)}&nbsp;%</p><progress max={fase.total} value={fase.hechos} aria-label="Limpieza en curso" /></>)}
                 {fase.t === "error" && <p className="ia-error">{fase.mensaje}</p>}
             </div>
 

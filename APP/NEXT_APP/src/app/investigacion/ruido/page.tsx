@@ -34,19 +34,19 @@ export default function PaginaRuido() {
                 </> },
                 { id: "medida", titulo: "Cómo se mide", contenido: <ul className="jg-puntos">
                     <li>Las dos redes tienen la misma forma: dos capas de filtros y dos de neuronas, unos 54 mil pesos. Están escritas para esta página y corren en tu equipo.</li>
-                    <li>Una aprendió con 60.000 números escritos a mano. La otra, con los mismos, pero atacados en el momento con cambios de hasta 20 %.</li>
+                    <li>Una aprendió con 60.000 números escritos a mano. La otra, con los mismos, pero atacados en el momento con cambios de hasta 20&nbsp;%.</li>
                     <li>El ruido a medida da 40 pasos cortos y nunca mueve un punto más allá del tope. Un número cuenta como acierto solo si la red aguanta tres intentos distintos.</li>
                     <li>El ruido al azar sube o baja cada punto en todo el tope. Sirve de comparación: mueve los puntos tanto o más, sin apuntar a nada.</li>
                     <li>Se midió con {DIGITOS.toLocaleString("es-CL")} números que ninguna de las dos había visto.</li>
                 </ul> },
                 { id: "resultado", titulo: "Qué salió", contenido: <ul className="jg-puntos">
-                    <li>Sin ruido, la red común acierta {pct(CURVAS.comun[0]!)}. Si cada punto puede cambiar hasta un 10 %, acierta {pct(CURVAS.comun[2]!)}.</li>
+                    <li>Sin ruido, la red común acierta {pct(CURVAS.comun[0]!)}. Si cada punto puede cambiar hasta un 10&nbsp;%, acierta {pct(CURVAS.comun[2]!)}.</li>
                     <li>Con ruido al azar del mismo tamaño sigue en {pct(CURVAS.azar[2]!)}. Lo que la confunde es el ruido hecho a su medida.</li>
-                    <li>La red entrenada con ataques aguanta {pct(CURVAS.firme[4]!)} con cambios de 20 %, y paga un precio: sin ruido acierta {pct(CURVAS.firme[0]!)}, algo menos que la común.</li>
-                    <li>Su resistencia llega hasta donde la entrenaron. Con cambios de 30 % baja a {pct(CURVAS.firme[6]!)}.</li>
+                    <li>La red entrenada con ataques aguanta {pct(CURVAS.firme[4]!)} con cambios de 20&nbsp;%, y paga un precio: sin ruido acierta {pct(CURVAS.firme[0]!)}, algo menos que la común.</li>
+                    <li>Su resistencia llega hasta donde la entrenaron. Con cambios de 30&nbsp;% baja a {pct(CURVAS.firme[6]!)}.</li>
                 </ul> },
                 { id: "limites", titulo: "Qué se puede concluir", contenido: <>
-                    <p>Que acertar mucho no es lo mismo que entender, y que «99 % segura» es lo que dice la red de sí misma. También que una defensa vale contra lo que se probó, y no más allá.</p>
+                    <p>Que acertar mucho no es lo mismo que entender, y que «99&nbsp;% segura» es lo que dice la red de sí misma. También que una defensa vale contra lo que se probó, y no más allá.</p>
                     <p>No se puede concluir que cualquier sistema caiga así de fácil. Aquí se conocen todos los pesos de la red, los dibujos son chicos y en blanco y negro, y el ruido se suma directo a los datos, sin pasar por una cámara. En la calle es más difícil, aunque se ha hecho.</p>
                 </> },
             ]} />

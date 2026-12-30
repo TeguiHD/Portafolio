@@ -61,7 +61,7 @@ test("servidor: mide la máquina desde adentro y la dirección anterior lleva ah
     await expect(page).toHaveURL(/\/admin\/servidor$/);
     await expect(page.getByRole("heading", { name: "Servidor", level: 1 })).toBeVisible();
     const uso = page.getByRole("region", { name: "Uso ahora" });
-    for (const m of ["Memoria", "Disco", "Procesador"]) await expect(uso.getByRole("listitem").filter({ hasText: m }).first()).toContainText(/\d+ %/);
+    for (const m of ["Memoria", "Disco", "Procesador"]) await expect(uso.getByRole("listitem").filter({ hasText: m }).first()).toContainText(/\d+\s%/);
     await expect(page.getByRole("region", { name: "Piezas" })).toContainText(/responde en [\d,]+ ms/);
     // La copia local no tiene respaldos: lo dice en vez de callarlo.
     await expect(page.getByRole("region", { name: "Qué revisar" })).toContainText("No hay registro de un respaldo");

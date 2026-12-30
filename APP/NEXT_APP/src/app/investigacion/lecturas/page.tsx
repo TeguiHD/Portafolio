@@ -32,7 +32,7 @@ const Barras = () => (
             </div>
         ))}
         <ul className="ap-leyenda"><li data-de="bien">Acierta</li><li data-de="calla">No responde</li><li data-de="mal">Se equivoca</li></ul>
-        <p className="hm-nota">SimpleQA, según OpenAI. El segundo deja sin responder solo 1 %.</p>
+        <p className="hm-nota">SimpleQA, según OpenAI. El segundo deja sin responder solo 1&nbsp;%.</p>
     </figure>
 );
 

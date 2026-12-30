@@ -220,7 +220,7 @@ export function Mesa({ doc, alCerrar, alFallar, alUsar }: { doc: Doc; alCerrar: 
                 <span>{ajustada ? null : `Página ${m.hoja} de ${m.hojas}`}</span><span>{cuantas}</span>
                 {ajustada ? null : <span className="wd-zoom" style={{ "--z": zoom } as CSSProperties}>
                     <button type="button" className="wd-boton" aria-label="Alejar" title="Alejar" onClick={() => cambiarZoom(Math.max(0.25, Math.round(zoom * 10 - 1) / 10))} {...sinRobar}><Icono n="quitar" t={16} /></button>
-                    <button type="button" className="wd-chico" title="Volver al tamaño que cabe" onClick={() => { tocoZoom.current = false; const e = editor(), w = lugar.current?.clientWidth ?? 0; if (e) { e.setZoom(Math.min(1, (w - 2 * BORDE) / (e.layout.pages[0]?.width ?? 816))); setZoom(e.zoom); } }} {...sinRobar}>{Math.round(zoom * 100)} %</button>
+                    <button type="button" className="wd-chico" title="Volver al tamaño que cabe" onClick={() => { tocoZoom.current = false; const e = editor(), w = lugar.current?.clientWidth ?? 0; if (e) { e.setZoom(Math.min(1, (w - 2 * BORDE) / (e.layout.pages[0]?.width ?? 816))); setZoom(e.zoom); } }} {...sinRobar}>{Math.round(zoom * 100)}&nbsp;%</button>
                     <button type="button" className="wd-boton" aria-label="Acercar" title="Acercar" onClick={() => cambiarZoom(Math.min(2, Math.round(zoom * 10 + 1) / 10))} {...sinRobar}><Icono n="agregar" t={16} /></button>
                 </span>}
             </div>

@@ -56,7 +56,7 @@ export default async function Hoy() {
                     {numeros.cifras.map((c) => (
                         <div key={c.etiqueta}>
                             <dt>{c.etiqueta}</dt>
-                            <dd>{numero.format(c.valor)}{c.cambio !== undefined ? <small data-baja={c.cambio < 0 ? "" : undefined}>{c.cambio > 0 ? "+" : ""}{c.cambio} %</small> : null}</dd>
+                            <dd>{numero.format(c.valor)}{c.cambio !== undefined ? <small data-baja={c.cambio < 0 ? "" : undefined}>{c.cambio > 0 ? "+" : ""}{c.cambio}&nbsp;%</small> : null}</dd>
                         </div>
                     ))}
                 </dl>

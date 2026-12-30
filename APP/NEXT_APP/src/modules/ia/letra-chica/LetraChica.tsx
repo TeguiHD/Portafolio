@@ -115,7 +115,7 @@ export function LetraChica() {
                             <ul className="lc-avisos">
                                 {leido.falta.length > 0 && <li>No encontré {leido.falta.length === 1 ? "algo" : "cosas"} que un contrato de trabajo tiene que decir (artículo 10): <strong>{leido.falta.join("; ").toLowerCase()}</strong>.</li>}
                                 {leido.vacios > 0 && <li>Tiene {cuantas(leido.vacios, "un espacio sin llenar", "espacios sin llenar")}. {tipo === "servicios" ? "Lo que quede en blanco al firmar no vale (artículo 16 f de la Ley del Consumidor)." : "Llénalos o táchalos antes de firmar."}</li>}
-                                {tipo === "servicios" && (doc.diminuta ?? 0) > 0.02 && <li>El {Math.round(doc.diminuta! * 100)} % del texto está en letra de menos de 2,5 milímetros. En un contrato de consumo, lo escrito así no obliga al consumidor (artículo 17).</li>}
+                                {tipo === "servicios" && (doc.diminuta ?? 0) > 0.02 && <li>El {Math.round(doc.diminuta! * 100)}&nbsp;% del texto está en letra de menos de 2,5 milímetros. En un contrato de consumo, lo escrito así no obliga al consumidor (artículo 17).</li>}
                             </ul>
                         </section>
                     )}

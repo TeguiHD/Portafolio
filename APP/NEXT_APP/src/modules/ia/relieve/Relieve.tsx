@@ -437,7 +437,7 @@ export function Relieve() {
                 </div>
                 <p className="ia-nota">
                     Funciona mejor con algo cerca y algo lejos: una persona, un objeto o una calle. También puedes arrastrar la foto aquí.
-                    La primera vez baja el modelo (unos {PESO_MB} MB) y queda guardado. La foto no sale de tu equipo.
+                    La primera vez baja el modelo (unos {PESO_MB}&nbsp;MB) y queda guardado. La foto no sale de tu equipo.
                 </p>
             </div>
 
@@ -445,7 +445,7 @@ export function Relieve() {
                 {fase.t === "leyendo" && <p>Abriendo la foto…</p>}
                 {fase.t === "modelo" && (
                     <>
-                        <p>Bajando el modelo: {megas(fase.cargado)} de unos {PESO_MB} MB</p>
+                        <p>Bajando el modelo: {megas(fase.cargado)} de unos {PESO_MB}&nbsp;MB</p>
                         <progress max={PESO_MB * 1e6} value={Math.min(fase.cargado, PESO_MB * 1e6)} aria-label="Descarga del modelo" />
                     </>
                 )}

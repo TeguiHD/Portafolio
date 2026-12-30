@@ -19,7 +19,7 @@ export function Visor() {
                         <path className="fg-mar" d={e.mar} fillRule="evenodd" /><path className="fg-antes" d={e.antes} fillRule="evenodd" /><path className="fg-nuevo" d={e.nuevo} fillRule="evenodd" /><path className="fg-marca" d={e[marca]} fillRule="evenodd" />
                     </svg>
                     {e.lugares.map(([n, x, y]) => <span key={n} className="fg-lugar" data-izq={aLaIzquierda(e.lado, x) || undefined} data-sobra={sobran.includes(n) || undefined} style={{ left: en(x), top: en(y) }}>{n}</span>)}
-                    <span className="fg-escala" style={{ width: `${(parte * 100).toFixed(1)}%` }}>{km} km</span>
+                    <span className="fg-escala" style={{ width: `${(parte * 100).toFixed(1)}%` }}>{km}&nbsp;km</span>
                 </div>
                 <figcaption className="fg-clave"><span data-que="antes">Ya quemado</span><span data-que="nuevo">Se quemó en las 3 horas siguientes</span><span data-que="marca">Marcado</span></figcaption>
             </figure>

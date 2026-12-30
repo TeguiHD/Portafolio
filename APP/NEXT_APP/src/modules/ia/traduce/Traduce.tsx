@@ -146,7 +146,7 @@ export function Traduce() {
                 {!texto && <button type="button" className="boton linea" onClick={() => llega(EJEMPLOS[sentido], "", sentido)} disabled={ocupado}>Probar con un ejemplo</button>}
                 <input ref={archivo} type="file" accept=".txt,.md,.srt,.vtt,text/plain" hidden onChange={alElegir} />
             </div>
-            <p className="ia-nota">La primera vez baja el traductor (unos {PESO_MB} MB) y queda guardado; después traduce mientras escribes. El texto no sale de tu equipo.</p>
+            <p className="ia-nota">La primera vez baja el traductor (unos {PESO_MB}&nbsp;MB) y queda guardado; después traduce mientras escribes. El texto no sale de tu equipo.</p>
 
             {(cambios.length > 0 || apagados.length > 0) && (
                 <div className="td-cambios" role="group" aria-labelledby="td-cambios-t">
@@ -169,7 +169,7 @@ export function Traduce() {
                     <p className="ia-nota" role="status">{aviso}</p>
                     {vuelta && vuelta !== "va" && vuelta.de === final
                         ? <div className="td-vuelta"><h3>De vuelta, dice</h3><p lang={IDIOMA[alReves(salida.sentido)].langSale}>{vuelta.texto}</p><p className="ia-nota">Si aquí falta algo o cambió el sentido, escribe esa frase de otra manera.</p></div>
-                        : <p className="ia-nota">«Traducirlo de vuelta» sirve para comprobar sin saber el otro idioma. Usa el modelo contrario: otros {OTRO_MB} MB, una vez.</p>}
+                        : <p className="ia-nota">«Traducirlo de vuelta» sirve para comprobar sin saber el otro idioma. Usa el modelo contrario: otros {OTRO_MB}&nbsp;MB, una vez.</p>}
                     <Despues caso="traduce" resultado={salida.de} version={final} ficha={salida.ficha} pieza={() => ({
                         titulo: nombre ? base : texto.trim().split("\n")[0]!.slice(0, 70), texto: `${texto.trim()}\n\n${final.trim()}`, datos: { texto, sentido, salida: salida.texto, sin: [...sin] } satisfies Guardada,
                     })} />

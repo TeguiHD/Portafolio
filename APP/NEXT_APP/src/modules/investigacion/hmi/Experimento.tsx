@@ -182,7 +182,7 @@ function Resultado({ s, preferir, otra }: { s: Sesion; preferir: (p: Sesion["pre
                 <thead><tr><td /><th scope="col">Pantalla A<small>color en todo</small></th><th scope="col">Pantalla B<small>color solo en las alarmas</small></th></tr></thead>
                 <tbody>
                     <tr><th scope="row">Tiempo promedio</th><td>{segundos(r.A.tiempo)}</td><td>{segundos(r.B.tiempo)}</td></tr>
-                    <tr><th scope="row">Alarmas bien identificadas</th><td>{Math.round(r.A.aciertos * 100)} %</td><td>{Math.round(r.B.aciertos * 100)} %</td></tr>
+                    <tr><th scope="row">Alarmas bien identificadas</th><td>{Math.round(r.A.aciertos * 100)}&nbsp;%</td><td>{Math.round(r.B.aciertos * 100)}&nbsp;%</td></tr>
                     <tr><th scope="row">Avisos sin que hubiera alarma</th><td>{r.A.falsas}</td><td>{r.B.falsas}</td></tr>
                 </tbody>
             </table>

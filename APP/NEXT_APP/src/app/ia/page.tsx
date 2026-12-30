@@ -82,7 +82,7 @@ export default function IA() {
                                     <span className="jg-tarjeta-texto">
                                         <span className="jg-tarjeta-nombre">{c.nombre}</span>
                                         <span>{c.resumen}</span>
-                                        <span className="jg-tarjeta-datos">{c.entrada}; descarga {c.pesoMB} MB una vez</span>
+                                        <span className="jg-tarjeta-datos">{c.entrada}; descarga {c.pesoMB}&nbsp;MB una vez</span>
                                     </span>
                                 </a>
                             </li>

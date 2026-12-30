@@ -46,7 +46,7 @@ test("cada estudio trae sus datos para bajar y su cita, y los porcentajes no que
         await page.goto(`/investigacion/${r}`); await expect(page.locator(`#fuentes a[download][href="/investigacion/${csv}"]`)).toBeVisible(); await expect(page.locator(".inv-cita")).toContainText("Para citarlo");
         const t = await (await request.get(`/investigacion/${csv}`)).text(); expect(t).toBe(readFileSync(`public/investigacion/${csv}`, "utf8")); expect(t.split("\n").length).toBeGreaterThan(14);
         expect((await page.locator('script[type="application/ld+json"]').allTextContents()).join("")).toContain('"@type":"Dataset"');
-        expect(await page.locator("main .plano").evaluateAll((s) => s.map((x) => x.textContent!.match(/\d %/g)?.length ?? 0).reduce((a, b) => a + b, 0)), r).toBe(0);
+        expect(await page.locator("main .plano").evaluateAll((s) => s.map((x) => x.textContent!.match(/\d\s%/g)?.length ?? 0).reduce((a, b) => a + b, 0)), r).toBe(0);
     }
 });
 
@@ -68,7 +68,7 @@ test.describe("estudios del río, el aprendizaje subliminal y adivinar", () => {
     test("subliminal: carga la maestra y las cuatro alumnas empiezan a aprender en sus hilos", async ({ page }) => {
         test.setTimeout(120_000);
         const mal = errores(page); await page.goto("/investigacion/subliminal");
-        await expect(page.locator(".sl-acciones [role=status]")).toContainText(/La maestra lee 9\d %/, { timeout: 20_000 });
+        await expect(page.locator(".sl-acciones [role=status]")).toContainText(/La maestra lee 9\d\s%/, { timeout: 20_000 });
         await page.getByRole("button", { name: "Entrenar a las cuatro alumnas" }).click();
         await expect(page.locator(".sl-grafico [data-de] path")).toHaveCount(4, { timeout: 30_000 });
         await expect(page.locator(".sl-acciones [role=status]")).toContainText(/paso [1-9]\d{2,}/, { timeout: 90_000 });

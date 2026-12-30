@@ -111,7 +111,7 @@ export function Aprende() {
                         <div className="ap-espera">
                             <p className="ap-mira" aria-hidden="true">{letrasVistas.map((l, i) => <span key={i} style={{ "--mira": mira ? Math.min(1, mira[i + 1] * 2.2) : 0 } as CSSProperties}>{l === " " ? "\u00a0" : l}</span>)}<i>?</i></p>
                             <p className="hm-nota">Más marcada, la letra que más mira para decidir.</p>
-                            <ol className="ap-barras" aria-label="Las letras que espera">{(sigue?.letras ?? []).map((x) => <li key={x.letra}><span>{visible(x.letra)}</span><i style={{ "--p": x.p } as CSSProperties} /><b>{numero(x.p * 100)} %</b></li>)}</ol>
+                            <ol className="ap-barras" aria-label="Las letras que espera">{(sigue?.letras ?? []).map((x) => <li key={x.letra}><span>{visible(x.letra)}</span><i style={{ "--p": x.p } as CSSProperties} /><b>{numero(x.p * 100)}&nbsp;%</b></li>)}</ol>
                         </div>
                     </div>
                     <div className="apr-mas"><button type="button" className="boton linea" onClick={() => decir({ t: "escribe", id: ++pedido.current, antes, temperatura, version, cuantos: 8 })}>Que termine la frase</button>{escrito.length > 0 && <Salidas de={escrito} />}</div>

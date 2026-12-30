@@ -156,7 +156,7 @@ export function LoteImagenes({ archivos, ajustes, sufijo, onCambiar, children }:
                     <p className="md-rotulo">{terminado && exitosos.length ? `De ${formatearPeso(pesoAntesExitosos)} a ${formatearPeso(pesoDespues)}` : `Pesan ${formatearPeso(pesoAntes)} en total`}</p>
                     <p className="md-grande">{terminado && exitosos.length ? textoAhorro(ahorro(pesoAntesExitosos, pesoDespues)) : "…"}</p>
                     {terminado && fallidos > 0 && <p className="md-ayuda">{fallidos === 1 ? "1 imagen no se pudo procesar y no va en el ZIP." : `${fallidos} imágenes no se pudieron procesar y no van en el ZIP.`}</p>}
-                    {empaquetando !== null && <p className="md-ayuda">Armando el ZIP… {empaquetando} %</p>}
+                    {empaquetando !== null && <p className="md-ayuda">Armando el ZIP… {empaquetando}&nbsp;%</p>}
                 </div>
                 {zipError && <p role="alert" className="mi-aviso mi-mal">{zipError}</p>}
                 {children}

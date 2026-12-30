@@ -51,7 +51,7 @@ export default function PaginaIncendio() {
                 </> },
                 { id: "medida", titulo: "Cómo se mide", contenido: <ul className="jg-puntos">
                     <li>El fuego sale del satélite GOES, que mira cada 10 minutos en cuadros de unos 2 kilómetros. Para el plazo de una hora usé VIIRS, más fino, en tres de los incendios.</li>
-                    <li>El frente avanza al 10 % de la velocidad del viento, más rápido cuesta arriba. Los números del modelo vienen de estudios anteriores: no ajusté ninguno con estos incendios.</li>
+                    <li>El frente avanza al 10&nbsp;% de la velocidad del viento, más rápido cuesta arriba. Los números del modelo vienen de estudios anteriores: no ajusté ninguno con estos incendios.</li>
                     <li>El viento es el pronóstico que ya estaba publicado a esa hora, no el que se midió después.</li>
                     <li>A tres horas conté las 92 horas en que el fuego avanzó. En otras 74 no avanzó: ahí todo lo marcado estaba de más.</li>
                     <li>La hora típica es la del medio al ordenarlas por acierto; la peor, la que menos acertó.</li>
@@ -59,7 +59,7 @@ export default function PaginaIncendio() {
                 { id: "limites", titulo: "Qué no se puede concluir", contenido: <ul className="jg-puntos">
                     <li>Nada sobre un incendio de hoy. Si ves fuego, llama al 130 de CONAF o al 132 de Bomberos. Si ordenan evacuar, evacúa.</li>
                     <li>Que nadie pueda hacerlo mejor. Este modelo no sabe de vegetación, humedad, brasas que saltan ni de quienes combaten el fuego.</li>
-                    <li>El tamaño exacto de lo quemado: ese satélite lo agranda. En Penco vio 646 km², y el mapa de daños de Copernicus cuenta 223.</li>
+                    <li>El tamaño exacto de lo quemado: ese satélite lo agranda. En Penco vio 646&nbsp;km², y el mapa de daños de Copernicus cuenta 223.</li>
                     <li>Que valga para cualquier incendio. Son cuatro, grandes, de verano y del centro y sur de Chile.</li>
                 </ul> },
             ]} />

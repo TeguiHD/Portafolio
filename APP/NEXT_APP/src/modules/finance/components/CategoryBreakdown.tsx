@@ -55,14 +55,14 @@ export function CategoryBreakdown({ categories, totalExpenses, comparedThrough }
                                 <div className={`${RIEL} flex-1`} aria-hidden="true">
                                     <div className="h-full rounded-full" style={{ width: `${Math.min(Math.max(cat.percentage, 0), 100)}%`, backgroundColor: color }} />
                                 </div>
-                                <span className={`w-12 shrink-0 text-right text-sm text-[var(--txt)] ${CIFRA}`}>{cat.percentage} %</span>
+                                <span className={`w-12 shrink-0 text-right text-sm text-[var(--txt)] ${CIFRA}`}>{cat.percentage}&nbsp;%</span>
                             </div>
                             <p className={`mt-1 flex flex-wrap gap-x-3 pl-12 text-xs text-[var(--mut)] ${CIFRA}`}>
                                 <span>{cat.count} transaccion{cat.count === 1 ? "" : "es"}</span>
                                 {cat.prevAmount > 0 && cat.delta !== 0 && (
                                     <span className={cat.delta > 0 ? "text-red-400" : "text-emerald-400"}>
                                         <span aria-hidden="true">{cat.delta > 0 ? "↑" : "↓"} </span>
-                                        {cat.delta > 0 ? "Subió" : "Bajó"} {Math.abs(cat.delta)} % frente a {contraQue(comparedThrough)}
+                                        {cat.delta > 0 ? "Subió" : "Bajó"} {Math.abs(cat.delta)}&nbsp;% frente a {contraQue(comparedThrough)}
                                     </span>
                                 )}
                                 {cat.prevAmount > 0 && cat.delta === 0 && <span>Igual que {contraQue(comparedThrough)}</span>}

@@ -197,7 +197,7 @@ export function CensurarImagen() {
             <div className="cz-buscar">
                 <Accion principal={!zonas.length} disabled={!!avance} onClick={() => void buscar()}>Buscar caras y datos</Accion>
                 <Accion onClick={agregar}>Agregar una zona</Accion>
-                <p className="cl-nota">Encuentra caras, RUT, teléfonos, correos, direcciones, tarjetas y patentes. La primera vez baja unos 20 MB.</p>
+                <p className="cl-nota">Encuentra caras, RUT, teléfonos, correos, direcciones, tarjetas y patentes. La primera vez baja unos 20&nbsp;MB.</p>
             </div>
             {avance ? <progress className="do-avance" value={avance.v} max={1} aria-label={avance.que} /> : null}
             <p className={`cl-estado ${dicho.mal ? "cl-mal" : ""}`} role="status">{avance ? avance.que : dicho.texto}</p>

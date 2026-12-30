@@ -141,14 +141,14 @@ export function Angulo() {
                     <button type="button" className={activa ? "boton linea chico" : "boton linea"} onClick={() => archivo.current?.click()}>Elegir un video o una foto</button>
                     <input ref={archivo} type="file" accept="video/*,image/*" hidden onChange={alElegir} />
                 </div>
-                {!activa && <p className="ia-nota">La primera vez baja el modelo (unos {PESO_MB} MB) y queda guardado. El video no sale de tu equipo ni se graba.</p>}
+                {!activa && <p className="ia-nota">La primera vez baja el modelo (unos {PESO_MB}&nbsp;MB) y queda guardado. El video no sale de tu equipo ni se graba.</p>}
             </div>
             <div className="an-elegir">
                 <fieldset><legend>Qué medir</legend><div className="ia-opciones">{ARTICULACIONES.map((a) => <label key={a}><input type="radio" name={`${id}a`} checked={art === a} onChange={() => elegir(a, lado)} /><span>{NOMBRE[a]}</span></label>)}</div></fieldset>
                 <fieldset><legend>Qué lado</legend><div className="ia-opciones">{LADOS.map(([l, n]) => <label key={l}><input type="radio" name={`${id}l`} checked={lado === l} onChange={() => elegir(art, l)} /><span>{n}</span></label>)}</div></fieldset>
             </div>
             <div className="ia-estado" role="status">
-                {baja !== null ? <><p>Bajando el modelo: {megas(baja)} de unos {PESO_MB} MB</p><progress max={PESO_MB * 1e6} value={baja ? Math.min(baja, PESO_MB * 1e6) : undefined} aria-label="Descarga del modelo" /></> : estado === "abriendo" ? <p>{de === "camara" ? "Esperando la cámara" : de === "foto" ? "Mirando la foto" : "Abriendo el video"}</p> : null}
+                {baja !== null ? <><p>Bajando el modelo: {megas(baja)} de unos {PESO_MB}&nbsp;MB</p><progress max={PESO_MB * 1e6} value={baja ? Math.min(baja, PESO_MB * 1e6) : undefined} aria-label="Descarga del modelo" /></> : estado === "abriendo" ? <p>{de === "camara" ? "Esperando la cámara" : de === "foto" ? "Mirando la foto" : "Abriendo el video"}</p> : null}
                 {quieto && r.maximo !== null && <p className="ia-oculto">{resumen(que, r)}.</p>}
                 {aviso && <p className="an-aviso">{aviso}</p>}
                 {error && <p className="ia-error">{error}</p>}

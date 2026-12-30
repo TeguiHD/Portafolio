@@ -113,7 +113,7 @@ function VistaPropagacion({ r, esperado }: { r: Propagacion; esperado: string })
             <ul className="dn-nodos">
                 {r.nodes.map((n) => (
                     <li key={n.id} data-listo={con && yaLoTienen([n], esperado) ? "" : undefined}>
-                        <p className="dn-nodo"><b>{n.name}</b><small>{n.ip}{n.status === "success" && n.durationMs !== undefined ? <span>{n.durationMs} ms</span> : null}</small></p>
+                        <p className="dn-nodo"><b>{n.name}</b><small>{n.ip}{n.status === "success" && n.durationMs !== undefined ? <span>{n.durationMs}&nbsp;ms</span> : null}</small></p>
                         <div>
                             {n.status === "error" ? <p className="dn-vacio">{n.error ?? "Consulta fallida"}</p>
                                 : !n.records.length ? <p className="dn-vacio">{n.noExiste ? "Ese nombre no existe para este resolvedor. Revisa que esté bien escrito." : tipo?.vacio ?? "No tiene registros de este tipo."}</p>

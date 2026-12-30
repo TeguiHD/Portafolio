@@ -31,7 +31,7 @@ export function Barras({ filas, total, vacio, porciento = true }: { filas: Barra
         <ul className="vi-barras">
             {filas.map((f) => (
                 <li key={f.clave}>
-                    <p><span>{f.href ? <Link href={f.href}>{f.nombre}</Link> : f.nombre}{f.detalle ? <small>{f.detalle}</small> : null}</span><b>{f.dice ?? <>{numero.format(f.n)}{porciento && total ? <i>{cien(f.n, total)} %</i> : null}</>}</b></p>
+                    <p><span>{f.href ? <Link href={f.href}>{f.nombre}</Link> : f.nombre}{f.detalle ? <small>{f.detalle}</small> : null}</span><b>{f.dice ?? <>{numero.format(f.n)}{porciento && total ? <i>{cien(f.n, total)}&nbsp;%</i> : null}</>}</b></p>
                     <s aria-hidden="true"><i style={{ inlineSize: `${Math.min(100, Math.max(f.n ? 1.5 : 0, (f.n / Math.max(1, tope)) * 100))}%` }} /></s>
                 </li>
             ))}

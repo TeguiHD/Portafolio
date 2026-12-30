@@ -35,7 +35,7 @@ export default function PaginaIdiomas() {
                     <li>El texto son los treinta artículos de la Declaración Universal de Derechos Humanos, sin títulos ni preámbulo, en nueve lenguas.</li>
                     <li>Los cortan los diccionarios de cinco modelos abiertos: gpt-oss-20b, Qwen3, DeepSeek-V3, Mistral Nemo y XLM-R. Son los archivos que publica cada uno.</li>
                     <li>Se suman los tokens de cada lengua y se dividen por los del inglés. Un 2 significa el doble.</li>
-                    <li>El rango sale de volver a sortear los treinta artículos cuatro mil veces: ahí cae el 95 % de los resultados.</li>
+                    <li>El rango sale de volver a sortear los treinta artículos cuatro mil veces: ahí cae el 95&nbsp;% de los resultados.</li>
                 </ul> },
                 { id: "resultado", titulo: "Qué salió", contenido: <ul className="jg-puntos">
                     <li>El español ocupa entre {mas(eMin)} y {mas(eMax)} más que el inglés, según el modelo.</li>

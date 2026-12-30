@@ -125,10 +125,10 @@ function Filtros({
                     className="h-11 w-full cursor-pointer accent-[var(--acento)] sm:h-8"
                 />
                 <p id={`${id}-min-ayuda`} className="mt-1 flex justify-between text-xs text-[var(--mut)]">
-                    <span>0 %: todas</span>
-                    <span>100 %: calce total</span>
+                    <span>0&nbsp;%: todas</span>
+                    <span>100&nbsp;%: calce total</span>
                 </p>
-                <p className="mt-2 text-xs text-[var(--mut)]">Las vacantes sin análisis cuentan como 0 %.</p>
+                <p className="mt-2 text-xs text-[var(--mut)]">Las vacantes sin análisis cuentan como 0&nbsp;%.</p>
             </div>
 
             <div className="flex flex-col-reverse gap-2 border-t border-[var(--linea)] pt-4 sm:flex-row sm:justify-between">

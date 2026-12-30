@@ -107,7 +107,7 @@ export function DividirGastos() {
                                     <summary>{todos ? "Se divide entre todos" : g.entre.length ? `Se divide entre ${lista(g.entre.map(nombre))}` : "Elige entre quiénes se divide"}</summary>
                                     <div className="dg-entre" role="group" aria-label={`Entre quiénes se divide ${de}`}>
                                         {c.personas.map((p) => <label key={p.id}><input type="checkbox" checked={g.entre.includes(p.id)} onChange={(e) => editarGasto(g.id, { entre: e.target.checked ? c.personas.filter((x) => x.id === p.id || g.entre.includes(x.id)).map((x) => x.id) : g.entre.filter((x) => x !== p.id) })} />{nombre(p.id)}</label>)}
-                                        <button type="button" className="md-accion" disabled={!g.monto} onClick={() => editarGasto(g.id, { monto: Math.min(Math.round(g.monto * 1.1), LIMITES.monto) })}>Sumar 10 % de propina</button>
+                                        <button type="button" className="md-accion" disabled={!g.monto} onClick={() => editarGasto(g.id, { monto: Math.min(Math.round(g.monto * 1.1), LIMITES.monto) })}>Sumar 10&nbsp;% de propina</button>
                                     </div>
                                 </details>
                             </li>

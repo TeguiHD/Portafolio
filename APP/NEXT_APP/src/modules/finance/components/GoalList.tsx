@@ -181,7 +181,7 @@ export function GoalList({ goals, onDelete, onContribute }: GoalListProps) {
                                         />
                                     </div>
                                     <span className={`shrink-0 text-sm font-semibold text-[var(--txt)] ${CIFRA}`}>
-                                        {goal.percentage.toFixed(0)} %
+                                        {goal.percentage.toFixed(0)}&nbsp;%
                                     </span>
                                 </div>
 

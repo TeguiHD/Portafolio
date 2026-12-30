@@ -53,7 +53,7 @@ export function Revisor() {
                 <div className="ix-revisor-resultado" ref={resultado} tabIndex={-1} aria-labelledby={`${id}-total`}>
                     <p id={`${id}-total`} className="ix-revisor-total"><b>{r.puntaje}</b> de 12 controles</p>
                     <p className="ix-revisor-comparado">
-                        {sitio(r.urlFinal)} cumple más controles que el {r.percentil} % de los {r.sitiosIndice} sitios públicos del índice.
+                        {sitio(r.urlFinal)} cumple más controles que el {r.percentil}&nbsp;% de los {r.sitiosIndice} sitios públicos del índice.
                     </p>
                     <ul className="ix-controles">
                         {r.controles.map((c) => (
@@ -62,7 +62,7 @@ export function Revisor() {
                                 <div>
                                     <p><b>{c.nombre}</b> <span className="ix-estado">{c.cumple ? "Cumple" : "No cumple"}</span></p>
                                     {!c.cumple && <p className="ix-arreglo">{c.porQue} {c.arreglo}</p>}
-                                    {c.pctIndice !== null && <p className="ix-comparado">Lo cumple el {c.pctIndice} % de los sitios públicos.</p>}
+                                    {c.pctIndice !== null && <p className="ix-comparado">Lo cumple el {c.pctIndice}&nbsp;% de los sitios públicos.</p>}
                                 </div>
                             </li>
                         ))}

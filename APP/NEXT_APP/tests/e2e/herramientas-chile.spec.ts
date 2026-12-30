@@ -260,7 +260,7 @@ test.describe("mesa: sueldo líquido", () => {
         await page.goto("/herramientas/sueldo-liquido");
         const res = page.locator(".md-resultado");
         await expect(res.locator(".md-grande")).toHaveText("$971.520");
-        await expect(page.getByRole("img", { name: /81 % .*líquido/ })).toBeVisible();
+        await expect(page.getByRole("img", { name: /81\s% .*líquido/ })).toBeVisible();
         const tinta = await page.locator(".md-barra [data-principal]").evaluate((e) => getComputedStyle(e).color);
         expect(tinta).toBe("rgb(4, 32, 28)");
     });

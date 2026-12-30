@@ -537,7 +537,7 @@ export function Ajedrez({ enVentana }: PropsEscena) {
                     <p className="aj-capa-titulo">Juegas contra Stockfish</p>
                     <p className="aj-capa-texto">Un motor de ajedrez libre que corre en tu navegador.</p>
                     <button type="button" className="boton lleno" onClick={() => arrancar(true)}>
-                        Empezar (descarga {PESO_MOTOR_MB.toLocaleString("es-CL")} MB)
+                        Empezar (descarga {PESO_MOTOR_MB.toLocaleString("es-CL")}&nbsp;MB)
                     </button>
                 </>
             )}

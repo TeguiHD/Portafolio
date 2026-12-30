@@ -34,7 +34,7 @@ export function AjustesDelPlan({ inicial, claves, activas }: { inicial: AjustesP
             </fieldset>
             <fieldset>
                 <legend>Precio y cupo</legend>
-                <p>Te quedan cerca de {pesos((a.precio || 0) * (1 - COMISION))} tras la comisión (2,89 % más IVA), y de ahí sale tu IVA. Quien ya está suscrito sigue con su precio.</p>
+                <p>Te quedan cerca de {pesos((a.precio || 0) * (1 - COMISION))} tras la comisión (2,89&nbsp;% más IVA), y de ahí sale tu IVA. Quien ya está suscrito sigue con su precio.</p>
                 <div className="ia-topes">
                     <div><label className={ETIQUETA} htmlFor={`${id}-p`}>Pesos al mes, con IVA</label><CampoNumero id={`${id}-p`} className={CAMPO} required valor={a.precio || null} alCambiar={(n) => poner({ precio: n ?? 0 })} /></div>
                     <div><label className={ETIQUETA} htmlFor={`${id}-l`}>Lecturas al mes</label><CampoNumero id={`${id}-l`} className={CAMPO} required valor={a.lecturas || null} alCambiar={(n) => poner({ lecturas: n ?? 0 })} /></div>

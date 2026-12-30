@@ -60,7 +60,7 @@ export function CreditoHipotecario() {
                 <Campo etiqueta="Tasa anual" ayuda="UF + %" htmlFor="ch-tasa"><CampoNumero id="ch-tasa" className="cl-entrada" valor={d.tasa} alCambiar={poner("tasa")} decimales={2} /></Campo>
                 <Campo etiqueta="Seguros" ayuda="UF al mes" htmlFor="ch-seguros"><CampoNumero id="ch-seguros" className="cl-entrada" valor={d.seguros} alCambiar={poner("seguros")} decimales={3} /></Campo>
             </div>
-            <p className="cl-nota">La tasa de partida es el promedio del Banco Central en octubre de 2026 (4,1 %). Los seguros de desgravamen, incendio y sismo vienen en la cotización de cada banco: cámbialos por los tuyos.</p>
+            <p className="cl-nota">La tasa de partida es el promedio del Banco Central en octubre de 2026 (4,1&nbsp;%). Los seguros de desgravamen, incendio y sismo vienen en la cotización de cada banco: cámbialos por los tuyos.</p>
             <LadoCabecera titulo="Si pagas de más" />
             <div className="md-pareja">
                 <Campo etiqueta="Cada mes" ayuda="UF" htmlFor="ch-extra"><CampoNumero id="ch-extra" className="cl-entrada" valor={d.extra} alCambiar={poner("extra")} decimales={2} /></Campo>
@@ -80,7 +80,7 @@ export function CreditoHipotecario() {
                 <div className="cl-fila"><dt>Pie que tienes que tener<small>Además de tasación, notaría e impuestos</small></dt><dd>{clp(pieUf)}</dd></div>
                 <div className="cl-fila"><dt>Intereses en total</dt><dd>{uf(r.intereses, 0)}</dd></div>
                 <div className="cl-fila"><dt>Seguros en total</dt><dd>{uf(r.seguros, 0)}</dd></div>
-                <div className="cl-fila cl-total"><dt>Terminas pagando<small>{(r.total / r.monto).toLocaleString("es-CL", { maximumFractionDigits: 2 })} UF por cada UF que pides</small></dt><dd>{uf(r.total, 0)}</dd></div>
+                <div className="cl-fila cl-total"><dt>Terminas pagando<small>{(r.total / r.monto).toLocaleString("es-CL", { maximumFractionDigits: 2 })}&nbsp;UF por cada UF que pides</small></dt><dd>{uf(r.total, 0)}</dd></div>
             </dl>
             {r.meses < base.meses ? <p className="cl-estado cl-ok">Pagando de más terminas {tiempo(base.meses - r.meses)} antes y ahorras {uf(ahorro, 0)} ({clp(ahorro)}).</p> : null}
             {b ? <p className="cl-estado">{Math.abs(dif) < 0.005 ? "Las dos ofertas cuestan lo mismo." : `La otra oferta es ${clp(Math.abs(dif))} ${dif < 0 ? "más barata" : "más cara"} al mes: ${uf(Math.abs(b.total - base.total), 0)} ${dif < 0 ? "menos" : "más"} en ${anios} años.`}</p> : null}
@@ -91,7 +91,7 @@ export function CreditoHipotecario() {
                 <tbody>{(todos ? r.tabla : r.tabla.slice(0, 5)).map((t) => <tr key={t.anio}><td>{t.anio}</td><td>{uf(t.interes, 1).slice(0, -3)}</td><td>{uf(t.capital, 1).slice(0, -3)}</td><td>{uf(t.saldo, 0).slice(0, -3)}</td></tr>)}</tbody>
             </table>
             {r.tabla.length > 5 ? <div className="md-fila-acciones"><Accion aria-expanded={todos} onClick={() => setTodos(!todos)}>{todos ? "Ver menos" : `Ver los ${r.tabla.length} años`}</Accion></div> : null}
-            <p className="cl-nota">Prepagar tiene un costo: según la <a href="https://www.cmfchile.cl/educa/621/w3-article-27382.html" target="_blank" rel="noopener noreferrer">CMF</a>, entre un mes y un mes y medio de intereses sobre lo que adelantas. Si el abono es de menos del 10 % de la deuda, <a href="https://www.cmfchile.cl/educa/600/w3-article-27379.html" target="_blank" rel="noopener noreferrer">necesitas que el banco esté de acuerdo</a>.</p>
+            <p className="cl-nota">Prepagar tiene un costo: según la <a href="https://www.cmfchile.cl/educa/621/w3-article-27382.html" target="_blank" rel="noopener noreferrer">CMF</a>, entre un mes y un mes y medio de intereses sobre lo que adelantas. Si el abono es de menos del 10&nbsp;% de la deuda, <a href="https://www.cmfchile.cl/educa/600/w3-article-27379.html" target="_blank" rel="noopener noreferrer">necesitas que el banco esté de acuerdo</a>.</p>
             <Estado partes={[`UF del ${fechaCL(valorUf.fecha)}: ${pesos(valorUf.valor, 2)}`, "La tasa mensual es la anual dividida en doce", dondeSeProcesa(SLUG)]} />
         </>
     );

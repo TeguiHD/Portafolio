@@ -68,7 +68,7 @@ test("la descarga nunca dice que bajó más de lo que pesa", async ({ page }) =>
     });
     await abrir(page, "/ia/subraya");
     await page.getByRole("button", { name: "Probar con el Código del Trabajo" }).click();
-    await expect(page.getByText(/^Bajando el modelo: 87 MB/)).toHaveText("Bajando el modelo: 87 MB de unos 87 MB", { timeout: 60_000 });
+    await expect(page.getByText(/^Bajando el modelo: 87\sMB/)).toHaveText("Bajando el modelo: 87 MB de unos 87 MB", { timeout: 60_000 });
     const barra = page.getByRole("progressbar", { name: "Descarga del modelo" });
     expect(await barra.evaluate((b: HTMLProgressElement) => b.value <= b.max && b.max >= 87e6)).toBe(true);
 });

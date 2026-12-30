@@ -41,7 +41,7 @@ export default function Pagina() {
                     <dl>
                         {SERIES.map((k) => <div key={k}><dt>{indice.series[k].nombre}</dt><dd>{indice.series[k].fuentes.map((f, i) => <span key={f}>{i > 0 && ". "}<a href={fuentes[f].enlace}>{fuentes[f].nombre}</a>: <a href={licencia(fuentes[f])}>{fuentes[f].licencia}</a></span>)}. {indice.series[k].que}</dd></div>)}
                         <div><dt>Mapa y lugares</dt><dd>Costas y ciudades del mundo de <a href="https://www.naturalearthdata.com/">Natural Earth</a>, de dominio público. Comunas de Chile de <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a>, con licencia ODbL.</dd></div>
-                        <div><dt>Cuándo hay cambio</dt><dd>Se comparan los promedios de las dos épocas. Se dice que algo cambió solo si la diferencia es mayor que el vaivén normal entre años (prueba de Welch, 95 %) y si cada época tiene al menos 80 % de sus años medidos. En los pozos se mira solo la época de después, con ocho años medidos o más. De los terremotos se dan las dos cuentas y nada más.</dd></div>
+                        <div><dt>Cuándo hay cambio</dt><dd>Se comparan los promedios de las dos épocas. Se dice que algo cambió solo si la diferencia es mayor que el vaivén normal entre años (prueba de Welch, 95&nbsp;%) y si cada época tiene al menos 80&nbsp;% de sus años medidos. En los pozos se mira solo la época de después, con ocho años medidos o más. De los terremotos se dan las dos cuentas y nada más.</dd></div>
                     </dl>
                     <details><summary>Cómo citar cada fuente</summary><ul>{usadas.map((f) => <li key={f}>{fuentes[f].cita}</li>)}</ul><p>Aquí van promediados y redondeados.</p></details>
                 </section>

@@ -138,7 +138,7 @@ export function Titere() {
             </div>
 
             <div className="ia-estado" role="status">
-                {estado.t === "cargando" && (fuente === "camara" ? <><p>Preparando el modelo que lee la cara. La primera vez baja unos {PESO_MB} MB.</p><progress aria-label="Preparando el modelo" /></> : <p>Abriendo el micrófono…</p>)}
+                {estado.t === "cargando" && (fuente === "camara" ? <><p>Preparando el modelo que lee la cara. La primera vez baja unos {PESO_MB}&nbsp;MB.</p><progress aria-label="Preparando el modelo" /></> : <p>Abriendo el micrófono…</p>)}
                 {estado.t === "error" && <p className="ia-error">{estado.mensaje}</p>}
                 {estado.t === "listo" && fuente === "camara" && <p>{veCara ? "Abre la boca, guiña un ojo, levanta las cejas o ladea la cabeza." : "No se ve tu cara. Ponte frente a la cámara, con luz por delante."}</p>}
                 {estado.t === "listo" && fuente === "voz" && <p>Habla: el títere mueve la boca con tu voz y mira hacia donde apuntas.</p>}

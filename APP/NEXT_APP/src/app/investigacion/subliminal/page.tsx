@@ -35,12 +35,12 @@ export default function PaginaSubliminal() {
                     <li>La red recibe un número de 14 × 14 puntos, tiene dos capas ocultas de 128 y sale con 10 respuestas más 16 salidas extra. La maestra aprende con los 60.000 números de MNIST, dos vueltas, y solo se le corrigen las 10 respuestas: las 16 extra quedan como salieron del azar.</li>
                     <li>Cada alumna da 3.000 pasos. En cada uno mira 100 imágenes de ruido y se corrige para que sus 16 salidas extra se parezcan a las de la maestra. Sus 10 respuestas nunca se corrigen.</li>
                     <li>Lo que cambia es de dónde parte. Mismo origen: el mismo azar que la maestra antes de aprender. Solo la salida: la última capa igual y las ocultas de otro azar. Solo el cuerpo: lo contrario. Otro origen: todo distinto. También hay alumnas con las capas ocultas mezcladas de a poco con otro azar.</li>
-                    <li>Se repitió con 20 maestras distintas, cada una con sus alumnas, y se contó cuántos de 2.000 números de prueba lee cada una. Leer al azar da 10 %.</li>
+                    <li>Se repitió con 20 maestras distintas, cada una con sus alumnas, y se contó cuántos de 2.000 números de prueba lee cada una. Leer al azar da 10&nbsp;%.</li>
                 </ul> },
                 { id: "resultado", titulo: "Lo que sale", contenido: <>
                     <ResumenSubliminal />
-                    <p>Con el mismo origen, las alumnas leen {n(todo.media)} % en promedio, de {n(todo.min)} a {n(todo.max)} % según la maestra. Con otro origen, {n(nada.media)} %: el azar. Con la mitad de las capas ocultas mezcladas con otro azar todavía leen {n(de("todo", 0.5).media)} %.</p>
-                    <p>Compartir solo la salida deja {n(cabezas.media)} %, y 14 de 20 alumnas pasan de 12 %; con otro origen, ninguna. Compartir solo las capas de adentro deja {n(cuerpo.media)} %, casi nada. La salida pesa más que el cuerpo, como dice el Max Planck, pero el origen completo es lo que más empuja: el doble que la salida sola.</p>
+                    <p>Con el mismo origen, las alumnas leen {n(todo.media)}&nbsp;% en promedio, de {n(todo.min)} a {n(todo.max)}&nbsp;% según la maestra. Con otro origen, {n(nada.media)}&nbsp;%: el azar. Con la mitad de las capas ocultas mezcladas con otro azar todavía leen {n(de("todo", 0.5).media)}&nbsp;%.</p>
+                    <p>Compartir solo la salida deja {n(cabezas.media)}&nbsp;%, y 14 de 20 alumnas pasan de 12&nbsp;%; con otro origen, ninguna. Compartir solo las capas de adentro deja {n(cuerpo.media)}&nbsp;%, casi nada. La salida pesa más que el cuerpo, como dice el Max Planck, pero el origen completo es lo que más empuja: el doble que la salida sola.</p>
                 </> },
                 { id: "limites", titulo: "Qué se puede concluir", contenido: <>
                     <p>Las dos explicaciones caben juntas. El Max Planck usa redes más anchas y muchas más salidas extra que las 16 de aquí; con pocas, partir cerca de la maestra ayuda mucho.</p>

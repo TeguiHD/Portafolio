@@ -37,7 +37,7 @@ export default function PaginaRelaves() {
                 { id: "resultado", titulo: "Lo que sale", contenido: <>
                     <p>Con datos públicos no se puede. El cálculo acertó la distancia y la zona en un derrame de ocho, y en ninguno de los dos chilenos. En la mitad de los casos se equivocó en más de 4 veces.</p>
                     <p>El volumen no basta. A volumen parejo, el derrame que más cubrió tapó treinta veces más terreno que el que menos, y eso no sale en un mapa del relieve. Otros estudios lo atribuyen en parte al agua que lleva el barro, un dato que el catastro no trae.</p>
-                    <p>Lo que sí se parece es el camino: al menos el 78 % del trazo por el fondo del valle quedó a 100 metros o menos de lo que se cubrió.</p>
+                    <p>Lo que sí se parece es el camino: al menos el 78&nbsp;% del trazo por el fondo del valle quedó a 100 metros o menos de lo que se cubrió.</p>
                 </> },
                 { id: "metas", titulo: "Lo que pedí antes de medir", contenido: <>
                     <p>Escribí las metas antes de calcular y probé una sola vez. Acertar es quedar entre la mitad y el doble de lo real.</p>
@@ -46,7 +46,7 @@ export default function PaginaRelaves() {
                         <tbody>{METAS.map(([a, b, c, d]) => <tr key={a}><th scope="row">{a}</th><td>{b}</td><td>{c}</td><td>{d}</td></tr>)}</tbody>
                     </table></div>
                     <p>Por eso aquí no hay un mapa de Chile con manchas. Había escrito que, si la primera no se cumplía, no lo publicaría.</p>
-                    <p>También quise decir por qué ríos bajaría cada depósito de Chile. De los 121 recorridos que pude comparar con un documento, 105 coinciden, un 87 %. Había pedido 95 %, así que esa lista no está.</p>
+                    <p>También quise decir por qué ríos bajaría cada depósito de Chile. De los 121 recorridos que pude comparar con un documento, 105 coinciden, un 87&nbsp;%. Había pedido 95&nbsp;%, así que esa lista no está.</p>
                 </> },
                 { id: "medida", titulo: "Cómo se calcula", contenido: <ul className="jg-puntos">
                     <li>Desde la rotura, el cálculo baja por el fondo del valle hasta un lago, el mar o el borde de la lámina.</li>

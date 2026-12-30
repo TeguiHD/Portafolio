@@ -1,5 +1,6 @@
 import { readdirSync, readFileSync } from "node:fs";
 import { expect, test } from "@playwright/test";
+import ts from "typescript";
 
 /** Las reglas de diseño que se pueden revisar leyendo el código (están en CLAUDE.md). */
 const archivos = readdirSync("src", { recursive: true, encoding: "utf8" }).filter((f) => /\.(css|tsx?)$/.test(f)).map((f) => ({ f, t: readFileSync(`src/${f}`, "utf8") }));
@@ -34,4 +35,20 @@ test("hay un solo esqueleto de carga", () => {
     // El punto que late en Seguridad dice «en vivo»: no es un esqueleto.
     const laten = archivos.filter((a) => /animate-pulse(?!-)/.test(a.t) && !/EsqueletoSeccion\.tsx$|admin\/security\/client\.tsx$/.test(a.f));
     expect(laten.filter((a) => !a.t.includes('from "@/modules/admin/armazon/EsqueletoSeccion"')).map((a) => a.f)).toEqual([]);
+});
+
+test("una cifra y su unidad no se separan al final de un renglón", () => {
+    // En el texto de una página va «62&nbsp;%», no «62 %»: si no, el signo puede quedar solo al comienzo del renglón de abajo.
+    const unidad = "(?:%|°C|mm|cm|km|KB|MB|GB|px|min|kg|UF|UTM)(?!\\p{L})", sueltas: string[] = [];
+    for (const { f, t } of archivos.filter((a) => a.f.endsWith(".tsx"))) {
+        const ve = (x: ts.Node): void => {
+            if (ts.isJsxText(x)) {
+                const hermanos = (x.parent as ts.JsxElement).children, previo = hermanos[hermanos.indexOf(x) - 1];
+                const m = new RegExp(`\\d ${unidad}${previo && ts.isJsxExpression(previo) ? `|^ ${unidad}` : ""}`, "u").exec(x.text); if (m) sueltas.push(`${f}: ${x.text.slice(Math.max(0, m.index - 30), m.index + 12).trim()}`);
+            }
+            ts.forEachChild(x, ve);
+        };
+        ve(ts.createSourceFile(f, t, ts.ScriptTarget.Latest, true, ts.ScriptKind.TSX));
+    }
+    expect(sueltas).toEqual([]);
 });

@@ -193,12 +193,12 @@ export function Recorta() {
                     <button type="button" className="boton linea" onClick={() => void ejemplo()} disabled={ocupado}>Probar con una foto de ejemplo</button>
                     <input ref={archivo} type="file" accept="image/*" hidden onChange={(e: ChangeEvent<HTMLInputElement>) => { const f = e.target.files?.[0]; e.target.value = ""; if (f) void procesar(f, f.name); }} />
                 </div>
-                {!foto && <p className="ia-nota">También puedes arrastrarla aquí o pegarla. La primera vez baja el modelo (unos {PESO_MB} MB) y queda guardado. La foto no sale de tu equipo.</p>}
+                {!foto && <p className="ia-nota">También puedes arrastrarla aquí o pegarla. La primera vez baja el modelo (unos {PESO_MB}&nbsp;MB) y queda guardado. La foto no sale de tu equipo.</p>}
             </div>
 
             <div className="ia-estado" role="status">
                 {fase.t === "leyendo" && <p>Abriendo la foto…</p>}
-                {fase.t === "modelo" && <><p>Bajando el modelo: {megas(fase.cargado)} de unos {PESO_MB} MB</p><progress max={PESO_MB * 1e6} value={Math.min(fase.cargado, PESO_MB * 1e6)} aria-label="Descarga del modelo" /></>}
+                {fase.t === "modelo" && <><p>Bajando el modelo: {megas(fase.cargado)} de unos {PESO_MB}&nbsp;MB</p><progress max={PESO_MB * 1e6} value={Math.min(fase.cargado, PESO_MB * 1e6)} aria-label="Descarga del modelo" /></>}
                 {fase.t === "mirando" && <><p>Mirando la foto. Se hace una sola vez; después cada toque responde al momento.</p><progress aria-label="Lectura de la foto en curso" /></>}
                 {fase.t === "error" && <p className="ia-error">{fase.mensaje}</p>}
                 {listo && aviso && <p>{aviso}</p>}

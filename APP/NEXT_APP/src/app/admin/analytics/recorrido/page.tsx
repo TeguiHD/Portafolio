@@ -21,7 +21,7 @@ export default async function Recorrido({ searchParams }: { searchParams: Promis
                 <Seccion id="bajada" titulo="Bajar por la portada" nota="De cada cien veces que se abrió, en cuántas se detuvieron al menos un segundo en cada sección, y cuánto rato." className="lg:col-span-2">
                     {d.portada ? (
                         <ol className="vi-bajada">
-                            {SECCIONES.map(([id, nombre]) => { const p = cien(llego.get(id) ?? 0, d.portada); return <li key={id}><span>{nombre}</span><s aria-hidden="true"><i style={{ inlineSize: `${Math.max(0.6, p)}%`, "--v": p / 100 } as React.CSSProperties} /></s><b>{p} %<small>{d.medianas[id] ? rato(d.medianas[id]) : "nadie"}</small></b></li>; })}
+                            {SECCIONES.map(([id, nombre]) => { const p = cien(llego.get(id) ?? 0, d.portada); return <li key={id}><span>{nombre}</span><s aria-hidden="true"><i style={{ inlineSize: `${Math.max(0.6, p)}%`, "--v": p / 100 } as React.CSSProperties} /></s><b>{p}&nbsp;%<small>{d.medianas[id] ? rato(d.medianas[id]) : "nadie"}</small></b></li>; })}
                         </ol>
                     ) : <p className="vi-vacio">Todavía no hay visitas medidas a la portada en este rango.</p>}
                 </Seccion>

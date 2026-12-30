@@ -69,7 +69,7 @@ export function Propios({ propios, cambiar, ocupado, cargar, salidas, pesoMB }: 
                 </form>
             ) : propios.length < PROPIOS_MAX ? <button type="button" className="boton linea" disabled={ocupado} onClick={() => { setAbierto(true); setFase({ t: "quieto" }); }}>Enseñarle un sonido</button> : <p className="ia-nota">Caben {PROPIOS_MAX}. Borra uno para enseñarle otro.</p>}
             <div className="ia-estado" role="status">
-                {fase.t === "modelo" && (<><p>Bajando el modelo: {megas(fase.cargado)} de unos {pesoMB} MB</p><progress max={pesoMB * 1e6} value={Math.min(fase.cargado, pesoMB * 1e6)} aria-label="Descarga del modelo" /></>)}
+                {fase.t === "modelo" && (<><p>Bajando el modelo: {megas(fase.cargado)} de unos {pesoMB}&nbsp;MB</p><progress max={pesoMB * 1e6} value={Math.min(fase.cargado, pesoMB * 1e6)} aria-label="Descarga del modelo" /></>)}
                 {fase.t === "graba" && (<><p>Grabando</p><progress max={SEGUNDOS} value={fase.van} aria-label="Tiempo grabado" /></>)}
                 {fase.t === "aprende" && <p>Aprendiendo…</p>}
                 {fase.t === "listo" && <p>Listo: avisará cuando suene {fase.nombre}.{fase.dudoso && " Se parece a lo que se oye de fondo y puede avisar de más: si pasa, bórralo y grábalo más cerca."}</p>}

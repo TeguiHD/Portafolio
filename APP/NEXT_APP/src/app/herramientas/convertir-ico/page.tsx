@@ -152,7 +152,7 @@ export default function IcoConverterPage() {
             descarga={<Accion principal icono={<IconoDescargar listo={!!resultUrl && urlDescargada === resultUrl} />} onClick={handleDownload} disabled={!resultUrl || isConverting}>Descargar ICO</Accion>}
             obra={<MesaEscenario pista={pista} className="mi-ico">
                 <img src={sourceImage} alt="Vista previa del icono" />
-                <div>{selectedSizes.map((size) => <span key={size}><img src={sourceImage} alt="" style={{ width: Math.min(size, 64), height: Math.min(size, 64), objectFit: "contain" }} />{size} px</span>)}</div>
+                <div>{selectedSizes.map((size) => <span key={size}><img src={sourceImage} alt="" style={{ width: Math.min(size, 64), height: Math.min(size, 64), objectFit: "contain" }} />{size}&nbsp;px</span>)}</div>
             </MesaEscenario>}
             ajustes={<>
                 <div className="mi-tamanos-ico" role="group" aria-label="Elegir tamaños ICO">{ICO_SIZES.map((size) => <Accion key={size} onClick={() => toggleSize(size)} aria-pressed={selectedSizes.includes(size)} icono={selectedSizes.includes(size) ? <Check /> : undefined}>{size}×{size}</Accion>)}</div>

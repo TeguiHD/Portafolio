@@ -99,7 +99,7 @@ export function CodigoBarras() {
                     </div>
                     <ul className="md-avisos">
                         {r.completado ? <li>El dígito verificador es {r.barras.valor.at(-1)}: el código completo es {r.barras.valor}.</li> : null}
-                        <li>Impreso mide {mm(m.ancho)} × {mm(m.total)} mm, con el espacio en blanco que el lector necesita a los lados. No lo recortes.</li>
+                        <li>Impreso mide {mm(m.ancho)} × {mm(m.total)}&nbsp;mm, con el espacio en blanco que el lector necesita a los lados. No lo recortes.</li>
                         {tamano === "0.264" ? <li>Es el tamaño mínimo que acepta el comercio: imprímelo con buena calidad.</li> : null}
                     </ul>
                 </>

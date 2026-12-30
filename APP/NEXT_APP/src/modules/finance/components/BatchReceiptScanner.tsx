@@ -373,7 +373,7 @@ export function BatchReceiptScanner({ onComplete, onCancel }: BatchReceiptScanne
                                     className="hidden"
                                 />
                             </div>
-                            <p className={AYUDA}>Imágenes de hasta 5 MB.</p>
+                            <p className={AYUDA}>Imágenes de hasta 5&nbsp;MB.</p>
 
                             {items.length === 0 ? (
                                 <div className={`${VACIO} mt-4`}>

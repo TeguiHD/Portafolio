@@ -58,8 +58,8 @@ export function Revisar({ ajustes, cambiar, cargar, modelo, pesoMB }: { ajustes:
             </div>
             <div className="ia-estado" role="status">
                 {fase.t === "leyendo" && <p>Leyendo el audio…</p>}
-                {fase.t === "modelo" && (<><p>Bajando el modelo: {megas(fase.cargado)} de unos {pesoMB} MB</p><progress max={pesoMB * 1e6} value={Math.min(fase.cargado, pesoMB * 1e6)} aria-label="Descarga del modelo" /></>)}
-                {fase.t === "oyendo" && (<><p>Escuchando: {Math.round(fase.hecho * 100)} %</p><progress max={1} value={fase.hecho} aria-label="Avance" /></>)}
+                {fase.t === "modelo" && (<><p>Bajando el modelo: {megas(fase.cargado)} de unos {pesoMB}&nbsp;MB</p><progress max={pesoMB * 1e6} value={Math.min(fase.cargado, pesoMB * 1e6)} aria-label="Descarga del modelo" /></>)}
+                {fase.t === "oyendo" && (<><p>Escuchando: {Math.round(fase.hecho * 100)}&nbsp;%</p><progress max={1} value={fase.hecho} aria-label="Avance" /></>)}
                 {fase.t === "error" && <p className="ia-error">{fase.mensaje}</p>}
             </div>
             <Elegir ajustes={ajustes} cambiar={cambiar} />

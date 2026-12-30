@@ -256,14 +256,14 @@ export function Trino() {
                 </div>
                 <p className="ia-nota">
                     Graba cerca del canto, sin hablar encima, hasta {GRABA_S / 60} minutos, o elige un audio de hasta {MAX_S / 60}. Conoce {AVES} aves y {ANFIBIOS} anfibios de Chile.
-                    La primera vez baja el modelo (unos {PESO_MB} MB) y queda guardado. El audio no sale de tu equipo.
+                    La primera vez baja el modelo (unos {PESO_MB}&nbsp;MB) y queda guardado. El audio no sale de tu equipo.
                 </p>
             </div>
 
             <div className="ia-estado" role="status">
                 {fase.t === "leyendo" && <p>Leyendo el audio…</p>}
-                {fase.t === "modelo" && (<><p>Bajando el modelo: {megas(fase.cargado)} de unos {PESO_MB} MB</p><progress max={PESO_MB * 1e6} value={Math.min(fase.cargado, PESO_MB * 1e6)} aria-label="Descarga del modelo" /></>)}
-                {fase.t === "escuchando" && (<><p>Escuchando: {Math.round((fase.hechas / fase.total) * 100)} %</p><progress max={fase.total} value={fase.hechas} aria-label="Análisis en curso" />{fase.total > 40 && <button type="button" className="boton linea chico" onClick={dejar}>Dejarlo</button>}</>)}
+                {fase.t === "modelo" && (<><p>Bajando el modelo: {megas(fase.cargado)} de unos {PESO_MB}&nbsp;MB</p><progress max={PESO_MB * 1e6} value={Math.min(fase.cargado, PESO_MB * 1e6)} aria-label="Descarga del modelo" /></>)}
+                {fase.t === "escuchando" && (<><p>Escuchando: {Math.round((fase.hechas / fase.total) * 100)}&nbsp;%</p><progress max={fase.total} value={fase.hechas} aria-label="Análisis en curso" />{fase.total > 40 && <button type="button" className="boton linea chico" onClick={dejar}>Dejarlo</button>}</>)}
                 {fase.t === "error" && <p className="ia-error">{fase.mensaje}</p>}
             </div>
 

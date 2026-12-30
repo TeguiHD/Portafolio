@@ -25,7 +25,7 @@ function Variacion({ valor, bueno, hasta }: { valor: number; bueno: "subir" | "b
     return (
         <span className={mejora ? SUBE : BAJA}>
             <span aria-hidden="true">{valor > 0 ? "↑" : "↓"} </span>
-            {Math.abs(valor)} % {valor > 0 ? "más" : "menos"} que {contraQue(hasta)}
+            {Math.abs(valor)}&nbsp;% {valor > 0 ? "más" : "menos"} que {contraQue(hasta)}
         </span>
     );
 }

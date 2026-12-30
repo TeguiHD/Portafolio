@@ -154,7 +154,7 @@ export default function JsonFormatterPage() {
                 spellCheck={false}
             />
             {feedback && <p role="alert" className="cl-estado cl-mal">{feedback}</p>}
-            {enElTope && <p role="alert" className="cl-estado cl-mal">La entrada llegó al límite de 5 MB: si pegaste algo más largo, quedó cortado. Para un JSON más grande no alcanza esta herramienta.</p>}
+            {enElTope && <p role="alert" className="cl-estado cl-mal">La entrada llegó al límite de 5&nbsp;MB: si pegaste algo más largo, quedó cortado. Para un JSON más grande no alcanza esta herramienta.</p>}
         </>
     );
 

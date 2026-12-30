@@ -159,7 +159,7 @@ export function HorasExtra() {
                         <ul className="md-avisos">
                             {r.jornadaAjustada ? <li>Tu contrato dice más horas que el máximo legal de ese período: se calculó con {cifra(r.jornada)}, y lo que pase de ahí ya es hora extra.</li> : null}
                             {r.baseMinima ? <li>Tu sueldo base es menor que el ingreso mínimo que corresponde a tu jornada, así que la ley manda usar {pesos(r.base)} ({INGRESO_MINIMO.ley}).</li> : null}
-                            {(d.recargo ?? 0) < 50 ? <li>El recargo no puede ser menor que 50 %: se usó ese.</li> : null}
+                            {(d.recargo ?? 0) < 50 ? <li>El recargo no puede ser menor que 50&nbsp;%: se usó ese.</li> : null}
                             {d.modo === "horario" && semana.pasaDelDia ? <li>Son más de dos horas extra por día, el máximo que se puede pactar. Igual te las deben pagar.</li> : null}
                             <li>Sin un pacto escrito también se pagan, si tu jefatura sabía que te quedaste trabajando.</li>
                             <li>Se pagan junto con el sueldo del mes. Tienes seis meses para cobrarlas desde la fecha en que debieron pagarlas.</li>

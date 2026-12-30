@@ -34,7 +34,7 @@ export function AlumnasChico() {
             <line x1={130 + 10 * 4.5} x2={130 + 10 * 4.5} y1="4" y2="160" className="inv-nuevas-azar" />
             {filas.map(([a, nombre], i) => {
                 const r = RESUMEN.find((x) => x.alumna === a && x.mezcla === 0)!;
-                return <g key={a} transform={`translate(0 ${12 + i * 38})`} data-de={a}><text x="120" y="17" textAnchor="end">{nombre}</text><rect x="130" width={r.media * 4.5} height="24" rx="4" /><text x={136 + r.media * 4.5} y="17" className="inv-nuevas-valor">{Math.round(r.media)} %</text></g>;
+                return <g key={a} transform={`translate(0 ${12 + i * 38})`} data-de={a}><text x="120" y="17" textAnchor="end">{nombre}</text><rect x="130" width={r.media * 4.5} height="24" rx="4" /><text x={136 + r.media * 4.5} y="17" className="inv-nuevas-valor">{Math.round(r.media)}&nbsp;%</text></g>;
             })}
         </svg>
     );

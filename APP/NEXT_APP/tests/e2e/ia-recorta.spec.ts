@@ -19,7 +19,7 @@ test.describe("/ia/recorta", () => {
         test.setTimeout(200_000); const errores: string[] = [], fuera: string[] = []; page.on("pageerror", (e) => errores.push(e.message)); page.on("console", (m) => { if (m.type() === "error" && /Content Security Policy/i.test(m.text())) errores.push(m.text()); });
         await page.goto("/ia/recorta"); page.on("request", (r) => { if (/^https?:/.test(r.url()) && new URL(r.url()).host !== new URL(page.url()).host) fuera.push(r.url()); });
         await page.getByRole("button", { name: "Probar con una foto de ejemplo" }).click(); await expect(caja(page)).toHaveAttribute("data-listo", "true", { timeout: 150_000 }); await expect(estado(page)).toContainText("lo que quieras sacar");
-        const c = (await caja(page).boundingBox())!; await caja(page).locator("canvas").click({ position: { x: c.width * 0.6, y: c.height * 0.72 } }); await expect(estado(page)).toContainText(/ocupa el \d+ % de la foto/, { timeout: 30_000 });
+        const c = (await caja(page).boundingBox())!; await caja(page).locator("canvas").click({ position: { x: c.width * 0.6, y: c.height * 0.72 } }); await expect(estado(page)).toContainText(/ocupa el \d+\s% de la foto/, { timeout: 30_000 });
         await expect(asa(page)).toBeVisible(); const antes = (await asa(page).boundingBox())!; expect(antes.width / c.width).toBeGreaterThan(0.2); expect(antes.width / c.width).toBeLessThan(0.95);
         // Arrastrar mueve el recorte; soltar lo deja ahí.
         await page.waitForTimeout(800); await page.mouse.move(antes.x + antes.width / 2, antes.y + antes.height / 2); await page.mouse.down(); await page.mouse.move(antes.x + antes.width / 2 + 60, antes.y + antes.height / 2 - 40, { steps: 6 }); await page.mouse.up();

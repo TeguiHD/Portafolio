@@ -41,11 +41,11 @@ export default function PaginaPizza() {
                         <tbody>{REGLAS.map(([a, ...r]) => <tr key={a}><th scope="row">{a}</th>{r.map((v, i) => <td key={i}>{v}</td>)}</tr>)}</tbody>
                     </table></div>
                     <p>La caída del comercio avisa peor que no mirar nada. La historia reciente entre los dos países ayuda mucho más, y aun así se equivoca 10 veces por cada acierto.</p>
-                    <p>El comercio sí cambia, pero después: un año antes de la disputa está igual que en países parecidos, y un año después está 21 % más abajo.</p>
+                    <p>El comercio sí cambia, pero después: un año antes de la disputa está igual que en países parecidos, y un año después está 21&nbsp;% más abajo.</p>
                 </> },
                 { id: "medida", titulo: "Cómo se mide", contenido: <ul className="jg-puntos">
-                    <li>Un día es «de gran tensión» si el índice de riesgo quedó entre el 5 % más alto de su último año.</li>
-                    <li>En el comercio, el modelo aprendió con 1955 a 1989 y lo examiné con 1990 a 2014, usando solo lo que se sabía hasta el año anterior. La meta quedó escrita antes: que el comercio mejorara el pronóstico en 10 % o más. Lo cambió en −2 %, que no se distingue de cero.</li>
+                    <li>Un día es «de gran tensión» si el índice de riesgo quedó entre el 5&nbsp;% más alto de su último año.</li>
+                    <li>En el comercio, el modelo aprendió con 1955 a 1989 y lo examiné con 1990 a 2014, usando solo lo que se sabía hasta el año anterior. La meta quedó escrita antes: que el comercio mejorara el pronóstico en 10&nbsp;% o más. Lo cambió en −2&nbsp;%, que no se distingue de cero.</li>
                     <li>Para saber si el método habría visto una señal, inventé una: puse una caída del comercio antes de una de cada cuatro disputas, y la encontró.</li>
                     <li>Una «disputa» es que uno de los dos usó la fuerza. Incluye incidentes breves, como capturar un barco.</li>
                 </ul> },

@@ -262,7 +262,7 @@ export function GoalForm({ goal, onSubmit, onCancel }: GoalFormProps) {
                             </p>
                         </div>
                         <span className={`shrink-0 text-xl font-bold text-[var(--txt)] ${CIFRA}`}>
-                            {percentage.toFixed(0)} %
+                            {percentage.toFixed(0)}&nbsp;%
                         </span>
                     </div>
                     <div className={`${RIEL} mt-3`} aria-hidden="true">

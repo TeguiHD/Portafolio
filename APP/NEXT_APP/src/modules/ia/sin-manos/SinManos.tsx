@@ -130,7 +130,7 @@ export function SinManos() {
                         <label className="ia-rango"><span>Espera</span><input type="range" min={0.6} max={2.5} step={0.1} value={espera} onChange={(e) => setEspera(Number(e.target.value))} /><span>{espera.toLocaleString("es-CL")} s</span></label>
                     )}
                     <label className="ia-rango"><span>Sensibilidad</span><input type="range" min={0.6} max={2.4} step={0.1} value={sensibilidad} onChange={(e) => setSensibilidad(Number(e.target.value))} /><span>{sensibilidad.toLocaleString("es-CL")}</span></label>
-                    <p className="ia-nota">Gira la cabeza para mover el punto. La cámara y el modelo de la cara (unos 4 MB) se quedan en tu equipo: no se graba ni se envía nada.</p>
+                    <p className="ia-nota">Gira la cabeza para mover el punto. La cámara y el modelo de la cara (unos 4&nbsp;MB) se quedan en tu equipo: no se graba ni se envía nada.</p>
                 </div>
 
                 <div className="sm-panel">

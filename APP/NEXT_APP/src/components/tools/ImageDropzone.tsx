@@ -384,7 +384,7 @@ export function ImageDropzone({
                         </> : null}
                         {ejemplo ? <button type="button" onClick={() => void probar()} disabled={isValidating}>Probar con un ejemplo</button> : null}
                     </div> : null}
-                    <p className="zi-nota">{sublabel ? `${sublabel} ` : ""}{formatos}, de hasta {maxMb} MB{multiple ? ` cada una y ${MAX_LOTE} a la vez` : ""}.</p>
+                    <p className="zi-nota">{sublabel ? `${sublabel} ` : ""}{formatos}, de hasta {maxMb}&nbsp;MB{multiple ? ` cada una y ${MAX_LOTE} a la vez` : ""}.</p>
                 </div>
             )}
             {isValidating && <p role="status" className="zi-dicho">{pasando ? "Pasando la foto HEIC a JPG…" : "Leyendo y comprobando la imagen…"}</p>}

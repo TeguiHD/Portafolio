@@ -262,14 +262,14 @@ export function Encuentra() {
                     <input ref={carpeta} type="file" multiple hidden onChange={alElegir} />
                 </div>
                 <p className="ia-nota">
-                    Hasta {MAX_FOTOS} fotos, también HEIC del iPhone. La primera vez baja el modelo (unos {PESO_MB} MB; conviene Wi‑Fi) y queda guardado. Cada foto se mira una sola vez:
+                    Hasta {MAX_FOTOS} fotos, también HEIC del iPhone. La primera vez baja el modelo (unos {PESO_MB}&nbsp;MB; conviene Wi‑Fi) y queda guardado. Cada foto se mira una sola vez:
                     lo que el modelo resume de ella (768 números, no la foto) queda en este navegador. Nada sale de tu equipo.
                     {" "}<button type="button" className="en-olvidar" onClick={() => void olvidar()} disabled={ocupado}>Olvidar lo guardado</button>
                 </p>
             </div>
 
             <div className="ia-estado" role="status">
-                {fase.t === "modelo" && (<><p>Bajando el modelo: {megas(fase.cargado)} de unos {PESO_MB} MB</p><progress max={PESO_MB * 1e6} value={Math.min(fase.cargado, PESO_MB * 1e6)} aria-label="Descarga del modelo" /></>)}
+                {fase.t === "modelo" && (<><p>Bajando el modelo: {megas(fase.cargado)} de unos {PESO_MB}&nbsp;MB</p><progress max={PESO_MB * 1e6} value={Math.min(fase.cargado, PESO_MB * 1e6)} aria-label="Descarga del modelo" /></>)}
                 {fase.t === "mirando" && (<><p>Mirando las fotos: {fase.hechas} de {fase.total}</p><progress max={fase.total} value={fase.hechas} aria-label="Fotos miradas" /></>)}
                 {fase.t === "buscando" && <p>Buscando «{consulta}»…</p>}
                 {fase.t === "lista" && !hallazgos && <p>{fotos.length === 1 ? "Una foto lista" : `${fotos.length} fotos listas`}. Escribe arriba qué buscas.</p>}

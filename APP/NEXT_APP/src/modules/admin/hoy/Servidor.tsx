@@ -18,7 +18,7 @@ export async function Servidor() {
                 {medidas.map((x) => (
                     <div key={x.nombre} className="hoy-medida" data-alto={x.v >= 85 ? "" : undefined}>
                         <dt>{x.nombre}</dt>
-                        <dd><s aria-hidden="true"><i style={{ width: `${Math.max(2, x.v)}%` }} /></s><b>{x.v} %</b></dd>
+                        <dd><s aria-hidden="true"><i style={{ width: `${Math.max(2, x.v)}%` }} /></s><b>{x.v}&nbsp;%</b></dd>
                     </div>
                 ))}
             </dl>

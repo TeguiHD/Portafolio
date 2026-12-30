@@ -18,7 +18,7 @@ export function Fuentes({ d, ahora }: { d: Datos & Recibido; ahora: Minuto }) {
                 <tr key={k} data-de={glifo}>
                     <th scope="row"><Glifo de={glifo} />{n ?? NOMBRES[k as keyof typeof NOMBRES]}</th>
                     <td><a href={o.url}>{o.n}</a> <small>{o.dice}</small></td>
-                    <td>cada {cada} min</td>
+                    <td>cada {cada}&nbsp;min</td>
                     <td>{visto(k)}</td>
                 </tr>
             ); })}</tbody>

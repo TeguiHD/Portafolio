@@ -27,7 +27,7 @@ export function Fachada({ juego }: { juego: Juego }) {
     const texto = (
         <>
             <svg width="14" height="16" viewBox="0 0 14 16" aria-hidden="true" focusable="false"><path d="M1 1.8v12.4a1 1 0 0 0 1.5.86l10.4-6.2a1 1 0 0 0 0-1.72L2.5.94A1 1 0 0 0 1 1.8Z" fill="currentColor" /></svg>
-            Jugar <span className="jg-peso">(descarga {juego.pesoMB} MB)</span>
+            Jugar <span className="jg-peso">(descarga {juego.pesoMB}&nbsp;MB)</span>
         </>
     );
 
