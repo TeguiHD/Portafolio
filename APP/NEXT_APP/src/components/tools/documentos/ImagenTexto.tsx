@@ -5,6 +5,7 @@ import { dondeSeProcesa } from "@/components/tools/ToolPageHeader";
 import { useCopiarHerramienta } from "@/components/tools/chile/comunes";
 import { useToolTracking } from "@/hooks/useDebounce";
 import { descargarTexto, nombreArchivo } from "@/lib/tools/descargar";
+import { dejarTexto } from "@/lib/tools/word/borrador";
 import { cuantas, PedirClave } from "./abrir";
 import { useLeerArchivos } from "./useLeerArchivos";
 import { ZonaArchivos } from "./ZonaArchivos";
@@ -22,6 +23,7 @@ export function ImagenTexto() {
         const b = await new Promise<Blob>((si) => c.toBlob((x) => si(x!), "image/png"));
         await leer([{ archivo: new File([b], "letrero-de-ejemplo.png", { type: "image/png" }), clase: "imagen" }]);
     };
+    const bajar = () => descargarTexto(texto, `${nombreArchivo(vista?.nombre ?? "texto", "texto")}.txt`);
     const palabras = texto.trim() ? texto.trim().split(/\s+/).length : 0;
 
     const entrada = (
@@ -34,7 +36,7 @@ export function ImagenTexto() {
     );
     const resultado = (
         <>
-            <LadoCabecera titulo="El texto"><Accion disabled={!texto} onClick={() => void copiar(texto, "texto")}>{copiado === "texto" ? "Copiado" : "Copiar"}</Accion><Accion disabled={!texto} onClick={() => descargarTexto(texto, `${nombreArchivo(vista?.nombre ?? "texto", "texto")}.txt`)}>Bajar .txt</Accion></LadoCabecera>
+            <LadoCabecera titulo="El texto"><Accion disabled={!texto} onClick={() => void copiar(texto, "texto")}>{copiado === "texto" ? "Copiado" : "Copiar"}</Accion><Accion disabled={!texto} onClick={bajar}>Bajar .txt</Accion><Accion disabled={!texto} onClick={() => void dejarTexto({ nombre: nombreArchivo(vista?.nombre ?? "texto", "texto"), texto }).catch(bajar)}>Seguir en Word</Accion></LadoCabecera>
             <textarea className="md-texto do-leido" aria-label="Texto leído; lo puedes corregir" value={texto} spellCheck lang="es" placeholder="Aquí aparece el texto, listo para corregir y copiar." onChange={(e) => setTexto(e.target.value)} />
             {avance ? <progress className="do-avance" value={avance.v || undefined} max={1} aria-label={avance.que} /> : null}
             <p className={`cl-estado ${dicho.mal ? "cl-mal" : ""}`} role="status">{avance ? avance.que : dicho.texto}</p>

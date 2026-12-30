@@ -25,6 +25,7 @@ import { ORIGEN_CALLES } from '@/modules/mapa/niveles'
 import { claveLimiteProxy, esPrimerExceso, hacerLugar, reglaLimite } from '@/lib/limite-proxy'
 import { copiaVieja, soloDelServidor } from '@/lib/archivos-publicos'
 import { esModeloIA } from '@/lib/ia-rutas'
+import { POLITICA_CERRADA } from '@/lib/documento-propio'
 import { esRutaTrampa } from '@/lib/rutas-trampa'
 import { CABECERA_RUTA } from '@/lib/auth/ruta-peticion'
 import { nombresDeConsulta, soloOrigen } from '@/lib/telemetria-segura'
@@ -310,8 +311,9 @@ const ARCHIVOS_MOTOR = new Set([WORKER_MOTOR, RUTA_MOTOR + ARCHIVO_WASM])
 const WORKERS_IA = new Set(['/ia/voz.worker.js', '/ia/tararea.worker.js', '/ia/relieve.worker.js', '/ia/recorta.worker.js', '/ia/boleta.worker.js', '/ia/cuenta.worker.js', '/ia/angulo.worker.js', '/ia/caras.worker.js', '/ia/trino.worker.js', '/ia/colorea.worker.js', '/ia/oido.worker.js', '/ia/limpia.worker.js', '/ia/subtitula.worker.js', '/ia/encuentra.worker.js', '/ia/quienes.worker.js', '/ia/traduce.worker.js', '/ia/subraya.worker.js'])
 const CSP_VOZ = "default-src 'none'; script-src 'self' 'wasm-unsafe-eval' blob:; connect-src 'self'"
 const PAGINAS_CON_WASM = new Set(['/ia/lapiz', '/ia/titere', '/ia/sin-manos'])
-/** Los Workers de las herramientas de PDF, de imagen a texto y de fotos HEIC: compilan su WebAssembly con la misma CSP cerrada del motor. */
-const WORKERS_DOCUMENTOS = new Set(['/ia/documentos/pdfjs-6.5.438/pdf.worker.min.mjs', '/ia/documentos/tesseract-7.0.0/worker.min.js', '/ia/heic.worker.js'])
+/** Los Workers de las herramientas de PDF, de imagen a texto, de fotos HEIC y de Word: corren con la misma CSP cerrada del motor. */
+const WORKERS_DOCUMENTOS = new Set(['/ia/documentos/pdfjs-6.5.438/pdf.worker.min.mjs', '/ia/documentos/tesseract-7.0.0/worker.min.js', '/ia/heic.worker.js',
+    ...['package-zip-worker', 'local-font-probe-worker', 'image-worker'].map((w) => `/ia/documentos/word-29453ae/${w}.js`)])
 
 /**
  * El panel y las cotizaciones muestran documentos (una propuesta, un LaTeX) con letras de Google e íconos de cdnjs, en un marco que hereda la política
@@ -319,7 +321,7 @@ const WORKERS_DOCUMENTOS = new Set(['/ia/documentos/pdfjs-6.5.438/pdf.worker.min
  */
 const CON_DOCUMENTOS = /^\/(?:admin|cotizacion)(?:\/|$)/
 
-function buildCSP(nonce?: string, modelOrigin?: string, embeddedPreview = false, incrustable = false, enmarcable = false, conWasm = false, conexion = '', conDocumentos = false): string {
+function buildCSP(nonce?: string, modelOrigin?: string, embeddedPreview = false, incrustable = false, enmarcable = false, conWasm = false, conexion = '', conDocumentos = false, cerrada = false): string {
     // Detect if running in development/localhost
     const isDev = process.env.NODE_ENV !== 'production' ||
         process.env.NEXTAUTH_URL?.includes('localhost') ||
@@ -367,7 +369,8 @@ function buildCSP(nonce?: string, modelOrigin?: string, embeddedPreview = false,
         `style-src-attr 'unsafe-inline'`,
 
         // Images: self + data URIs for inline images + HTTPS (+ HTTP for dev)
-        `img-src 'self' data: blob: https:${isDev ? ' http:' : ''}`,
+        // `cerrada`: abre archivos de quien visita, que pueden traer una imagen de internet para avisar a otro que los abrieron.
+        cerrada ? "img-src 'self' data: blob:" : `img-src 'self' data: blob: https:${isDev ? ' http:' : ''}`,
 
         // Fonts: only from self (+ localhost for dev)
         `font-src 'self'${conDocumentos ? ' https://fonts.gstatic.com https://cdnjs.cloudflare.com' : ''}${isDev ? ' http://localhost:* http://127.0.0.1:*' : ''}`,
@@ -376,7 +379,7 @@ function buildCSP(nonce?: string, modelOrigin?: string, embeddedPreview = false,
         // https://cloudflareinsights.com is for Cloudflare RUM beacon data
         // https://api.pwnedpasswords.com: «¿ya se filtró?» en /herramientas/claves (solo recibe 5 caracteres de una huella)
         // `conexion`: las calles de fuera de Chile, solo en /mapa y solo si quien mira las pide
-        `connect-src 'self' blob: https://cloudflareinsights.com https://*.cloudflareinsights.com https://api.pwnedpasswords.com${conexion && ` ${conexion}`}${modelOrigin ? ` ${modelOrigin} https://www.gstatic.com` : ''}${isDev ? ' http://localhost:* http://127.0.0.1:* ws://localhost:* ws://127.0.0.1:*' : ''}`,
+        cerrada ? "connect-src 'self' blob:" : `connect-src 'self' blob: https://cloudflareinsights.com https://*.cloudflareinsights.com https://api.pwnedpasswords.com${conexion && ` ${conexion}`}${modelOrigin ? ` ${modelOrigin} https://www.gstatic.com` : ''}${isDev ? ' http://localhost:* http://127.0.0.1:* ws://localhost:* ws://127.0.0.1:*' : ''}`,
 
         // Forms: self (+ Overleaf en el panel: «abrir en Overleaf» manda el LaTeX)
         `form-action 'self'${conDocumentos ? ' https://www.overleaf.com' : ''}`,
@@ -779,7 +782,7 @@ export async function proxy(request: NextRequest) {
         ? CSP_MOTOR
         : WORKERS_IA.has(pathname)
         ? CSP_VOZ
-        : buildCSP(nonce, modelOrigin, pathname === '/ar/preview', incrustable, enmarcable, PAGINAS_CON_WASM.has(pathname), pathname === '/mapa' ? ORIGEN_CALLES : '', CON_DOCUMENTOS.test(pathname))
+        : buildCSP(nonce, modelOrigin, pathname === '/ar/preview', incrustable, enmarcable, PAGINAS_CON_WASM.has(pathname), pathname === '/mapa' ? ORIGEN_CALLES : '', CON_DOCUMENTOS.test(pathname), POLITICA_CERRADA.has(pathname))
     const earlySecurityHeaders = {
         ...staticSecurityHeaders,
         'Content-Security-Policy': csp,

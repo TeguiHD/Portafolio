@@ -2249,6 +2249,56 @@ export const TOOLS_COPY: Record<string, ToolCopy> = {
             },
         ],
     },
+    "editar-word": {
+        intro:
+            "Llega un Word y el equipo que tienes a mano no trae Office. Aquí lo abres, lo corriges y lo guardas otra vez como Word, con sus estilos, tablas, imágenes y encabezados. El documento no se sube: todo pasa en tu navegador.",
+        steps: [
+            {
+                title: "Abre el documento",
+                body: "Elige un .docx o suéltalo en la página. Si no tienes uno, empieza en blanco en una hoja carta.",
+            },
+            {
+                title: "Escribe",
+                body: "Cambia textos, estilos, listas, tablas e imágenes. En el teléfono el texto se acomoda al ancho de la pantalla.",
+            },
+            {
+                title: "Guarda",
+                body: "Sale un .docx que abre Word, o un PDF. Antes de entregártelo se vuelve a abrir y se revisa que diga lo mismo que ves.",
+            },
+        ],
+        useCases: [
+            {
+                title: "Un computador prestado",
+                body: "Corregir una carta o un informe sin instalar programas ni entrar con tu cuenta.",
+            },
+            {
+                title: "El currículum, desde el teléfono",
+                body: "Cambias una línea, lo pasas a PDF y lo mandas sin esperar a llegar a la casa.",
+            },
+            {
+                title: "Documentos que no deberían andar dando vueltas",
+                body: "Un contrato o un informe médico se corrige sin dejar una copia en el servicio de otro.",
+            },
+        ],
+        faq: [
+            {
+                question: "¿Se sube mi documento a algún servidor?",
+                answer: "No. Se abre, se cambia y se guarda dentro de tu navegador. La página además tiene prohibido pedir cosas a otros sitios, así que ni siquiera una imagen enlazada dentro del documento avisa que lo abriste.",
+            },
+            {
+                question: "¿Qué pasa si se cierra la pestaña?",
+                answer: "Mientras escribes queda un borrador en ese navegador. Al volver, la página te ofrece seguir donde ibas. Se borra cuando guardas el archivo o cuando lo descartas; en una ventana privada no se conserva.",
+            },
+            {
+                question: "¿Se ve igual que en Word?",
+                answer: "Muy parecido, no idéntico. Si el documento usa una letra que tu equipo no tiene, se muestra con otra de medidas similares y al guardar conserva la original. Los que traen partes que aquí no se pueden cambiar sin dañarlas se abren solo para leer.",
+            },
+            {
+                question: "¿Qué archivos abre?",
+                answer: "Los .docx, el formato de Word desde 2007, de hasta 200 páginas. Un .doc antiguo hay que guardarlo antes como .docx, y a uno con contraseña hay que quitársela en Word.",
+            },
+        ],
+    },
     "firmar-pdf": {
         intro:
             "Imprimir, firmar, escanear y volver a mandar: cuatro pasos para una firma. Aquí pones la tuya directo sobre el PDF, dibujada con el dedo o el mouse, escrita o tomada de una foto de tu firma en papel. El documento no sale de tu equipo, algo que importa cuando es un contrato.",

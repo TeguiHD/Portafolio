@@ -45,6 +45,7 @@ import Unidades from "@/app/herramientas/unidades/page";
 import UnirPdf from "@/app/herramientas/unir-pdf/page";
 import OrganizarPdf from "@/app/herramientas/organizar-pdf/page";
 import ComprimirPdf from "@/app/herramientas/comprimir-pdf/page";
+import EditarWord from "@/app/herramientas/editar-word/page";
 import FirmarPdf from "@/app/herramientas/firmar-pdf/page";
 import ImagenesAPdf from "@/app/herramientas/imagenes-a-pdf/page";
 import PdfAImagenes from "@/app/herramientas/pdf-a-imagenes/page";
@@ -103,6 +104,7 @@ export const HERRAMIENTAS_APP: Record<string, ComponentType> = {
     "unir-pdf": UnirPdf,
     "organizar-pdf": OrganizarPdf,
     "comprimir-pdf": ComprimirPdf,
+    "editar-word": EditarWord,
     "firmar-pdf": FirmarPdf,
     "imagenes-a-pdf": ImagenesAPdf,
     "pdf-a-imagenes": PdfAImagenes,

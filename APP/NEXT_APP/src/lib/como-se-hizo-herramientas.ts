@@ -491,6 +491,16 @@ export const ESTUDIOS_HERRAMIENTAS: Record<string, EstudioHerramienta> = {
             { nombre: "pdf-lib, versión mantenida por Cantoo", url: "https://github.com/cantoo-scribe/pdf-lib" },
         ],
     },
+    "editar-word": {
+        para: "Corregir un Word desde un teléfono o un computador sin Office, sin subirlo a ningún servicio.",
+        reviso: "El motor de «Documents», de Puter, publicado con licencia MIT, la norma Office Open XML (ECMA-376) y documentos reales, para ver qué se pierde al abrir y guardar.",
+        funciona: "Ese motor dibuja la hoja y entiende el formato de Word; la interfaz es propia. Lo que no sabe cambiar lo abre solo para leer, para no dañarlo.",
+        comprueba: "Antes de entregar el archivo lo vuelve a abrir y revisa que diga lo mismo que la pantalla. Las pruebas confirman que nada se pida a otro servidor, ni con una imagen de internet dentro del documento.",
+        fuentes: [
+            { nombre: "Documents (Puter, licencia MIT)", url: "https://github.com/HeyPuter/everything" },
+            { nombre: "Office Open XML, ECMA-376", url: "https://ecma-international.org/publications-and-standards/standards/ecma-376/" },
+        ],
+    },
     "firmar-pdf": {
         para: "Poner una firma manuscrita sobre un PDF sin imprimirlo ni subirlo a un servicio.",
         reviso: "La ley 19.799 sobre documentos electrónicos y firma electrónica, la especificación Pointer Events del W3C y el formato PDF (ISO 32000) para páginas giradas.",

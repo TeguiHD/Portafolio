@@ -38,6 +38,7 @@ export const ICONOS: Record<string, string> = {
     "reverse-shell": "<rect x=\"2\" y=\"4\" width=\"20\" height=\"16\" rx=\"2\"/><path d=\"M6 8l4 4-4 4\"/><path d=\"M12 16h6\"/>",
     "banner-ascii": "<rect x=\"2\" y=\"4\" width=\"20\" height=\"16\" rx=\"2\"/><text x=\"5\" y=\"13\" font-size=\"6\" fill=\"currentColor\" font-family=\"monospace\" stroke=\"none\">Aa</text><path d=\"M16 8h2M16 12h4M16 16h3\"/>",
     "subredes": "<circle cx=\"12\" cy=\"5\" r=\"3\"/><circle cx=\"5\" cy=\"19\" r=\"3\"/><circle cx=\"19\" cy=\"19\" r=\"3\"/><path d=\"M12 8v4M12 12l-5.5 5M12 12l5.5 5\"/>",
+    "editar-word": "<path d=\"M6 3h8l4 4v14H6z\"/><path d=\"M14 3v4h4\"/><path d=\"M9 11.5l1.3 5.5L12 13l1.7 4 1.3-5.5\"/>",
     "unir-pdf": "<path d=\"M5 3h7l3 3v5\"/><path d=\"M5 3v11\"/><path d=\"M9 11h7l3 3v7H9z\"/><path d=\"M14 15.5v3M12.5 17h3\"/>",
     "organizar-pdf": "<path d=\"M3 4h7v9H3z\"/><path d=\"M14 4h7v9h-7z\"/><path d=\"M7 17l-2.5 2L7 21\"/><path d=\"M4.5 19h15\"/><path d=\"M17 17l2.5 2L17 21\"/>",
     "comprimir-pdf": "<path d=\"M6 3h8l4 4v14H6z\"/><path d=\"M14 3v4h4\"/><path d=\"M12 10v3.5M10.3 12l1.7 1.7 1.7-1.7\"/><path d=\"M9.5 17.5h5\"/>",

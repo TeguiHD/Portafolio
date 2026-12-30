@@ -43,9 +43,9 @@ export function CarcasaHerramientas({ tools, relacionadas = {}, children }: { to
     const visibles = tools.filter((t) => coincide(t, consulta));
 
     const abrir = () => { const d = dialogo.current; if (!d || d.open) return; d.showModal(); requestAnimationFrame(() => buscador.current?.focus()); };
-    // Ctrl/⌘ K abre la búsqueda desde cualquier herramienta (y desde el catálogo).
+    // Ctrl/⌘ K abre la búsqueda desde cualquier herramienta (y desde el catálogo), salvo que la herramienta ya la haya usado: en el editor de Word pone un enlace.
     useEffect(() => {
-        const tecla = (e: KeyboardEvent) => { if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === "k") { e.preventDefault(); abrir(); } };
+        const tecla = (e: KeyboardEvent) => { if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === "k" && !e.defaultPrevented) { e.preventDefault(); abrir(); } };
         addEventListener("keydown", tecla);
         return () => removeEventListener("keydown", tecla);
     }, []);

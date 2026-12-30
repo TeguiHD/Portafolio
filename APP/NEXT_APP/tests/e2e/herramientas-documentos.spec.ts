@@ -126,6 +126,13 @@ test("imagen a texto: un PDF que ya trae texto se copia exacto, sin bajar el lec
     await expect(page.getByLabel(/Texto leído/)).toHaveValue("El dividendo vence el quinto día hábil del mes", { timeout: 20_000 }); expect(lector).toBe(0);
 });
 
+test("imagen a texto: lo que se leyó sigue en el editor de Word", async ({ page }) => {
+    const d = await PDFDocument.create(); d.addPage([500, 300]).drawText("Acta de la reunión del martes", { x: 20, y: 200, size: 16 });
+    await page.goto("/herramientas/imagen-a-texto"); await page.locator('input[name="archivos"]').setInputFiles(archivo("acta.pdf", Buffer.from(await d.save()))); await expect(page.getByLabel(/Texto leído/)).toHaveValue(/Acta/, { timeout: 20_000 });
+    await page.getByRole("button", { name: "Seguir en Word" }).click(); await expect(page.getByRole("textbox", { name: "Texto del documento" })).toHaveValue("Acta de la reunión del martes", { timeout: 20_000 });
+    expect(new URL(page.url()).pathname + new URL(page.url()).hash).toBe("/herramientas/editar-word"); await expect(page.getByLabel("Nombre del documento")).toHaveValue("acta"); await expect(page.locator(".wd-estado")).toHaveText("Sin guardar");
+});
+
 test("comparar textos: marca lo que cambió y reconoce que son iguales", async ({ page }) => {
     await page.goto("/herramientas/comparar-textos");
     await expect(page.locator(".do-dif ins").first()).toContainText("520"); await expect(page.locator(".do-dif del").first()).toContainText("480");
@@ -158,10 +165,12 @@ test("grabar pantalla: graba, pausa, termina y entrega un video; el permiso va s
     await ctx.close();
 });
 
-for (const slug of ["unir-pdf", "organizar-pdf", "comprimir-pdf", "firmar-pdf", "imagenes-a-pdf", "pdf-a-imagenes", "imagen-a-texto", "grabar-pantalla", "comparar-textos", "credito-hipotecario"])
+/** El ejemplo de «Imagen a texto» trae el lector completo, y el de «Editar Word» abre el editor encima de la guía: esos se prueban aparte. */
+const SIN_EJEMPLO = ["imagen-a-texto", "editar-word"];
+for (const slug of ["editar-word", "unir-pdf", "organizar-pdf", "comprimir-pdf", "firmar-pdf", "imagenes-a-pdf", "pdf-a-imagenes", "imagen-a-texto", "grabar-pantalla", "comparar-textos", "credito-hipotecario"])
     test(`${slug}: nada se sale a 320 px y la página trae su guía`, async ({ page }) => {
         await page.setViewportSize({ width: 320, height: 720 }); await page.goto(`/herramientas/${slug}`);
-        const ejemplo = page.getByRole("button", { name: "Probar con un ejemplo" }); if (await ejemplo.count() && slug !== "imagen-a-texto") { await ejemplo.click(); await page.waitForTimeout(1200); }
+        const ejemplo = page.getByRole("button", { name: "Probar con un ejemplo" }); if (await ejemplo.count() && !SIN_EJEMPLO.includes(slug)) { await ejemplo.click(); await page.waitForTimeout(1200); }
         expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(320);
         await expect(page.locator("h1")).toHaveCount(1); await page.locator("#guia h2 button").click(); await expect(page.getByRole("heading", { name: "Preguntas frecuentes", exact: true })).toBeVisible();
     });

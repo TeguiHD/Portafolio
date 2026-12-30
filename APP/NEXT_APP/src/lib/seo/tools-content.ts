@@ -752,6 +752,23 @@ export const TOOLS_SEO: Record<string, ToolSeoEntry> = {
         lastModified: "2026-12-22",
     },
 
+    "editar-word": {
+        slug: "editar-word",
+        title: "Editar Word Online Gratis, sin Cuenta y sin Subirlo",
+        description:
+            "Abre un .docx en el navegador, cámbialo con tablas, imágenes y estilos, y guárdalo como Word o PDF. Gratis, sin cuenta y sin que salga de tu equipo.",
+        h1: "Editar Word",
+        primaryKeyword: "editar word online",
+        secondaryKeywords: [
+            "editar docx online gratis",
+            "abrir word sin office",
+            "editor de word sin cuenta",
+            "editar word en el celular",
+            "pasar word a pdf",
+        ],
+        lastModified: "2026-12-29",
+    },
+
     "firmar-pdf": {
         slug: "firmar-pdf",
         title: "Firmar PDF Online Gratis con tu Firma de Puño y Letra",

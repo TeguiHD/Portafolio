@@ -496,6 +496,7 @@ export const TOOL_ICONS: Record<string, FC<IconProps>> = {
     "banner-ascii": BannerAsciiIcon,
     "subredes": SubnetIcon,
     // Documentos y las demás del 22-12-2026
+    "editar-word": trazos("M6 3h8l4 4v14H6z", "M14 3v4h4", "M9 11.5l1.3 5.5L12 13l1.7 4 1.3-5.5"),
     "unir-pdf": trazos("M5 3h7l3 3v5", "M5 3v11", "M9 11h7l3 3v7H9z", "M14 15.5v3M12.5 17h3"),
     "organizar-pdf": trazos("M3 4h7v9H3z", "M14 4h7v9h-7z", "M7 17l-2.5 2L7 21", "M4.5 19h15", "M17 17l2.5 2L17 21"),
     "comprimir-pdf": trazos("M6 3h8l4 4v14H6z", "M14 3v4h4", "M12 10v3.5M10.3 12l1.7 1.7 1.7-1.7", "M9.5 17.5h5"),

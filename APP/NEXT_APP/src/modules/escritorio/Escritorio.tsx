@@ -233,7 +233,8 @@ export function Escritorio({ herramientas, proyectos, servicios }: { herramienta
         }, true);
         doc.addEventListener("pointerup", (e) => { if (e.pointerType !== "touch") sonido.current?.soltar(); }, true);
         doc.addEventListener("keydown", (e) => {
-            if ((e.ctrlKey || e.metaKey) && !e.altKey && e.key.toLowerCase() === "k") { e.preventDefault(); e.stopPropagation(); inicio.current?.abrir(true); return; }
+            // Donde la app ya usa Ctrl/⌘ K (en Word pone un enlace), la tecla es de ella.
+            if ((e.ctrlKey || e.metaKey) && !e.altKey && e.key.toLowerCase() === "k" && !(e.target as Element | null)?.closest?.("[data-usa-k]")) { e.preventDefault(); e.stopPropagation(); inicio.current?.abrir(true); return; }
             sonarTecla(e);
         }, true);
         // Un enlace a otra parte del sitio abre su propia ventana; uno a la misma página sigue dentro de la ventana.
