@@ -30,6 +30,7 @@ export const RUTAS_MODELOS_IA: { carpetas: readonly string[]; archivos: readonly
         "documentos/tesseract-7.0.0",
         "documentos/libheif-1.23.7",
         "documentos/ppocr-v6-tiny",
+        "documentos/word-29453ae",
         "censura/yunet-2026may",
     ],
     archivos: ["lapiz/efficientdet_lite0-int8-1.tflite", "lapiz/hand_landmarker-float16-1.task", "lapiz/face_landmarker-float16-1.task", "lapiz/pose_landmarker_lite-float16-1.task"],

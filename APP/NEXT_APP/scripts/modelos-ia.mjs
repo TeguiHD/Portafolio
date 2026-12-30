@@ -44,6 +44,9 @@
  *
  *   node scripts/modelos-ia.mjs
  *
+ * - Editar Word: el motor de «Documents» (HeyPuter/everything, MIT) armado por scripts/word/armar.mjs, con sus letras. Es una carpeta
+ *   entera: aquí se fija la suma de su huellas.json, que trae la de cada archivo.
+ *
  * Al cambiar una versión: las constantes, los SHA-256 y src/lib/ia-modelos.ts (rutas y pesos).
  */
 import { createHash } from "node:crypto";
@@ -274,6 +277,9 @@ const GENERADOS = [
     { destino: "tararea/oido-mn10-1/oido.onnx", sha256: "a5c1cd362e5118de7be5b5287532bfc42ffb4136e1b278b4e874e084d0834ae9", rehacer: "scripts/modelos/oido-convertir.py" },
 ];
 
+/** Carpetas enteras que se arman aquí: `sha256` es la de su huellas.json, y cada archivo se comprueba contra esa lista. */
+const ARMADOS = [{ destino: "documentos/word-29453ae", sha256: "adffb3c970bb967e68714fd37b79c23d6667adc4be109d0783de4a68a43bcdbe", rehacer: "scripts/word/armar.mjs" }];
+
 /**
  * Traduce: los modelos de Mozilla (versión 3.0, MPL 2.0) que usa Firefox. Mozilla los publica en Zstandard, que DecompressionStream no abre en
  * todos los navegadores: aquí se pasan a gzip. `sha256` es la del archivo publicado y `abierto`, la del modelo ya descomprimido.
@@ -355,6 +361,21 @@ for (const g of GENERADOS) {
     const datos = await readFile(ruta);
     if (sha256(datos) !== g.sha256) throw new Error(`${ruta}: SHA-256 ${sha256(datos)}, se esperaba ${g.sha256}`);
     await guardar(g.destino, datos);
+}
+for (const a of ARMADOS) {
+    const lista = join(a.destino, "huellas.json"), origen = join(GENERADOS_DIR, a.destino);
+    if (!(await vigente(lista, a.sha256)) && !(await existe(join(GENERADOS_DIR, lista)))) throw new Error(`Falta ${origen}: se arma con ${a.rehacer} (ver su cabecera) o se copia de otro equipo.`);
+    const huellas = (await vigente(lista, a.sha256)) ? await readFile(join(PUBLICO, lista)) : await readFile(join(GENERADOS_DIR, lista));
+    if (sha256(huellas) !== a.sha256) throw new Error(`${join(GENERADOS_DIR, lista)}: SHA-256 ${sha256(huellas)}, se esperaba ${a.sha256}`);
+    for (const [nombre, suma] of Object.entries(JSON.parse(huellas))) {
+        if (!/^(?:[A-Za-z0-9_-][A-Za-z0-9._-]*\/)*[A-Za-z0-9_-][A-Za-z0-9._-]*$/.test(nombre)) throw new Error(`${a.destino}: nombre inesperado (${nombre})`);
+        if (await vigente(join(a.destino, nombre), suma)) continue;
+        const datos = await readFile(join(origen, nombre));
+        if (sha256(datos) !== suma) throw new Error(`${join(origen, nombre)}: no es el archivo que dice su lista`);
+        await guardar(join(a.destino, nombre), datos);
+    }
+    // La lista va al final: si algo se corta a medias, la próxima vez se vuelve a revisar todo.
+    await guardar(lista, huellas);
 }
 for (const r of REEMPACADOS) {
     const ruta = join(PUBLICO, r.destino);
