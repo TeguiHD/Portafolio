@@ -58,7 +58,7 @@ test("el almacenamiento bloqueado no impide usar favoritas durante la visita", a
 test("datos locales dañados no rompen el catálogo", async ({ page }) => {
     await page.addInitScript(() => localStorage.setItem("nicoholas:tool-favorites:v1", "{invalid"));
     await page.goto("/herramientas");
-    await expect(page.getByRole("button", { name: /Mis favoritas 0/ })).toBeEnabled();
+    await expect(page.getByRole("button", { name: "Mis favoritas", exact: true })).toBeEnabled();
     await expect(page.locator("a.tools-tile-enter")).toHaveCount(TOOL_COUNT);
 });
 

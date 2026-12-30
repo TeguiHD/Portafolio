@@ -63,7 +63,7 @@ export function IndiceHerramientas({ tools, destacadas, nuevas = [] }: { tools: 
                             onKeyDown={(e) => { if (e.key === "Escape") setConsulta(""); }} />
                     </label>
                     <button type="button" className="ht-favoritas" disabled={!ready} aria-pressed={soloFavoritas} onClick={() => setSoloFavoritas(!soloFavoritas)}>
-                        <span aria-hidden="true">★</span> Mis favoritas <small>{cuantasFavoritas}</small>
+                        <span aria-hidden="true">★</span> Mis favoritas{cuantasFavoritas > 0 && <small> {cuantasFavoritas}</small>}
                     </button>
                 </div>
                 {!filtrando && recientes.length ? (

@@ -30,6 +30,5 @@
   .py-escena { padding: 0 0 12% 0; }
   .py-fono { width: 24%; right: 3%; }
   .py-pie { grid-template-columns: minmax(0, 1fr); }
-  .py-vistas { margin-left: -12px; }
   .py-vistas button { padding-inline: 12px; }
 }
