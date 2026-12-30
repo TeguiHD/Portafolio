@@ -380,6 +380,13 @@ for (const [ancho, alto] of [[1366, 768], [390, 844], [320, 640]] as const) {
   });
 }
 
+test("antes de saber cómo está el cielo no se dibuja un sol", async ({ page }) => {
+  let soltar = () => {}; const espera = new Promise<void>((r) => { soltar = r; });
+  await page.route("**/api/pulse/context?*", async (r) => { await espera; await r.continue(); });
+  await page.goto("/blog"); await expect(page.locator(".cp-pildora-sin")).toBeVisible(); await expect(page.locator(".cp-pildora svg")).toHaveCount(0);
+  soltar(); await expect(page.locator(".cp-pildora svg")).toBeVisible({ timeout: 12_000 }); await expect(page.locator(".cp-pildora-sin")).toHaveCount(0);
+});
+
 for (const ancho of [360, 390, 412]) {
   test(`al llegar el tiempo y la campana, la página no se mueve a ${ancho} px`, async ({ page }) => {
     await page.setViewportSize({ width: ancho, height: 844 });

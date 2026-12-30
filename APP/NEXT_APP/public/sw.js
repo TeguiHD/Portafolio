@@ -51,7 +51,6 @@ const STATIC_ASSETS = [
 const API_CACHE_PATTERNS = [
     "/api/pulse/news",
     "/api/pulse/finance",
-    "/api/pulse/dev",
     "/api/pulse/context",
 ];
 

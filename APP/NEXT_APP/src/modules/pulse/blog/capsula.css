@@ -7,6 +7,8 @@
 .cp-pildora:focus-visible { outline: 2px solid var(--acento); outline-offset: 3px; }
 /* El ancho de dos cifras se reserva desde el principio: si la cápsula creciera al llegar la temperatura, el enlace de al lado bajaría de línea y movería la página. */
 .cp-pildora-grados { min-width: 1.65em; font-weight: 650; font-variant-numeric: tabular-nums; }
+/* Mientras no se sabe cómo está el cielo no se dibuja ninguno: antes salía un sol, también de madrugada. */
+.cp-pildora-sin { flex: none; width: 18px; height: 18px; border: 2px solid var(--linea-2); border-radius: 50%; }
 .cp-pildora-hora { padding-left: 10px; border-left: 1px solid var(--linea-2); font: 500 14px var(--mono); color: var(--mut); }
 
 .cp-panel { position: absolute; z-index: 35; top: calc(100% + 12px); right: 0; width: min(328px, calc(calc(100vw / var(--z, 1)) - 48px)); padding: 16px 18px 14px;

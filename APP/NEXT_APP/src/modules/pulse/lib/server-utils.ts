@@ -1,8 +1,5 @@
 import { atributo, bloques, etiquetas, sinEtiquetas } from "@/lib/html-ajeno";
-import type {
-  PulseContextData,
-  PulseNewsItem,
-} from "@/modules/pulse/types";
+import type { PulseNewsItem } from "@/modules/pulse/types";
 
 export const PULSE_GITHUB_USERNAME = "TeguiHD";
 
@@ -124,26 +121,6 @@ export function getWeatherLabel(code: number) {
   };
 
   return map[code] ?? "Condición variable";
-}
-
-export function buildWeatherMessage(data: PulseContextData) {
-  if (data.weatherCode >= 95) {
-    return "Condiciones eléctricas activas. Buen momento para hablar de resiliencia y observabilidad.";
-  }
-
-  if (data.temperature >= 26) {
-    return "Ambiente cálido y ritmo alto. Ideal para revisar mercado y shipping crítico.";
-  }
-
-  if (data.temperature <= 9) {
-    return "Sesión fría, stack encendido. Buen contexto para foco profundo y hardening.";
-  }
-
-  if (!data.isDay) {
-    return "Modo nocturno activo. El Command Center queda listo para seguimiento asíncrono.";
-  }
-
-  return "Contexto estable. Buen momento para revisar señales de producto, seguridad y mercado.";
 }
 
 export function summarizeGitHubEvent(event: {

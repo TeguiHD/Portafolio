@@ -2,7 +2,7 @@ import { pedirJson } from "@/modules/pulse/lib/red";
 import { NextRequest, NextResponse } from "next/server";
 import type { PulseContextData } from "@/modules/pulse/types";
 import { nombreDelPunto } from "@/modules/pulse/lib/lugar";
-import { buildWeatherMessage, getWeatherLabel } from "@/modules/pulse/lib/server-utils";
+import { getWeatherLabel } from "@/modules/pulse/lib/server-utils";
 
 const DEFAULT_CITY = "Santiago";
 /** Lo más largo que se acepta como nombre de ciudad. */
@@ -167,7 +167,6 @@ export async function GET(request: NextRequest) {
       weatherLabel: getWeatherLabel(weather.current.weather_code),
       isDay: weather.current.is_day === 1,
       windSpeed: weather.current.wind_speed_10m,
-      message: "",
       sunrise: weather.daily?.sunrise?.[0],
       sunset: weather.daily?.sunset?.[0],
       forecast: weather.daily?.time?.map((day, index) => ({
@@ -182,8 +181,6 @@ export async function GET(request: NextRequest) {
         longitude: location.longitude,
       },
     };
-
-    data.message = buildWeatherMessage(data);
 
     const cacheControl =
       location.source === "ip"

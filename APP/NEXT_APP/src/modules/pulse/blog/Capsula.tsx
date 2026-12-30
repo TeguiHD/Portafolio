@@ -188,7 +188,7 @@ export function Capsula() {
         aria-controls={idPanel}
         onClick={() => setAbierta((v) => !v)}
       >
-        <IconoTiempo codigo={datos?.weatherCode ?? 0} dia={datos?.isDay ?? true} size={18} />
+        {datos ? <IconoTiempo codigo={datos.weatherCode} dia={datos.isDay} size={18} /> : <span className="cp-pildora-sin" aria-hidden="true" />}
         <span className="cp-pildora-grados">{grados}°</span>
         <span className="cp-pildora-hora">{hora}</span>
         <span className="sr-only">
