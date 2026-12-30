@@ -313,7 +313,7 @@ const CSP_VOZ = "default-src 'none'; script-src 'self' 'wasm-unsafe-eval' blob:;
 const PAGINAS_CON_WASM = new Set(['/ia/lapiz', '/ia/titere', '/ia/sin-manos'])
 /** Los Workers de las herramientas de PDF, de imagen a texto, de fotos HEIC y de Word: corren con la misma CSP cerrada del motor. */
 const WORKERS_DOCUMENTOS = new Set(['/ia/documentos/pdfjs-6.5.438/pdf.worker.min.mjs', '/ia/documentos/tesseract-7.0.0/worker.min.js', '/ia/heic.worker.js',
-    ...['package-zip-worker', 'local-font-probe-worker', 'image-worker'].map((w) => `/ia/documentos/word-29453ae/${w}.js`)])
+    '/ia/documentos/word-29453ae/package-zip-worker.js', '/ia/documentos/word-29453ae/local-font-probe-worker.js', '/ia/documentos/word-29453ae/image-worker.js'])
 
 /**
  * El panel y las cotizaciones muestran documentos (una propuesta, un LaTeX) con letras de Google e íconos de cdnjs, en un marco que hereda la política
