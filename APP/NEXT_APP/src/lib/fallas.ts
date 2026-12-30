@@ -27,9 +27,9 @@ export const FALLAS: Falla[] = [
     {
         id: "privacidad", fecha: "2026-12-30", duro: { es: "Duró 6 días; el registro, desde el principio", en: "Lasted 6 days; the log, from the start" }, commit: "7fda8912",
         titulo: { es: "Guardaba más de lo que decía la página de privacidad", en: "I kept more data than the privacy page said" },
-        paso: { es: "Con «No rastrear» quedaban cinco datos de más y «No contar» no valía en las herramientas. El registro anotaba la IP completa, y el blog, la ciudad del tiempo consultado.", en: "“Do Not Track” still kept five extra pieces of data, and “Do not count me” did not apply to the tools. The log kept full IPs, and the blog, the city whose weather was shown." },
+        paso: { es: "Con «No rastrear» quedaban cinco datos de más y «No contar» no valía en las herramientas. El registro y algunos contadores de pedidos anotaban la IP completa, y el blog, la ciudad.", en: "“Do Not Track” still kept five extra pieces of data, and “Do not count me” did not apply to the tools. The log and some request counters kept full IPs, and the blog, the city." },
         causa: { es: "Cada contador tenía su propia regla. Revisé que el aviso estuviera en la página, no qué quedaba escrito.", en: "Each counter had its own rule. I checked that the notice was on the page, not what ended up stored." },
-        cambio: { es: "Todos pasan por la misma regla y el registro recorta la dirección. La página de privacidad dice ahora también lo que faltaba.", en: "They all go through the same rule, and the log trims the address. The privacy page now also states what was missing." },
+        cambio: { es: "Todos pasan por la misma regla, el registro recorta la dirección y los contadores guardan solo una huella. La página de privacidad dice ahora lo que faltaba.", en: "They all go through the same rule, the log trims the address and the counters keep only a fingerprint. The privacy page now states what was missing." },
         vigila: { archivo: `${PRUEBAS}medidas-logica.spec.ts`, que: { es: "Una prueba arma una visita con «No rastrear» y exige que queden solo los datos prometidos.", en: "A test builds a visit with “Do Not Track” and requires that only the promised data is kept." } },
     },
     {
