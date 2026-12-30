@@ -71,16 +71,16 @@ export function Armazon({ user, permisos, conteos = {}, plegados: alPartir, bloq
     const abrirAyuda = useCallback(() => { const d = ayuda.current; if (d && !d.open) d.showModal(); }, []);
     useEffect(() => { const id = requestAnimationFrame(() => setAtajos(!guarda()?.getItem(SIN_ATAJOS))); return () => cancelAnimationFrame(id); }, []);
     const cambiarAtajos = (v: boolean) => { setAtajos(v); const a = guarda(); try { if (v) a?.removeItem(SIN_ATAJOS); else a?.setItem(SIN_ATAJOS, "1"); } catch { /* vale para esta visita */ } };
+    // Cuándo se apretó «g»: la letra de la sección tiene que venir en seguida. Va aparte del efecto: si la página termina de cargar entre las dos teclas, no se olvida.
+    const conG = useRef(0);
     useEffect(() => {
-        // Cuándo se apretó «g»: la letra de la sección tiene que venir en seguida.
-        let conG = 0;
         const tecla = (e: KeyboardEvent) => {
             if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === "k") { e.preventDefault(); abrirBuscador(); return; }
             if (!atajos || bloqueado || e.metaKey || e.ctrlKey || e.altKey || e.isComposing || e.defaultPrevented || e.repeat || e.key === "Shift") return;
             if ((e.target as Element | null)?.closest?.(ESCRIBE) || document.querySelector('dialog[open], [aria-modal="true"]')) return;
-            const p = leerTecla(e.key, Date.now() - conG < 1200, todos); conG = 0;
+            const p = leerTecla(e.key, Date.now() - conG.current < 1200, todos); conG.current = 0;
             if (!p) return;
-            if (p.que === "espera") { conG = Date.now(); return; }
+            if (p.que === "espera") { conG.current = Date.now(); return; }
             e.preventDefault();
             if (p.que === "ir") router.push(p.href); else if (p.que === "buscar") abrirBuscador(); else if (p.que === "ayuda") abrirAyuda(); else if (anota) anotar();
         };
