@@ -4,7 +4,7 @@ import { join } from "node:path";
 import { Comunas } from "../../src/modules/mapa/geo";
 import { diceEsquina } from "../../src/modules/mapa/esquina";
 import { escribeEnlace, leeEnlace, leePunto } from "../../src/modules/mapa/pagina/enlace";
-import { INDICADORES, type Datos } from "../../src/modules/mapa/pagina/filas";
+import { BAJANDO, faltan, INDICADORES, type Datos } from "../../src/modules/mapa/pagina/filas";
 import { ORIGENES } from "../../src/modules/mapa/pagina/fuentes";
 import { zonasDe } from "../../src/modules/mapa/pagina/zonas";
 
@@ -76,4 +76,10 @@ test("la esquina se dice en palabras, y si no hay, no se dice nada", () => {
     const e = { calle: "Avenida Libertad", cruce: null, entre: null, metros: 9 };
     expect(diceEsquina({ ...e, cruce: "4 Norte" })).toBe("Avenida Libertad con 4 Norte"); expect(diceEsquina({ ...e, entre: ["3 Norte", "4 Norte"] })).toBe("Avenida Libertad, entre 3 Norte y 4 Norte");
     expect(diceEsquina(e)).toBe("Avenida Libertad"); expect(diceEsquina(null)).toBe("");
+});
+
+test("lo que falta se nombra según lo que muestran las filas: «Sin datos» en una y nada en la otra se contradicen", () => {
+    const f = (id: "fuego" | "sismos" | "aire" | "luz" | "rios", cifra: string | null, unidad = "Sin datos por ahora") => ({ id, cifra, unidad, nota: "", corta: "" });
+    expect(faltan([f("fuego", "22"), f("aire", null), f("luz", null, BAJANDO), f("rios", null)])).toEqual(["aire", "ríos"]);
+    expect(faltan([f("fuego", "0"), f("aire", "0")])).toEqual([]);
 });

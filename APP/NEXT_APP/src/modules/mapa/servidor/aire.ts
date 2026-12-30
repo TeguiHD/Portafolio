@@ -42,4 +42,17 @@ export function leerAire(j: unknown): Estacion[] {
 export function alDia(estaciones: readonly Estacion[], ahora: Minuto): Estacion[] {
     return estaciones.map((e) => ({ ...e, m: e.m.filter((m) => m.t <= ahora + 60 && ahora - m.t <= VENCIDO).map((m) => ({ ...m, atrasado: ahora - m.t > ATRASADO })) })).filter((e) => e.m.length);
 }
-export const pedirAire = (p: Pedir) => async () => leerAire(await pedirJson(p, URL_SINCA, { maxBytes: 6_000_000, plazo: 15_000 }));
+/**
+ * A ratos SINCA entrega solo algunas de sus estaciones (el 30-12-2026, dos). De las que no vienen queda la última medición, con su hora:
+ * `alDia` la marca a las 3 horas y la quita a las 24.
+ */
+export function junta(antes: readonly Estacion[] | null, nuevas: readonly Estacion[]): Estacion[] {
+    const salen = new Map((antes ?? []).map((e) => [e.k, e]));
+    for (const e of nuevas) {
+        const m = new Map((salen.get(e.k)?.m ?? []).map((x) => [x.q, x]));
+        for (const x of e.m) if ((m.get(x.q)?.t ?? -Infinity) <= x.t) m.set(x.q, x);
+        salen.set(e.k, { ...e, m: [...m.values()] });
+    }
+    return [...salen.values()];
+}
+export const pedirAire = (p: Pedir) => async (antes: readonly Estacion[] | null = null) => junta(antes, leerAire(await pedirJson(p, URL_SINCA, { maxBytes: 6_000_000, plazo: 15_000 })));

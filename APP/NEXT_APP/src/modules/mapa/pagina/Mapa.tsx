@@ -4,7 +4,7 @@ import { useCallback, useEffect, useMemo, useRef, useState, useSyncExternalStore
 import { MOVIMIENTO, sinMovimiento } from "@/lib/movimiento";
 import { sinCortes } from "@/lib/sin-cortes";
 import { campo, traeLimites, useCampo, useHoy, useSerie, type Limites } from "./datos";
-import { BAJANDO, cuando, cuandoSera, deAhora as indiceDeAhora, filasDeChile, filasDeLugar, grados, mayuscula, NOMBRES, num, uno, vigentes, type Fila, type Indicador } from "./filas";
+import { BAJANDO, cuando, cuandoSera, deAhora as indiceDeAhora, faltan, filasDeChile, filasDeLugar, grados, mayuscula, NOMBRES, num, uno, vigentes, type Fila, type Indicador } from "./filas";
 import { Buscador, type Centro } from "./Buscador";
 import { cambiosDeChile } from "./comparado";
 import { CHILE as DE_CHILE, Donde, MUNDO as DE_TODO } from "./Donde";
@@ -306,7 +306,7 @@ export function Mapa({ contorno, centros, norma, migas, children }: Props) {
     const elige = (v: string | null) => { setVer((v ?? "todo") as Ver); setPaso(0); setCorre(false); setTocada(null); if (!v || !indice || !fichaDe(indice, v as Indicador)?.trozos.length) setFechas(null); };
     const vista = ver === "todo" ? undefined : fuenteDe(ver, hoy), rampa = RAMPAS[ver], actual = filas.find((f) => f.id === ver);
     const dicho = ficha && !enLista ? `${ficha.titulo}, ${ficha.donde}` : delMundo ? `${NOMBRES_MUNDO[delMundo.id]}: ${delMundo.cifra === null ? delMundo.aviso : `${delMundo.cifra} ${delMundo.unidad}. ${delMundo.nota}`}` : actual?.cifra ? `${NOMBRES[actual.id]}: ${actual.cifra} ${actual.unidad}. ${actual.nota}` : "";
-    const deTodo = useMemo(() => (mundo.ver || ver !== "todo" ? [] : marcas), [mundo.ver, ver, marcas]), esperan = [hoy.hoy, hoy.sismos, hoy.aire, hoy.luz, hoy.rios].filter((x) => x === undefined).length, fallan = ([["fuego", hoy.hoy], ["sismos", hoy.sismos], ["aire", hoy.aire], ["luz", hoy.luz], ["rios", hoy.rios]] as const).filter(([, x]) => x === null).map(([k]) => NOMBRES[k].toLowerCase());
+    const deTodo = useMemo(() => (mundo.ver || ver !== "todo" ? [] : marcas), [mundo.ver, ver, marcas]), esperan = [hoy.hoy, hoy.sismos, hoy.aire, hoy.luz, hoy.rios].filter((x) => x === undefined).length, fallan = faltan(filas);
     // Lo de ayer es de todo Chile: con una comuna puesta, o mirando otros días, no se compara.
     const cambios = useMemo(() => (este || lugar ? {} : cambiosDeChile(datos, ahora, norma)), [este, lugar, datos, ahora, norma]);
     const lineas: Linea[] = mundo.ver ? mundo.filas.map((f) => ({ id: f.id, n: NOMBRES_MUNDO[f.id], cifra: f.cifra, corta: f.corta, sin: f.unidad, flecha: f.flecha }))

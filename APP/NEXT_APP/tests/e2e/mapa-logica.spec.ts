@@ -12,7 +12,7 @@ import { GET as rutaHora } from "../../src/app/api/mapa/tiempo/[v]/[archivo]/rou
 import { CAPAS, capa, leerCapa, nodoDe, valorEn } from "../../src/modules/mapa/capas";
 import { Comunas, km, rumbo, type ArchivoComunas } from "../../src/modules/mapa/geo";
 import { fichaDe, type DatosPunto } from "../../src/modules/mapa/punto";
-import { alDia, leerAire } from "../../src/modules/mapa/servidor/aire";
+import { alDia, junta as juntaAire, leerAire, pedirAire } from "../../src/modules/mapa/servidor/aire";
 import { binarioDe } from "../../src/modules/mapa/servidor/binario";
 import { cercaDe, comunas } from "../../src/modules/mapa/servidor/datos";
 import { agrupar, armarHoy, leerFirms, type PasadaSatelite } from "../../src/modules/mapa/servidor/focos";
@@ -220,6 +220,16 @@ test("aire: el valor sale de la tabla y no de la altura del gráfico, y la hora 
     expect(e.find((x) => x.n === "Alto Hospicio")!.m[0]!.t).toBe(aMinuto(Date.parse(`${hora.slice(0, 10)}T${hora.slice(11, 16)}:00-04:00`)));
     const t = calama.m[0]!.t; expect(alDia([calama], t + 180)[0]!.m[0]!.atrasado).toBe(false); expect(alDia([calama], t + 181)[0]!.m[0]!.atrasado).toBe(true); expect(alDia([calama], t + 1441)).toEqual([]);
     const otra = structuredClone(crudo); otra.realtime[0].tableRow.unit = "mg/m3"; expect(() => leerAire([otra])).toThrow(/ninguna medición/); expect(() => leerAire({ error: 1 })).toThrow(/sin estaciones/);
+});
+// El 30-12-2026 SINCA entregó dos estaciones, y el mapa cambió las de todo Chile por esas dos.
+test("aire: si SINCA entrega solo algunas estaciones, de las demás queda la última medición con su hora", async () => {
+    const crudas = json("sinca.json"), todas = leerAire(crudas), calama = todas.find((x) => x.n === "Hospital del Cobre")!, t = calama.m[0]!.t;
+    const corta = [{ ...calama, m: [{ ...calama.m[1]!, x: 99, t: t + 60 }] }], l = juntaAire(todas, corta), de = (x: typeof todas, q: string) => x.find((e) => e.k === calama.k)!.m.find((m) => m.q === q);
+    expect(l.length).toBe(todas.length); expect(de(l, "mp10")).toMatchObject({ x: 99, t: t + 60 }); expect(de(l, "mp25")).toMatchObject({ x: 5, t });
+    expect(de(juntaAire(corta, todas), "mp10"), "lo viejo no pisa lo nuevo").toMatchObject({ x: 99, t: t + 60 }); expect(juntaAire(null, todas)).toEqual(todas);
+    expect(alDia(l, t + 1500).every((e) => e.k === calama.k), "a las 24 horas lo guardado ya no sale").toBe(true);
+    const una = crudas.filter((x: { nombre: string }) => x.nombre === "Alto Hospicio"); const red: Pedir = async () => responde(una);
+    expect((await pedirAire(red)(todas)).length).toBe(todas.length); expect((await pedirAire(red)()).length).toBe(1);
 });
 test("luz: los nombres raros de la SEC calzan con su comuna y lo que no calza se cuenta", async () => {
     for (const [n, c] of [["Sierra;rda", 2203], ["Punitagui", 4304], ["Llaillay", 5703], ["Calera", 5502], ["San Vicente", 6117], ["Machali", 6108], ["Ñuñoa", 13120], ["Nunoa", 13120], ["Marchihue", 6204], ["Treguaco", 16207], ["O`Higgins", 11302], ["Atlántida", null]] as const) expect(codigoComuna(n), n).toBe(c);

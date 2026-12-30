@@ -59,6 +59,9 @@ function cerca(centros: Centros, la: number, lo: number): string {
 export const BAJANDO = "Bajando…";
 const nada = (id: Indicador, datos: unknown): Fila => ({ id, cifra: null, unidad: datos === undefined ? BAJANDO : "Sin datos por ahora", nota: "", corta: "" });
 
+/** Los indicadores de una fuente en vivo que quedaron sin cifra, como se nombran en una frase. */
+export const faltan = (filas: readonly Fila[]): string[] => (["fuego", "sismos", "aire", "luz", "rios"] as const).filter((k) => filas.some((f) => f.id === k && f.cifra === null && f.unidad !== BAJANDO)).map((k) => NOMBRES[k].toLowerCase());
+
 /** Lo que una fuente entregó hace más de un día ya no describe hoy. Con `falla` y sin `visto`, no hay nada que mostrar: no es un cero. */
 /** «hace 37 min», «hace 3 h». */
 export function hace(t: Minuto, ahora: Minuto): string {
