@@ -1,10 +1,8 @@
-import { pedirJson } from "@/modules/pulse/lib/red";
-import { NextRequest, NextResponse } from "next/server";
+import { crearCache, pedirJson } from "@/modules/pulse/lib/red";
 import type { PulseContextData } from "@/modules/pulse/types";
 import { nombreDelPunto } from "@/modules/pulse/lib/lugar";
 import { getWeatherLabel } from "@/modules/pulse/lib/server-utils";
 
-const DEFAULT_CITY = "Santiago";
 /** Lo más largo que se acepta como nombre de ciudad. */
 const MAX_CIUDAD = 60;
 
@@ -15,20 +13,25 @@ interface ResolvedLocation {
   longitude: number;
   /** Null: la que diga el pronóstico. */
   timezone: string | null;
-  source: "coordinates" | "city" | "ip";
+  source: "coordinates" | "city";
 }
 
-// Memoria corta por URL (antes la daba la caché de fetch de Next, que guardaba en disco cada coordenada sin podar).
-const memoria = new Map<string, { hasta: number; valor: unknown }>();
+/** La ciudad que sale si nadie elige otra: no hay para qué buscarla afuera. */
+const SANTIAGO: ResolvedLocation = { name: "Santiago", country: "Chile", latitude: -33.45694, longitude: -70.64827, timezone: "America/Santiago", source: "city" };
+const HORA = 3_600_000;
 
-async function fetchJson<T>(url: string, segundos: number): Promise<T> {
-  const ahora = Date.now();
-  const guardado = memoria.get(url);
-  if (guardado && guardado.hasta > ahora) return guardado.valor as T;
-  const valor = await pedirJson<T>(url, { plazo: 5000 });
-  memoria.set(url, { hasta: ahora + segundos * 1000, valor });
-  if (memoria.size > 200) memoria.delete(memoria.keys().next().value as string);
-  return valor;
+/**
+ * Lo último que contestó cada dirección. Lo que caducó hace poco se entrega al momento y se renueva por detrás; si la fuente tropieza, queda lo
+ * anterior. Antes, cada diez minutos alguien esperaba a la fuente, y si tardaba veía «no respondió» habiendo un dato reciente.
+ */
+const memoria = new Map<string, ReturnType<typeof crearCache<unknown>>>();
+async function fetchJson<T>(url: string, frescoMs: number, sirveMs: number): Promise<T> {
+  let c = memoria.get(url);
+  if (!c) {
+    memoria.set(url, (c = crearCache<unknown>("tiempo", frescoMs, sirveMs)));
+    if (memoria.size > 200) memoria.delete(memoria.keys().next().value as string);
+  }
+  return (await c.leer(() => pedirJson(url, { plazo: 5000 }))).valor as T;
 }
 
 /** La ciudad escrita no existe (o no parece un topónimo): se responde 404 para que la cápsula lo diga. */
@@ -42,7 +45,7 @@ class LugarNoEncontrado extends Error {}
  */
 function ciudadValida(valor: string | null): string {
   const limpio = (valor ?? "").trim().slice(0, MAX_CIUDAD);
-  if (!limpio) return DEFAULT_CITY;
+  if (!limpio) return SANTIAGO.name;
   if (!/^[\p{L}\p{M}][\p{L}\p{M} '.,-]*$/u.test(limpio)) throw new LugarNoEncontrado(limpio);
   return limpio;
 }
@@ -55,7 +58,7 @@ function coordenadaValida(valor: string | null, tope: number): number | null {
 }
 
 async function resolveCityLocation(city: string): Promise<ResolvedLocation> {
-  const wantsDefaultCity = city.trim().toLowerCase() === DEFAULT_CITY.toLowerCase();
+  if (city.trim().toLowerCase() === SANTIAGO.name.toLowerCase()) return SANTIAGO;
 
   const geocoding = await fetchJson<{
     results?: Array<{
@@ -67,28 +70,22 @@ async function resolveCityLocation(city: string): Promise<ResolvedLocation> {
       timezone: string;
     }>;
   }>(
-    `https://geocoding-api.open-meteo.com/v1/search?name=${encodeURIComponent(city)}&language=es&count=10`,
-    1800
+    `https://geocoding-api.open-meteo.com/v1/search?name=${encodeURIComponent(city)}&language=es&count=1`,
+    HORA / 2,
+    24 * HORA
   );
 
-  const results = geocoding.results ?? [];
-  const fallback =
-    (wantsDefaultCity
-      ? results.find(
-          (entry) => entry.country_code?.toUpperCase() === "CL" || entry.country.trim().toLowerCase() === "chile"
-        )
-      : undefined) || results[0];
-
-  if (!fallback) {
+  const hallada = geocoding.results?.[0];
+  if (!hallada) {
     throw new LugarNoEncontrado(city);
   }
 
   return {
-    name: fallback.name,
-    country: fallback.country,
-    latitude: fallback.latitude,
-    longitude: fallback.longitude,
-    timezone: fallback.timezone,
+    name: hallada.name,
+    country: hallada.country,
+    latitude: hallada.latitude,
+    longitude: hallada.longitude,
+    timezone: hallada.timezone,
     source: "city",
   };
 }
@@ -127,9 +124,9 @@ function buildDayLabel(value: string) {
     .replace(".", "");
 }
 
-export async function GET(request: NextRequest) {
+export async function GET(request: Request) {
   try {
-    const location = await resolveLocation(request.nextUrl.searchParams);
+    const location = await resolveLocation(new URL(request.url).searchParams);
 
     const weather = await fetchJson<{
       timezone?: string;
@@ -150,7 +147,8 @@ export async function GET(request: NextRequest) {
       };
     }>(
       `https://api.open-meteo.com/v1/forecast?latitude=${location.latitude}&longitude=${location.longitude}&current=temperature_2m,weather_code,is_day,wind_speed_10m&daily=weather_code,temperature_2m_max,temperature_2m_min,sunrise,sunset&forecast_days=3&timezone=auto`,
-      600
+      HORA / 6,
+      HORA
     );
 
     if (!weather.current) {
@@ -183,11 +181,11 @@ export async function GET(request: NextRequest) {
     };
 
     const cacheControl =
-      location.source === "ip"
-        ? "private, no-store, max-age=0"
+      location.source === "coordinates"
+        ? "private, max-age=600"
         : "public, s-maxage=600, stale-while-revalidate=1800";
 
-    return NextResponse.json(
+    return Response.json(
       {
         data,
         generatedAt: new Date().toISOString(),
@@ -201,9 +199,10 @@ export async function GET(request: NextRequest) {
     );
   } catch (error) {
     if (error instanceof LugarNoEncontrado) {
-      return NextResponse.json({ error: "No encontré esa ciudad." }, { status: 404 });
+      return Response.json({ error: "No encontré esa ciudad." }, { status: 404 });
     }
-    console.error("[Pulse Context] Error:", error);
-    return NextResponse.json({ error: "No fue posible cargar contexto local." }, { status: 500 });
+    // Solo el motivo: el error trae la dirección pedida, y en ella va el lugar de quien visita.
+    console.error("[tiempo]", error instanceof Error ? error.message : "falla");
+    return Response.json({ error: "No fue posible cargar contexto local." }, { status: 500 });
   }
 }
