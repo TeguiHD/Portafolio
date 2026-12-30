@@ -59,6 +59,89 @@ test("en un campo de varias líneas tampoco: lo escrito antes y después queda j
     await expect(campo).toHaveValue("uno dos tres cuatro", { timeout: 15_000 }); await page.waitForTimeout(3000); await expect(campo).toHaveValue("uno dos tres cuatro");
 });
 
+/**
+ * El teclado de Android manda en cada toque la palabra entera, no la letra: con las teclas del PC esto no se ve. Antes de cada una avisa con la
+ * tecla 229, y el dictado no avisa. `en` dice cuántas letras lleva.
+ */
+async function android(page: Page, palabra: string, { ms, tecla, en }: { ms: number; tecla: boolean; en: (letras: number) => void }) {
+    const cdp = await page.context().newCDPSession(page);
+    for (let i = 1; i <= palabra.length; i++) {
+        if (tecla) await cdp.send("Input.dispatchKeyEvent", { type: "rawKeyDown", windowsVirtualKeyCode: 229, nativeVirtualKeyCode: 229, key: "Unidentified" });
+        await cdp.send("Input.imeSetComposition", { text: palabra.slice(0, i), selectionStart: i, selectionEnd: i }); en(i); await page.waitForTimeout(ms);
+    }
+    await cdp.send("Input.insertText", { text: palabra });
+}
+
+// La primera corrección dejó «hoholhola» en los teléfonos: sumaba la palabra entera a lo ya escrito (30-12-2026).
+for (const [ruta, como, tecla, palabra, ms] of [["qr", "sin la tecla 229", false, "electroencefalografista", 160], ["regex", "con la tecla 229", true, "electroencefalografista", 160], ["comparar-textos", "sin la tecla 229", false, "electroencefalografista", 160],
+    ["comparar-textos", "con la tecla 229", true, "electroencefalografista", 160], ["comparar-textos", "con pausas a media palabra", true, "electro", 700]] as const) {
+    test(`/herramientas/${ruta}: con el teclado de Android la palabra no se repite, ${como}`, async ({ page }) => {
+        const soltar = await retener(page); await lento(page); await page.goto(`/herramientas/${ruta}`, { waitUntil: "commit" });
+        const campo = page.locator(CAMPO).first(); await campo.click(); await campo.press("Control+a"); await android(page, palabra, { ms, tecla, en: (n) => { if (n === 3) soltar(); } });
+        await expect(campo).toHaveValue(palabra, { timeout: 10_000 }); await page.waitForTimeout(2500); await expect(campo).toHaveValue(palabra);
+    });
+}
+
+/** Espera a que React tome el campo, sin dar tiempo a que se le avise. */
+const despierta = (page: Page, sel: string) => page.waitForFunction((s) => Object.keys(document.querySelector(s) ?? {}).some((k) => k.startsWith("__reactProps$")), sel, { polling: 5 });
+
+// El teclado de Android también cambia la palabra que está escribiendo: le pone la tilde o le saca una letra. Quedaba «cancioncanción» (30-12-2026).
+for (const [ruta, letras, fin] of [["qr", ["can", "cancion"], "canción"], ["comparar-textos", ["can", "cancion"], "canción"], ["qr", ["hol", "holaa"], "hola"], ["comparar-textos", ["hol", "holaa"], "hola"]] as const) {
+    test(`/herramientas/${ruta}: si el teclado de Android corrige la palabra al despertar la página, no se repite (${letras.at(-1)} → ${fin})`, async ({ page }) => {
+        const soltar = await retener(page); await page.goto(`/herramientas/${ruta}`, { waitUntil: "commit" });
+        const cdp = await page.context().newCDPSession(page), campo = page.locator(CAMPO).first(); await campo.click(); await campo.press("Control+a");
+        for (const t of letras) { await cdp.send("Input.imeSetComposition", { text: t, selectionStart: t.length, selectionEnd: t.length }); await page.waitForTimeout(80); }
+        soltar(); await despierta(page, CAMPO); await page.waitForTimeout(2000); await cdp.send("Input.insertText", { text: fin }); await cdp.send("Input.insertText", { text: " " }); await expect(campo).toHaveValue(`${fin} `);
+    });
+}
+
+test("con la página ocupada lo escrito sigue a la vista, y marcarlo todo lo cambia entero", async ({ page }) => {
+    // Sin tiempo libre nunca llega el aviso: tiene que bastar con la tecla siguiente.
+    await page.addInitScript({ content: "window.requestIdleCallback = function () { return 0; };" });
+    const soltar = await retener(page); await page.goto("/herramientas/comparar-textos", { waitUntil: "commit" });
+    const campo = page.getByRole("textbox", { name: "Antes" }); await campo.click(); await campo.press("Control+a"); await campo.pressSequentially("uno", { delay: 40 });
+    soltar(); await despierta(page, CAMPO); await page.waitForTimeout(800); await expect(campo).toHaveValue("uno");
+    await campo.press("Control+a"); await campo.pressSequentially("dos", { delay: 60 }); await expect(campo).toHaveValue("dos"); await page.waitForTimeout(800); await expect(campo).toHaveValue("dos");
+});
+
+test("lo que se cambia apenas la página despierta manda sobre lo de antes: una opción y «Borrar»", async ({ page }) => {
+    let soltar = await retener(page); await lento(page); await page.goto("/investigacion/idiomas", { waitUntil: "commit" });
+    const lengua = page.locator("main input[name=id-lengua]"); await lengua.nth(1).focus(); await page.keyboard.press("Space"); soltar(); await despierta(page, "main input[name=id-lengua]");
+    await lengua.nth(2).focus(); await page.keyboard.press("Space"); await page.waitForTimeout(2500); await expect(lengua.nth(2)).toBeChecked();
+
+    soltar = await retener(page); await page.goto("/herramientas/comparar-textos", { waitUntil: "commit" });
+    const campo = page.getByRole("textbox", { name: "Antes" }); await campo.click(); await campo.press("Control+a"); await campo.pressSequentially("hola"); soltar(); await despierta(page, CAMPO);
+    await page.getByRole("button", { name: "Borrar" }).first().click(); await page.waitForTimeout(2500); await expect(campo).toHaveValue("");
+});
+
+test("lo escrito después de un clic sin respuesta no lo borra ese clic", async ({ page }) => {
+    const soltar = await retener(page); await page.goto("/herramientas/comparar-textos", { waitUntil: "commit" });
+    const campo = page.getByRole("textbox", { name: "Antes" }); await page.getByRole("button", { name: "Borrar" }).first().click(); await campo.click(); await campo.press("Control+a"); await campo.pressSequentially("hola");
+    soltar(); await despierta(page, CAMPO); await page.waitForTimeout(2500); await expect(campo).toHaveValue("hola");
+});
+
+test("después de despertar se puede deshacer lo escrito antes", async ({ page }) => {
+    const soltar = await retener(page); await page.goto("/herramientas/comparar-textos", { waitUntil: "commit" });
+    const campo = page.getByRole("textbox", { name: "Antes" }), ejemplo = await campo.inputValue(); await campo.click(); await campo.press("Control+a"); await campo.press("Backspace"); await expect(campo).toHaveValue("");
+    soltar(); await despierta(page, CAMPO); await page.waitForTimeout(2000); await expect(campo).toHaveValue(""); await campo.press("Control+z"); await expect(campo).toHaveValue(ejemplo);
+});
+
+test.describe("una fecha a medio escribir", () => {
+    test.use({ locale: "es-CL" });
+    test("el año no queda en 0027 si la página despierta entre sus cifras", async ({ page }) => {
+        const soltar = await retener(page); await page.goto("/herramientas/dias-habiles", { waitUntil: "commit" });
+        const desde = page.locator("#dh-desde"); await desde.focus(); await page.keyboard.type("120520", { delay: 40 }); soltar(); await despierta(page, "#dh-desde"); await page.waitForTimeout(2000);
+        await page.keyboard.type("27", { delay: 40 }); await expect(desde).toHaveValue("2027-05-12");
+    });
+});
+
+test("cambiar de línea o borrar mientras la página despierta no bota lo anterior", async ({ page }) => {
+    const soltar = await retener(page); await lento(page); await page.goto("/herramientas/comparar-textos", { waitUntil: "commit" });
+    const campo = page.getByRole("textbox", { name: "Antes" }); await campo.click(); await campo.press("Control+a"); await campo.pressSequentially("uno", { delay: 40 }); soltar();
+    for (const linea of ["dos", "tres", "cuatro", "cinco"]) { await campo.press("Enter"); await page.waitForTimeout(160); await campo.pressSequentially(`${linea}s`, { delay: 160 }); await campo.press("Backspace"); await page.waitForTimeout(160); }
+    await expect(campo).toHaveValue("uno\ndos\ntres\ncuatro\ncinco", { timeout: 15_000 }); await page.waitForTimeout(3000); await expect(campo).toHaveValue("uno\ndos\ntres\ncuatro\ncinco");
+});
+
 test.describe("un clic dado antes de que la página responda se cumple, y una sola vez", () => {
     test("Editar Word: «Empezar en blanco» abre el documento", async ({ page }) => {
         const soltar = await retener(page); await page.goto("/herramientas/editar-word", { waitUntil: "commit" });
@@ -105,4 +188,27 @@ test.describe("lo elegido antes de que la página responda vale igual", () => {
             await expect(async () => expect(await leer(otra)).toEqual(bien)).toPass({ timeout: 8000 });
         });
     }
+});
+
+// Con red lenta los programas llegan de a uno. React guardaba el foco, lo repetía a mitad de la escritura, y «al entrar, selecciona todo» desordenaba las cifras: quedaba 1.850 o 5.000.018.
+for (const [ruta, sel] of [["sueldo-liquido", "#sl-monto"], ["finiquito", "#fq-sueldo"], ["notas", "#nt-puntaje"]] as const) test(`/herramientas/${ruta}: un monto escrito mientras los programas llegan de a uno queda entero`, async ({ page }) => {
+    let k = 0; await page.route(/\/(_next\/static|i)\/.*\.js/, async (r) => { await new Promise((ok) => setTimeout(ok, ++k * 220)); await r.continue().catch(() => undefined); });
+    await page.goto(`/herramientas/${ruta}`, { waitUntil: "commit" }); const e = page.locator(sel).first(); await expect(e).toBeVisible();
+    // El momento peligroso: React ya partió y todavía no toma el campo.
+    await page.waitForFunction((x) => Object.keys(document).some((c) => c.startsWith("__reactContainer$")) || Object.keys(document.querySelector(x)!).some((c) => c.startsWith("__reactProps$")), sel);
+    const despierto = await e.evaluate((x) => Object.keys(x).some((c) => c.startsWith("__reactProps$")));
+    await e.click(); await page.keyboard.press("Control+a"); await page.keyboard.type("1850000", { delay: 120 });
+    await page.waitForFunction((x) => Object.keys(document.querySelector(x)!).some((c) => c.startsWith("__reactProps$")), sel); await page.waitForTimeout(600);
+    expect((await e.inputValue()).replace(/\D/g, ""), despierto ? "el campo ya respondía al partir" : "").toBe("1850000");
+});
+
+test.describe("con fechas en español", () => {
+    test.use({ locale: "es-CL" });
+    test("una fecha a medio escribir cuando la página despierta no cambia por otra", async ({ page }) => {
+        const soltar = await retener(page); await page.goto("/herramientas/amigo-secreto", { waitUntil: "commit" }); const e = page.locator("#amigo-fecha"); await expect(e).toBeVisible();
+        await e.focus(); await page.keyboard.type("1501", { delay: 60 }); soltar();
+        await page.waitForFunction(() => Object.keys(document.querySelector("#amigo-fecha")!).some((c) => c.startsWith("__reactProps$"))); await page.waitForTimeout(700);
+        await page.keyboard.type("2027", { delay: 60 }); await page.keyboard.press("Tab");
+        await expect(e).toHaveValue("2027-01-15");
+    });
 });

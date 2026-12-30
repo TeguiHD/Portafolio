@@ -39,6 +39,8 @@ export default function AmigoSecretoPage() {
     const hoy = montado ? hoyEnChile() : "";
     const [nombre, setNombre] = useState(EJEMPLO_AMIGO.nombre);
     const [fechaElegida, setFechaElegida] = useState<string | null>(null);
+    // Quien ya estaba escribiendo la fecha cuando la página despertó sigue tranquilo: ni el 24 de diciembre ni los topes entran hasta que salga del campo.
+    const [aMedias, setAMedias] = useState(() => typeof document !== "undefined" && document.activeElement?.id === "amigo-fecha");
     const [monto, setMonto] = useState<number | null>(EJEMPLO_AMIGO.monto);
     const [texto, setTexto] = useState(EJEMPLO_AMIGO.nombres);
     const [parejas, setParejas] = useState<[string, string][]>([]);
@@ -53,7 +55,7 @@ export default function AmigoSecretoPage() {
     const grupoCreado = creado?.grupo;
     useEffect(() => { if (grupoCreado) listo.current?.focus(); }, [grupoCreado]);
 
-    const fecha = fechaElegida ?? (hoy ? proximaNavidad(hoy) : "");
+    const fecha = fechaElegida ?? (hoy && !aMedias ? proximaNavidad(hoy) : "");
     const nombres = texto.split("\n").map((n) => limpiarTexto(n, 1000)).filter(Boolean);
     // Las parejas se guardan por nombre: si alguien sale de la lista, su pareja deja de contar.
     const vigentes = parejas.filter(([a, b]) => nombres.includes(a) && nombres.includes(b));
@@ -111,8 +113,8 @@ export default function AmigoSecretoPage() {
             </Campo>
             <div className="md-par">
                 <Campo etiqueta="Fecha del intercambio" htmlFor="amigo-fecha">
-                    <input id="amigo-fecha" type="date" className="cl-entrada" min={hoy || undefined} max={hoy ? sumarDias(hoy, LIMITES.diasFecha) : undefined}
-                        value={fecha} onChange={(e) => { setFechaElegida(e.target.value); alEditar(); }} {...invalido("fecha")} />
+                    <input id="amigo-fecha" type="date" className="cl-entrada" min={hoy && !aMedias ? hoy : undefined} max={hoy && !aMedias ? sumarDias(hoy, LIMITES.diasFecha) : undefined}
+                        onBlur={(e) => { if (!e.target.validity.badInput) setAMedias(false); }} value={fecha} onChange={(e) => { setFechaElegida(e.target.value); alEditar(); }} {...invalido("fecha")} />
                 </Campo>
                 <Campo etiqueta="Monto sugerido" ayuda="opcional" htmlFor="amigo-monto">
                     <CampoNumero id="amigo-monto" className="cl-entrada" valor={monto} alCambiar={(n) => { setMonto(n); alEditar(); }} {...invalido("monto")} />
