@@ -74,7 +74,7 @@ test("metadatos: el video que algunos celulares pegan tras la foto (foto en movi
     const conMpf = Buffer.concat([base.subarray(0, 2), mpf, samsung, c2pa, icc, base.subarray(2)]);
     // Lo pegado tras el EOI: un MP4 con su ubicación, como en las fotos en movimiento.
     const video = Buffer.from("\0\0\0\x18ftypmp42\0\0\0\0udta\xa9xyz+33.4489-070.6693/", "latin1");
-    await page.getByLabel("Seleccionar imagen", { exact: true }).setInputFiles({ name: "movimiento.jpg", mimeType: "image/jpeg", buffer: Buffer.concat([conMpf, video]) });
+    await page.locator(".do-zona input[type=file]").setInputFiles({ name: "movimiento.jpg", mimeType: "image/jpeg", buffer: Buffer.concat([conMpf, video]) });
     const evento = page.waitForEvent("download");
     await page.getByRole("button", { name: "Descargar copia limpia" }).click();
     const limpia = await bytes(await evento);
@@ -154,7 +154,7 @@ test("esteganografía: pegar una imagen con el foco en el mensaje cambia la imag
 
 test("metadatos: EXIF tras XMP, exposición legible y copia limpia que conserva la orientación", async ({ page }) => {
     await page.goto("/herramientas/metadatos");
-    await page.getByLabel("Seleccionar imagen", { exact: true }).setInputFiles({ name: "ñandú.jpg", mimeType: "image/jpeg", buffer: await jpegConExif(page) });
+    await page.locator(".do-zona input[type=file]").setInputFiles({ name: "ñandú.jpg", mimeType: "image/jpeg", buffer: await jpegConExif(page) });
     const main = page.locator("main");
     await expect(main).toContainText("Pixel");
     await expect(main).toContainText("1/250 s");
@@ -171,8 +171,8 @@ test("metadatos: EXIF tras XMP, exposición legible y copia limpia que conserva 
     expect(limpia.includes(Buffer.from([0x01, 0x12, 0x00, 0x03, 0, 0, 0, 1, 0, 6]))).toBe(true);
 
     // Otra imagen sin EXIF: no queda nada de la foto anterior.
-    await page.getByLabel("Seleccionar imagen", { exact: true }).setInputFiles({ name: "captura.png", mimeType: "image/png", buffer: await png(page, 40, 40) });
-    await expect(main).toContainText("Nada: no trae datos de lugar, fecha, equipo ni autor.");
+    await page.locator(".do-zona input[type=file]").setInputFiles({ name: "captura.png", mimeType: "image/png", buffer: await png(page, 40, 40) });
+    await expect(main).toContainText("No encontré datos de lugar, fecha, equipo ni autor.");
     await expect(main).not.toContainText("Pixel");
 });
 
@@ -185,8 +185,8 @@ test("metadatos: el ejemplo dice dónde se tomó, y varias fotos se limpian junt
     await expect(resultado).toContainText("Un nombre: Francisca Ejemplo.");
     await expect(page.getByRole("link", { name: "Ver en el mapa" })).toHaveAttribute("href", /openstreetmap\.org\/\?mlat=-33\.437817&mlon=-70\.650478/);
 
-    await page.getByRole("button", { name: "Quitar imagen" }).click();
-    await page.getByLabel("Seleccionar imagen", { exact: true }).setInputFiles([
+    await page.getByRole("button", { name: "Quitar", exact: true }).click();
+    await page.locator(".do-zona input[type=file]").setInputFiles([
         { name: "captura.png", mimeType: "image/png", buffer: await png(page, 40, 40) },
         { name: "patio.jpg", mimeType: "image/jpeg", buffer: await jpegConExif(page) },
         { name: "rota.jpg", mimeType: "image/jpeg", buffer: (await jpegConExif(page)).subarray(0, 300) },
@@ -197,11 +197,11 @@ test("metadatos: el ejemplo dice dónde se tomó, y varias fotos se limpian junt
     const evento = page.waitForEvent("download");
     await page.getByRole("button", { name: "Descargar las 3 limpias (ZIP)" }).click();
     const descarga = await evento;
-    expect(descarga.suggestedFilename()).toBe("fotos_limpias.zip");
+    expect(descarga.suggestedFilename()).toBe("copias_limpias.zip");
     const zip = await JSZip.loadAsync(await bytes(descarga));
     expect(Object.keys(zip.files).sort()).toEqual(["captura_limpia.png", "patio_limpia.jpg"]);
     expect((await zip.file("patio_limpia.jpg")!.async("nodebuffer")).includes(Buffer.from("Pixel", "latin1"))).toBe(false);
-    await expect(resultado.getByRole("status")).toContainText("No se pudo con 1: el archivo viene cortado o dañado.");
+    await expect(resultado.getByRole("status")).toContainText("No se entregó rota.jpg: viene cortado o dañado.");
 });
 
 test("convertir-ico conserva tildes y ñ en el nombre del archivo", async ({ page }) => {

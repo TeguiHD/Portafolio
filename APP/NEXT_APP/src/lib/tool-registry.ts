@@ -371,9 +371,9 @@ export const DEFAULT_TOOL_REGISTRY: ToolRegistryEntry[] = [
     },
     {
         slug: "metadatos",
-        name: "Extractor de metadatos EXIF",
+        name: "Datos ocultos de un archivo",
         ancho: "ancha",
-        description: "Muestra lo que una foto dice de ti (lugar, fecha, equipo, si es de IA) y descarga copias sin esos datos.",
+        description: "Lo que una foto, un Word, un PDF o un video cuentan de ti sin que se vea.",
         icon: "metadatos",
         category: "security",
         publicCategory: "seguridad",

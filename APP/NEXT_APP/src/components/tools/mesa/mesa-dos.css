@@ -25,7 +25,7 @@
 .md-accion:hover { border-color: color-mix(in srgb, var(--acento) 55%, var(--linea-2)); }
 .md-accion:focus-visible { outline: 2px solid var(--acento); outline-offset: 2px; }
 .md-accion[data-principal] { border-color: transparent; background: var(--boton); color: var(--boton-tinta); font-weight: 600; }
-.md-accion:disabled { opacity: .45; cursor: not-allowed; }
+.md-accion:is(:disabled, [aria-disabled="true"]) { opacity: .45; cursor: not-allowed; }
 .md-icono { display: inline-grid; }
 .md-icono svg { width: 18px; height: 18px; }
 
@@ -402,11 +402,14 @@ ol.md-avisos { list-style: decimal; }
 .mt-fotos button[aria-pressed="true"] { background: var(--fondo-2); font-weight: 600; }
 .mt-fotos button:focus-visible { outline: 2px solid var(--acento); outline-offset: -2px; }
 .mt-fotos span { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.mt-fotos .mt-nombre { display: flex; }
 .mt-fotos small { flex: none; font-size: 13.5px; font-weight: 400; color: var(--mut); }
 .mt-fotos small[data-lugar] { color: var(--error); }
 .mt-lugar { display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 16px; margin: 0; font-size: 17px; font-variant-numeric: tabular-nums; color: var(--txt); }
 .mt-lugar a { color: var(--txt); font-size: 15px; text-decoration: underline; text-underline-offset: 3px; }
 .cl-fila .mt-valor { overflow-wrap: anywhere; }
+.mt-vista { display: block; max-width: 100%; max-height: 300px; margin: 0 auto; border-radius: 8px; }
+.mt-avisos { display: grid; gap: 8px; margin: 0; padding-left: 20px; list-style: disc; font-size: 16px; line-height: 1.5; overflow-wrap: anywhere; }
 
 /* Esteganografía en imágenes: el resultado y el último bit de cada color, píxel por píxel. */
 .es-imagen { width: 100%; height: auto; max-height: 340px; object-fit: contain; border-radius: 10px; background: var(--fondo-2); }

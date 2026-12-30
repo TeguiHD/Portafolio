@@ -18,11 +18,12 @@ async function claseDe(f: File): Promise<Clase | "heic" | null> {
     return tipo === "image/heic" ? "heic" : tipo && IMAGENES.includes(tipo) ? "imagen" : null;
 }
 
-/** Elegir, soltar (en cualquier parte de la página) o pegar. `chica`: ya hay algo cargado y esto es para agregar más. */
-export function ZonaArchivos({ clases, varios = false, chica = false, titulo, alRecibir }: { clases: Clase[]; varios?: boolean; chica?: boolean; titulo: string; alRecibir: (r: Recibido[]) => void }) {
+/** Elegir, soltar (en cualquier parte de la página) o pegar. `chica`: ya hay algo cargado y esto es para agregar más. `todo`: recibe cualquier archivo, sin mirarlo. */
+export function ZonaArchivos({ clases, varios = false, chica = false, titulo, alRecibir, todo }: { todo?: (archivos: File[]) => void; clases: Clase[]; varios?: boolean; chica?: boolean; titulo: string; alRecibir: (r: Recibido[]) => void }) {
     const raiz = useRef<HTMLDivElement>(null), entrada = useRef<HTMLInputElement>(null), id = useId();
     const [encima, setEncima] = useState(false), [aviso, setAviso] = useState("");
     const recibir = async (archivos: File[]) => {
+        if (todo) { if (archivos.length) todo(varios ? archivos : archivos.slice(0, 1)); return; }
         const buenos: Recibido[] = [], malos: string[] = [];
         for (const archivo of varios ? archivos : archivos.slice(0, 1)) {
             if (archivo.size > MAX) { malos.push(`${archivo.name} pesa más de 150 MB`); continue; }
@@ -45,7 +46,7 @@ export function ZonaArchivos({ clases, varios = false, chica = false, titulo, al
     const acepta = [...(clases.includes("pdf") ? [".pdf", "application/pdf"] : []), ...(clases.includes("imagen") ? [...IMAGENES, ...(conHeic ? [".heic", ".heif"] : [])] : [])].join(",");
     return (
         <div ref={raiz} className="do-zona" data-chica={chica || undefined} data-encima={encima || undefined}>
-            <input ref={entrada} id={id} className="sr-only" type="file" name="archivos" accept={acepta} multiple={varios} onChange={(e) => { const a = [...(e.target.files ?? [])]; e.target.value = ""; void recibir(a); }} />
+            <input ref={entrada} id={id} className="sr-only" type="file" name="archivos" accept={todo ? undefined : acepta} multiple={varios} onChange={(e) => { const a = [...(e.target.files ?? [])]; e.target.value = ""; void recibir(a); }} />
             <label htmlFor={id}>
                 <svg viewBox="0 0 24 24" width={chica ? 20 : 34} height={chica ? 20 : 34} fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M12 15V4m0 0L8 8m4-4 4 4M4 15v3a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-3" /></svg>
                 <b>{titulo}</b>

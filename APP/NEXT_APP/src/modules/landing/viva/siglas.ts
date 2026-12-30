@@ -34,7 +34,7 @@ export const ICONOS: Record<string, string> = {
     "nginx": "<rect x=\"3\" y=\"3\" width=\"18\" height=\"18\" rx=\"2\"/><path d=\"M8 7v10M8 7l8 10M16 7v10\"/>",
     "esteganografia": "<path d=\"M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z\"/><path d=\"M9 12l2 2 4-4\"/><rect x=\"5\" y=\"7\" width=\"4\" height=\"3.5\" rx=\".7\"/><path d=\"M6 7V6a1 1 0 0 1 2 0v1\"/>",
     "esteganografia-imagen": "<rect x=\"3\" y=\"3\" width=\"18\" height=\"18\" rx=\"2\"/><circle cx=\"8.5\" cy=\"8.5\" r=\"1.5\"/><path d=\"M21 15l-5-5L5 21\"/><path d=\"M14 3v4h4\"/><path d=\"M17 8l-3-5\"/><rect x=\"14\" y=\"14\" width=\"4\" height=\"4\" rx=\".5\" fill=\"currentColor\" stroke=\"none\" opacity=\".3\"/>",
-    "metadatos": "<rect x=\"3\" y=\"3\" width=\"18\" height=\"18\" rx=\"2\"/><circle cx=\"8.5\" cy=\"8.5\" r=\"1.5\"/><path d=\"M21 15l-5-5L5 21\"/><path d=\"M15 3h6v6\"/><path d=\"M10 14l5-5\"/><circle cx=\"18\" cy=\"6\" r=\"2\" fill=\"currentColor\" stroke=\"none\" opacity=\".5\"/>",
+    "metadatos": "<path d=\"M12 21H5V3h8l5 5v3\"/><path d=\"M13 3v5h5\"/><path d=\"M8 12h3M8 16h2\"/><path d=\"M19.5 16.5a2.5 2.5 0 1 1-5 0 2.5 2.5 0 0 1 5 0z\"/><path d=\"M18.8 18.3L21 20.5\"/>",
     "reverse-shell": "<rect x=\"2\" y=\"4\" width=\"20\" height=\"16\" rx=\"2\"/><path d=\"M6 8l4 4-4 4\"/><path d=\"M12 16h6\"/>",
     "banner-ascii": "<rect x=\"2\" y=\"4\" width=\"20\" height=\"16\" rx=\"2\"/><text x=\"5\" y=\"13\" font-size=\"6\" fill=\"currentColor\" font-family=\"monospace\" stroke=\"none\">Aa</text><path d=\"M16 8h2M16 12h4M16 16h3\"/>",
     "subredes": "<circle cx=\"12\" cy=\"5\" r=\"3\"/><circle cx=\"5\" cy=\"19\" r=\"3\"/><circle cx=\"19\" cy=\"19\" r=\"3\"/><path d=\"M12 8v4M12 12l-5.5 5M12 12l5.5 5\"/>",

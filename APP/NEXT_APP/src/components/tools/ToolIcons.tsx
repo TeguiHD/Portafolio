@@ -285,18 +285,6 @@ export const ImageStegoIcon: FC<IconProps> = (props) => (
     </svg>
 );
 
-// Metadata / EXIF Icon
-export const MetadataIcon: FC<IconProps> = (props) => (
-    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" {...props}>
-        <rect x="3" y="3" width="18" height="18" rx="2" />
-        <circle cx="8.5" cy="8.5" r="1.5" />
-        <path d="M21 15l-5-5L5 21" />
-        <path d="M15 3h6v6" />
-        <path d="M10 14l5-5" />
-        <circle cx="18" cy="6" r="2" fill="currentColor" stroke="none" opacity="0.5" />
-    </svg>
-);
-
 // Reverse Shell Icon
 export const ReverseShellIcon: FC<IconProps> = (props) => (
     <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" {...props}>
@@ -490,7 +478,7 @@ export const TOOL_ICONS: Record<string, FC<IconProps>> = {
     // Security tools
     "esteganografia": StegoIcon,
     "esteganografia-imagen": ImageStegoIcon,
-    "metadatos": MetadataIcon,
+    "metadatos": trazos("M12 21H5V3h8l5 5v3", "M13 3v5h5", "M8 12h3M8 16h2", "M19.5 16.5a2.5 2.5 0 1 1-5 0 2.5 2.5 0 0 1 5 0z", "M18.8 18.3L21 20.5"),
     "reverse-shell": ReverseShellIcon,
     // Networking tools
     "banner-ascii": BannerAsciiIcon,

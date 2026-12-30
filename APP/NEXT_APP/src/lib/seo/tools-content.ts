@@ -603,19 +603,24 @@ export const TOOLS_SEO: Record<string, ToolSeoEntry> = {
 
     metadatos: {
         slug: "metadatos",
-        title: "Ver los Metadatos EXIF de una Foto Online y Gratis",
+        title: "Ver y Borrar los Metadatos de un Archivo: Foto, Word o PDF",
         description:
-            "Mira qué dice una foto de ti: dónde y cuándo se tomó, con qué teléfono y si está marcada como hecha con IA. Descarga copias limpias, una o veinte a la vez.",
-        h1: "Extractor de metadatos EXIF",
-        primaryKeyword: "ver metadatos exif de una foto",
+            "Mira qué dice un archivo de ti: lugar, autor, empresa y texto tapado que se puede copiar. Limpia fotos, Word, PowerPoint y audio sin subirlos.",
+        h1: "Datos ocultos de un archivo",
+        primaryKeyword: "borrar metadatos de un archivo",
         secondaryKeywords: [
+            "ver metadatos exif de una foto",
+            "quitar el autor de un word",
+            "ver metadatos de un pdf",
+            "ver la ubicación de un video",
+            "texto tachado en un pdf que se puede copiar",
             "ver ubicación gps de una foto",
             "eliminar metadatos exif",
             "datos ocultos en una imagen",
             "saber si una foto fue hecha con ia",
             "exif viewer online",
         ],
-        lastModified: "2026-12-22",
+        lastModified: "2026-12-30",
     },
 
     ascii: {

@@ -253,6 +253,8 @@ function buscarIA(texto: string, salida: LecturaFoto): void {
 
 const XMP: [RegExp, string, GrupoDato][] = [
     [/<dc:creator>[\s\S]*?<rdf:li[^>]*>([^<]+)</, "Autor (XMP)", "quien"], [/<dc:rights>[\s\S]*?<rdf:li[^>]*>([^<]+)</, "Derechos (XMP)", "quien"], [/photoshop:Credit(?:="|>)([^"<]+)/, "Crédito", "quien"],
+    [/mwg-rs:Name(?:="|>)([^"<]+)/, "Persona reconocida en la foto", "quien"], [/MPReg:PersonDisplayName(?:="|>)([^"<]+)/, "Persona etiquetada en la foto", "quien"], [/Iptc4xmpExt:PersonInImage>[\s\S]*?<rdf:li[^>]*>([^<]+)</, "Persona en la foto", "quien"],
+    [/stRef:filePath(?:="|>)([^"<]+)/, "Carpeta o archivo del original", "quien"], [/stEvt:softwareAgent(?:="|>)([^"<]+)/, "Programa con que se retocó", "equipo"], [/stEvt:when(?:="|>)([^"<]+)/, "Retocada", "cuando"],
     [/photoshop:City(?:="|>)([^"<]+)/, "Ciudad", "quien"], [/xmp:CreatorTool(?:="|>)([^"<]+)/, "Programa (XMP)", "equipo"], [/xmpMM:DocumentID(?:="|>)([^"<]+)/, "Identificador del documento", "archivo"],
 ];
 function leerXmp(texto: string, salida: LecturaFoto): void {

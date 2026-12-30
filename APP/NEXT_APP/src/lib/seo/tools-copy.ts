@@ -1256,55 +1256,59 @@ export const TOOLS_COPY: Record<string, ToolCopy> = {
 
     metadatos: {
         intro:
-            "Una foto tomada con el móvil suele llevar dentro mucho más que la imagen: modelo de cámara, ajustes, fecha exacta y, con frecuencia, las coordenadas GPS del lugar donde se tomó. Esta herramienta lee esos metadatos, te dice en palabras qué cuentan de ti y entrega copias sin ellos, de una foto o de veinte a la vez. También avisa si la imagen viene marcada como hecha con IA. El análisis ocurre en tu navegador, que es la única forma sensata de revisar la privacidad de una foto propia.",
+            "Un archivo suele llevar más de lo que muestra. Una foto o un video guardan el lugar y el equipo; un Word o un Excel, tu nombre, tu empresa y la carpeta de tu computador; un PDF, su versión anterior o el texto que alguien tapó con un rectángulo negro. Esta herramienta lo dice en palabras y, si es una foto, un Word, un PowerPoint o un audio, entrega una copia sin esos datos. Todo ocurre en tu navegador: el archivo no se sube.",
         steps: [
             {
-                title: "Suelta una foto o varias",
-                body: "Acepta JPG, PNG y WebP, hasta 20 a la vez. Lee los datos EXIF, XMP e IPTC, los textos de un PNG y las credenciales de contenido (C2PA). Si no tienes una foto a mano, hay una de ejemplo.",
+                title: "Suelta uno o varios archivos",
+                body: "Hasta 20 a la vez: fotos JPG, PNG, WebP y HEIC; Word, Excel, PowerPoint y OpenDocument; PDF; videos MP4, MOV, WebM, MKV y AVI; audios MP3, M4A, WAV, FLAC, OGG y AIFF.",
             },
             {
-                title: "Revisa lo que aparece",
-                body: "Lo más delicado va primero y en palabras: dónde se tomó, a nombre de quién, cuándo y con qué equipo. Más abajo está el detalle de cada dato. Con varias fotos se abre primero la que trae ubicación.",
+                title: "Lee lo que cuentan",
+                body: "Lo más delicado va primero: dónde, a nombre de quién, cuándo y con qué equipo. Aparte sale lo que la limpieza no toca porque es contenido, como comentarios, hojas ocultas o texto tapado.",
             },
             {
-                title: "Descarga la versión limpia",
-                body: "La imagen queda idéntica y sin metadatos: antes de entregarla, la herramienta la vuelve a leer para comprobarlo. Con varias fotos, bajan todas en un ZIP. Esa copia es la que conviene publicar si la foto se tomó en tu casa.",
+                title: "Descarga la copia limpia",
+                body: "Para fotos, Word, PowerPoint y audio. Lo que se ve y se oye queda igual. Antes de entregar la copia, la herramienta la vuelve a leer: si algo quedó, no la entrega.",
             },
         ],
         useCases: [
             {
-                title: "Publicar fotos sin revelar dónde vives",
-                body: "Una foto de un objeto en venta tomada en casa puede llevar las coordenadas exactas de tu domicilio. Limpiarla antes de subirla evita ese problema.",
+                title: "Mandar un presupuesto o un informe",
+                body: "Un Word hecho a partir de otro puede llevar el nombre del cliente anterior, la plantilla y los minutos que tomó. La copia limpia no.",
             },
             {
-                title: "Verificar el origen de una imagen",
-                body: "La fecha y el modelo de cámara ayudan a contrastar si una foto es lo que dice ser, o si fue tomada en otro momento del que se afirma.",
+                title: "Publicar una foto o un video de tu casa",
+                body: "Lo que vendes por internet se fotografía en casa, y el archivo puede llevar las coordenadas exactas.",
             },
             {
-                title: "Preparar material para entregar",
-                body: "Limpiar metadatos de imágenes que van a un cliente o a un informe evita filtrar información del equipo, del software o de la ubicación de trabajo.",
+                title: "Revisar un PDF tachado",
+                body: "Un rectángulo encima de un RUT lo tapa a la vista, pero el texto sigue en el archivo y se puede copiar. La herramienta lo encuentra y te muestra qué quedó a la vista de todos.",
             },
         ],
         faq: [
             {
-                question: "¿Qué información guarda una foto sin que yo lo sepa?",
-                answer: "Modelo de cámara o teléfono, apertura, velocidad de obturación, ISO, fecha y hora exactas, orientación y, si el GPS estaba activo, latitud y longitud con precisión de metros. Algunos dispositivos añaden también el número de serie del equipo.",
+                question: "¿Por qué no limpia un PDF, un Excel ni un video?",
+                answer: "Porque todavía se le escapan cosas. Antes de publicar cada tipo se prueba con archivos que nadie de la herramienta vio: tienen que salir todos limpios. Fotos, Word, PowerPoint y audio lo lograron; PDF, Excel, OpenDocument y video, no. De esos muestra lo que encuentra, y puede haber más.",
+            },
+            {
+                question: "¿Qué cambia en la copia?",
+                answer: "Se van autor, empresa, fechas, equipo, ubicación, miniaturas, carpetas y versiones anteriores, también los de las fotos que un documento lleva dentro. El texto, las imágenes y el sonido quedan como estaban. En comentarios y cambios, el nombre se reemplaza por «Autor».",
+            },
+            {
+                question: "¿Por qué no borra los comentarios ni las hojas ocultas?",
+                answer: "Porque son parte del documento y puede que los quieras. La herramienta te avisa que están para que decidas. El texto tapado de un PDF se quita en su origen: sácalo en el programa donde lo escribiste y exporta el PDF de nuevo.",
+            },
+            {
+                question: "¿Sirve para un documento con firma electrónica?",
+                answer: "No conviene. Cualquier cambio anula la firma, y la herramienta lo avisa. Si necesitas que la firma valga, manda el original.",
             },
             {
                 question: "¿Puedo saber si una foto fue hecha con IA?",
-                answer: "Solo si el programa lo dejó anotado. La herramienta busca la marca «hecho con IA» del estándar IPTC, las credenciales de contenido C2PA y la petición que algunos generadores escriben dentro del PNG. Si aparece, es una buena pista. Si no aparece, no prueba nada: esas marcas se pierden al recomprimir la imagen o al sacarle una captura.",
+                answer: "Solo si el programa lo dejó anotado, con la marca del estándar IPTC, las credenciales C2PA o la petición escrita en el PNG. Si aparece, es una buena pista. Si no aparece, no prueba nada: esas marcas se pierden al recomprimir la imagen.",
             },
             {
-                question: "¿Las redes sociales eliminan los metadatos?",
-                answer: "Las grandes suelen quitarlos al procesar la imagen, pero no todas y no siempre. Servicios de mensajería, gestores de archivos y correo frecuentemente los conservan intactos. No conviene delegar la privacidad en el comportamiento de un tercero.",
-            },
-            {
-                question: "¿Se pierde calidad al quitar los metadatos?",
-                answer: "No. Los metadatos van en bloques aparte de los píxeles, así que quitarlos no recomprime la imagen, ni en JPEG, ni en PNG ni en WebP. En JPEG se conservan solo la orientación, para que una foto vertical no aparezca acostada, y lo técnico para mostrar bien los colores (el perfil de color y los datos JFIF y Adobe). Se quita lo que cada marca guarda aparte, como el bloque de Samsung, y lo que algunos celulares pegan después de la foto, como el video de una foto en movimiento.",
-            },
-            {
-                question: "¿Se sube mi foto a algún servidor?",
-                answer: "No. La lectura y el borrado ocurren en tu navegador, que trabaja sobre los bytes del archivo, y la imagen no sale de tu equipo. Es un requisito, no un detalle: enviar a un servidor una foto para comprobar su privacidad sería contradictorio.",
+                question: "¿Las redes sociales quitan estos datos?",
+                answer: "Las grandes suelen quitarlos de las fotos y los videos, pero no todas ni siempre. El correo, Drive y los documentos de WhatsApp entregan el archivo tal cual.",
             },
         ],
     },

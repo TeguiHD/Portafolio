@@ -77,7 +77,7 @@ test("desde el título se pasa a otro país o a todo el mundo y se vuelve; miran
     await pais(page).selectOption("AR"); await expect(page.locator("h1")).toHaveText("Ahora en Argentina"); await expect(nombres(page)).toHaveText(["Fuego", "Sismos", "Alertas graves", "Temperatura", "Viento", "Lluvia"]); expect(hash(page)).toBe("#pais=AR"); expect(pedidos).toContain("/api/mapa/pais/AR");
     await expect(page.locator(".mp-ultimo")).toContainText("De Argentina todavía no tenemos caminos cortados, aire, radiación, aguas servidas, cortes de luz ni ríos."); await expect(page.locator(".mp-ultimo")).toContainText("Esto no es una alerta oficial"); await expect(page.locator(".mp-ultimo h2")).toHaveText("Lo principal");
     await pais(page).selectOption("mundo"); await expect(nombres(page)).toHaveText(["Alertas graves", "Sismos", "Caminos", "Fuego", "Temperatura", "Viento", "Lluvia"]); expect(hash(page)).toMatch(/^#mundo=/);
-    await pais(page).selectOption("CL"); await expect(nombres(page)).toHaveCount(8); expect(hash(page)).toBe("");
+    await pais(page).selectOption("CL"); await expect(nombres(page)).toHaveCount(9); expect(hash(page)).toBe("");
 });
 
 test("de un país se ve lo medido ahí, contra ayer, y lo que se toca dice qué es, a qué hora y de quién", async ({ page }) => {

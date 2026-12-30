@@ -63,7 +63,8 @@ test("las descripciones dicen qué hace cada herramienta, sin relleno", () => {
 test("la migración trae la descripción de cada herramienta, igual a la del registro", () => {
     const ultima = readFileSync("prisma/migrations/20261223210000_herramientas_notas_censurar/migration.sql", "utf8");
     const sql = readFileSync("prisma/migrations/20261121120000_descripciones_herramientas/migration.sql", "utf8")
-        + readFileSync("prisma/migrations/20261222130000_descripciones_mesa/migration.sql", "utf8") + ultima;
+        + readFileSync("prisma/migrations/20261222130000_descripciones_mesa/migration.sql", "utf8") + ultima
+        + readFileSync("prisma/migrations/20261231150000_datos_ocultos/migration.sql", "utf8");
     // Las chilenas (22-11-2026) llegan con su descripción en la migración que las crea.
     const nuevas = readFileSync("prisma/migrations/20261122130000_herramientas_chile/migration.sql", "utf8")
         // El amigo secreto (10-12-2026) también llega con la suya, junto a sus tablas.
@@ -143,7 +144,7 @@ test("los nombres van con mayúscula solo al inicio y en siglas (también los de
 });
 
 test("las migraciones renombran en la base solo lo que sigue con el nombre de fábrica", () => {
-    const sql = ["20261121130000_nombres_herramientas", "20261226190000_generador_de_enlaces"].map((m) => readFileSync(`prisma/migrations/${m}/migration.sql`, "utf8")).join("\n");
+    const sql = ["20261121130000_nombres_herramientas", "20261226190000_generador_de_enlaces", "20261231150000_datos_ocultos"].map((m) => readFileSync(`prisma/migrations/${m}/migration.sql`, "utf8")).join("\n");
     const cambios = [...sql.matchAll(/^UPDATE "Tool" SET name = '([^']+)' WHERE slug = '([^']+)' AND name = '([^']+)';$/gm)].map(([, nuevo, slug, viejo]) => ({ nuevo, slug, viejo }));
     // Ningún cambio de nombre se salta la condición de «si nadie lo editó».
     expect(sql.match(/SET name =/g)).toHaveLength(cambios.length);

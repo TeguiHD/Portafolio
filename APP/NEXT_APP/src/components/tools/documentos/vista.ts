@@ -14,6 +14,9 @@ function lector() {
     return cargando;
 }
 
+/** Los números con que pdf.js nombra cada cosa que dibuja. */
+export const OPERACIONES = async (): Promise<Record<string, number>> => (await lector()).OPS;
+
 /** Abre el PDF para dibujarlo. Los bytes se copian: el Worker se queda con los suyos. */
 export async function abrirVista(bytes: Uint8Array, clave?: string): Promise<Vista> {
     const { getDocument } = await lector();
