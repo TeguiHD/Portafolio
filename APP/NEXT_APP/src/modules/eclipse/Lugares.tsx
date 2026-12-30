@@ -10,7 +10,7 @@ export function Lugares({ sitios }: { sitios: readonly Sitio[] }) {
                 const filas = sitios.filter((s) => s.grupo === g).map((s) => ({ s, e: eclipse(s)! })), t = filas.map((f) => cien(f.e.vista.tapado)), menos = Math.min(...t), mas = Math.max(...t), anillos = filas.filter((f) => f.e.anillo).length;
                 return (
                     <details key={g}>
-                        <summary>{nombre}<span>{menos === mas ? menos : `${menos} a ${mas}`} %{anillos ? `, anillo en ${anillos}` : ""}</span></summary>
+                        <summary>{nombre}<span>{menos === mas ? menos : `${menos} a ${mas}`}&nbsp;%{anillos ? `, anillo en ${anillos}` : ""}</span></summary>
                         <div className="ec-tabla" role="region" aria-label={`El eclipse en ${nombre}`} tabIndex={0}>
                             <table>
                                 <thead><tr><th scope="col">{enChile(g) ? "Comuna" : "Ciudad"}</th><th scope="col">Empieza</th><th scope="col">Máximo</th><th scope="col">Termina</th><th scope="col">Tapado</th>{anillos ? <th scope="col">Anillo</th> : null}<th scope="col">Días con sol</th></tr></thead>

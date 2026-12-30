@@ -79,7 +79,7 @@ export function Visor({ inicial, atajos, children }: { inicial: Sitio; atajos: r
             </div>
             <div className="ec-cielo" data-entra={!tocado || undefined}>
                 <Sol key={tocado ? "sigue" : "primera"} vista={v} desde={tocado ? undefined : vistaEn(inicial, eclipse(inicial)!.empieza)} />
-                <p className="ec-lee" aria-hidden="true"><b>{h(t)}</b><span>{tapado} % tapado</span></p>
+                <p className="ec-lee" aria-hidden="true"><b>{h(t)}</b><span>{tapado}&nbsp;% tapado</span></p>
                 <div className="ec-pasa">
                     <button type="button" aria-label={corre ? "Detener" : "Ver pasar la Luna"} onClick={() => { if (corre) return para(); const a = t >= llega - PASO ? parte : t; setTocado(true); setCorre(true); pasa(a, llega, (9000 * (llega - a)) / (llega - parte), false); }}>
                         <svg viewBox="0 0 24 24" aria-hidden="true"><path d={corre ? "M8 5v14M16 5v14" : "M8 5l11 7-11 7z"} /></svg>
@@ -89,12 +89,12 @@ export function Visor({ inicial, atajos, children }: { inicial: Sitio; atajos: r
                 <ul className="ec-momentos">{momentos.map((m) => <li key={m.n}><button type="button" aria-label={`${m.n}, ${h(m.ms)}`} onClick={() => { para(); setTocado(true); setT(m.ms); }}><span>{m.n}</span><b>{h(m.ms)}</b></button></li>)}</ul>
             </div>
             <div ref={dicho} className="ec-dice" tabIndex={-1} role="status">
-                <h2>{e.anillo ? <>Anillo de {dura(e.anillo.hasta - e.anillo.desde)}</> : <>Se tapa el {cien(e.vista.tapado)} % del Sol</>} <span>{en}</span></h2>
-                {e.anillo ? <p>Desde las {h(e.anillo.desde, true)} hasta las {h(e.anillo.hasta, true)}. La Luna tapa el {cien(e.vista.tapado)} % del Sol.</p> : null}
-                {enElBorde(sitio) ? <p>{e.anillo ? "Estás en el borde de la franja: puede que el anillo no alcance a cerrarse." : "La franja del anillo empieza a menos de 3 km."}</p> : null}
+                <h2>{e.anillo ? <>Anillo de {dura(e.anillo.hasta - e.anillo.desde)}</> : <>Se tapa el {cien(e.vista.tapado)}&nbsp;% del Sol</>} <span>{en}</span></h2>
+                {e.anillo ? <p>Desde las {h(e.anillo.desde, true)} hasta las {h(e.anillo.hasta, true)}. La Luna tapa el {cien(e.vista.tapado)}&nbsp;% del Sol.</p> : null}
+                {enElBorde(sitio) ? <p>{e.anillo ? "Estás en el borde de la franja: puede que el anillo no alcance a cerrarse." : "La franja del anillo empieza a menos de 3\u00a0km."}</p> : null}
                 <p>A las {h(e.maximo)} mira hacia el {rumbo(e.vista.azimut)}, a {Math.round(e.vista.altura)}° de altura: {punos(e.vista.altura)} con el brazo estirado, contados desde el horizonte.</p>
                 {sitio.conSol !== null ? <p>A comienzos de febrero, a esa hora, el Sol se ha visto {deCadaDiez(sitio.conSol)} días.</p> : null}
-                {cercano ? <p>El anillo más cercano se ve en <a href={`#${cercano.s.clave}`}>{cercano.s.nombre}</a>, a {Math.round(cercano.d / 10) * 10} km en línea recta.</p> : null}
+                {cercano ? <p>El anillo más cercano se ve en <a href={`#${cercano.s.clave}`}>{cercano.s.nombre}</a>, a {Math.round(cercano.d / 10) * 10}&nbsp;km en línea recta.</p> : null}
             </div>
             <div className="ec-guarda">
                 {paso ? <p>Este eclipse ya pasó.</p> : <button type="button" className="boton lleno" onClick={bajar}>Agregar al calendario</button>}
