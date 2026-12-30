@@ -4,7 +4,7 @@
 .ec-inicio { padding-block: 20px 64px; }
 .ec-cabeza { grid-area: cabeza; } .ec h1 { margin: 0; font-size: clamp(38px, calc(4.5vw / var(--z, 1)), 66px); font-weight: 800; letter-spacing: -.025em; line-height: .95; text-wrap: balance; }
 .ec-entrada { margin: 16px 0 0; max-width: 58ch; color: var(--mut); font-size: clamp(17px, calc(1.4vw / var(--z, 1)), 20px); line-height: 1.5; text-wrap: pretty; }
-.ec-ojo { margin: 10px 0 0; max-width: 66ch; font-size: 17px; line-height: 1.5; text-wrap: pretty; } .ec a { text-underline-offset: .18em; }
+.ec-ojo { margin: 10px 0 0; max-width: 66ch; font-size: 17px; line-height: 1.5; text-wrap: pretty; } .ec :is(p, th) a { text-decoration-line: underline; text-underline-offset: .18em; }
 
 .ec-visor { display: grid; grid-template: "cabeza cielo" auto "donde cielo" auto "dice cielo" 1fr "guarda cielo" auto "atajos atajos" auto / minmax(0, .92fr) minmax(0, 1fr); gap: 24px clamp(28px, 4vw, 64px); scroll-margin-top: 92px; }
 .ec-donde { grid-area: donde; position: relative; display: flex; flex-wrap: wrap; align-items: end; gap: 10px; } .ec-donde .boton { min-height: 50px; }
@@ -69,4 +69,6 @@
     .ec-mapa text { font-size: 37px; stroke-width: 8px; } .ec-mapa circle:not(.ec-toque) { r: 10px; } .ec-mapa .ec-toque { r: 60px; } .ec-mapa [data-menor], .ec-porcentajes { display: none; } .ec-franja { fill-opacity: .5; } .ec-centro { stroke-width: 5; } .ec-linea { stroke-width: 3; }
     .ec-grupos summary { flex-wrap: wrap; gap: 0 12px; padding: 8px 0; } .ec-tabla :is(th, td) { padding-inline: 9px; }
 }
-@media (max-width: 350px) { .ec-atajos b { font-size: 14px; } }
+/* «Antofagasta» es el más ancho: en un equipo que no ajusta las letras a fracciones de píxel mide 101 px a 16. */
+@media (max-width: 370px) { .ec-atajos { padding-inline: 4px; } .ec-atajos b { font-size: 14px; } }
+@media (max-width: 335px) { .ec-atajos b { font-size: 13px; } }

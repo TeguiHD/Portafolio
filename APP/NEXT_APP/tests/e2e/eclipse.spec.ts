@@ -65,8 +65,13 @@ test("quien pidió menos movimiento ve el máximo de inmediato", async ({ browse
     await page.locator(".ec-atajos a", { hasText: "Punta Arenas" }).click(); await expect(dice(page)).toContainText("Punta Arenas"); expect(await page.locator(".ec-luna").first().evaluate((e) => e.getAnimations().length)).toBe(0); await expect(page.locator(".ec-lee span")).toHaveText(/60\s% tapado/); await ctx.close();
 });
 
+test("los enlaces dentro del texto van subrayados", async ({ page }) => {
+    await page.goto("/eclipse"); const enlaces = page.locator(".ec :is(p, th) a"); expect(await enlaces.count()).toBeGreaterThan(300);
+    expect(await enlaces.evaluateAll((l) => l.filter((a) => !getComputedStyle(a).textDecorationLine.includes("underline")).map((a) => a.textContent))).toEqual([]);
+});
+
 test("cabe en cualquier ancho y nada se corta", async ({ page }) => {
-    for (const ancho of [320, 360, 390, 768, 1000, 1280]) {
+    for (const ancho of [320, 336, 351, 360, 371, 390, 768, 1000, 1081, 1280]) {
         await page.setViewportSize({ width: ancho, height: 844 }); await page.goto("/eclipse"); await expect(dice(page)).toBeVisible();
         expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth), `ancho ${ancho}`).toBe(true);
         // El texto de cada lugar cabe en su propia casilla: uno largo se montaba sobre el de al lado.

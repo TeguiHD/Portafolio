@@ -18,7 +18,7 @@
 /* (.viva .suelo … para ganarle a los títulos de sección de la portada) */
 .viva .suelo .sl-ir h2 { max-width: none; margin: 0 0 8px; color: var(--txt); font-size: 16px; font-weight: 700; font-stretch: 100%; letter-spacing: 0; line-height: 1.3; }
 .sl-ir ul { list-style: none; margin: 0; padding: 0; }
-.sl-ir a, .sl-instalar { display: inline-flex; align-items: center; min-height: 34px; padding: 0; border: 0; background: none; color: inherit; font: inherit; text-align: left; text-decoration: underline transparent; text-underline-offset: 5px; text-decoration-thickness: 1.5px; transition: color .2s, text-decoration-color .2s; cursor: pointer; }
+.sl-ir a, .sl-instalar { display: inline-flex; align-items: center; min-height: 34px; padding: 6px 0; border: 0; background: none; color: inherit; font: inherit; line-height: 1.3; text-align: left; text-decoration: underline transparent; text-underline-offset: 5px; text-decoration-thickness: 1.5px; transition: color .2s, text-decoration-color .2s; cursor: pointer; }
 .sl-ir a:hover, .sl-instalar:hover { color: var(--txt); text-decoration-color: var(--acento); }
 .sl-instalar { color: var(--acento); }
 .suelo .ayuda-instalar { margin: 0 0 6px; font-size: 14.5px; }
