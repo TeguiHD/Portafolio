@@ -9,7 +9,7 @@ export const MENU_HERRAMIENTAS = [
     { slug: "quitar-fondo", nombre: "Quitar fondo", que: "En tu navegador, con PNG transparente" },
     { slug: "comprimir-imagen", nombre: "Compresor de imágenes", que: "Por calidad o por tamaño máximo en KB" },
     { slug: "claves", nombre: "Generador de contraseñas", que: "Contraseñas o frases de paso al azar" },
-    { slug: "json", nombre: "Formateador JSON", que: "Formatea y valida, con vista de árbol" },
+    { slug: "metadatos", nombre: "Datos ocultos de un archivo", que: "Lo que tu archivo cuenta de ti" },
     { slug: "impuestos", nombre: "Calculadora de IVA", que: "Agrega o quita el IVA de un monto" },
     { slug: "sueldo-liquido", nombre: "Calculadora de sueldo líquido", que: "Del bruto al líquido, o al revés" },
     { slug: "uf-utm", nombre: "Conversor UF, UTM y dólar", que: "A pesos chilenos, con los valores de hoy" },

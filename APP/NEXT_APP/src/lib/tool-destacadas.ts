@@ -2,9 +2,9 @@ import { DEFAULT_TOOL_REGISTRY } from "./tool-registry";
 
 /**
  * Las 6 destacadas de /herramientas (y la lista corta de la portada en el celular) cuando el uso real no alcanza para
- * ordenarlas: las de uso más amplio, en el orden del dueño.
+ * ordenarlas: las de uso más amplio y las que no están en todas partes.
  */
-export const DESTACADAS_RESPALDO = ["qr", "quitar-fondo", "comprimir-imagen", "claves", "json", "impuestos"] as const;
+export const DESTACADAS_RESPALDO = ["qr", "quitar-fondo", "comprimir-imagen", "claves", "metadatos", "impuestos"] as const;
 
 /** Visitas distintas (IP con hash) en 30 días para que una herramienta entre a las destacadas por uso. */
 export const UMBRAL_SESIONES = 5;
